@@ -98,6 +98,41 @@ pub fn program_routes() -> Router<AppState> {
         .route("/:id/students", get(handlers::programs::get_students))
 }
 
+/// Faculty routes
+pub fn faculty_routes() -> Router<AppState> {
+    Router::new()
+        .route("/", get(handlers::faculties::list_faculties))
+        .route("/", post(handlers::faculties::create_faculty))
+        .route("/:id", get(handlers::faculties::get_faculty))
+        .route("/:id", put(handlers::faculties::update_faculty))
+        .route("/:id", delete(handlers::faculties::delete_faculty))
+        .route("/:id/departments", get(handlers::faculties::get_departments))
+}
+
+/// Department routes
+pub fn department_routes() -> Router<AppState> {
+    Router::new()
+        .route("/", get(handlers::departments::list_departments))
+        .route("/", post(handlers::departments::create_department))
+        .route("/:id", get(handlers::departments::get_department))
+        .route("/:id", put(handlers::departments::update_department))
+        .route("/:id", delete(handlers::departments::delete_department))
+        .route("/:id/head", get(handlers::departments::get_head))
+        .route("/:id/programs", get(handlers::departments::get_programs))
+}
+
+/// Program routes
+pub fn program_routes() -> Router<AppState> {
+    Router::new()
+        .route("/", get(handlers::programs::list_programs))
+        .route("/", post(handlers::programs::create_program))
+        .route("/:id", get(handlers::programs::get_program))
+        .route("/:id", put(handlers::programs::update_program))
+        .route("/:id", delete(handlers::programs::delete_program))
+        .route("/:id/courses", get(handlers::programs::get_courses))
+        .route("/:id/students", get(handlers::programs::get_students))
+}
+
 /// Academic Year routes
 pub fn academic_year_routes() -> Router<AppState> {
     Router::new()

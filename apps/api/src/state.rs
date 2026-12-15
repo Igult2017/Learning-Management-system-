@@ -16,7 +16,7 @@ use std::sync::Arc;
 /// Application State
 #[derive(Clone)]
 pub struct AppState {
-    pub pool: sqlx::PgPool,
+    pub pool: PgPool,
     pub redis: infrastructure::cache::RedisCache,
 
     // Repositories
@@ -70,4 +70,51 @@ pub struct AppState {
     pub email_service: Arc<dyn EmailService>,
     pub sms_service: Arc<dyn SmsService>,
     pub file_storage: Arc<dyn FileStorage>,
+}
+
+impl AppState {
+    /// Helper to get user by ID
+    pub async fn get_user(&self, id: domain::value_objects::EntityId) -> Result<Option<domain::entities::User>, domain::errors::DomainError> {
+        self.user_repo.get_by_id(id).await
+    }
+
+    /// Helper to get student by user ID
+    pub async fn get_student_by_user(&self, user_id: domain::value_objects::EntityId) -> Result<Option<domain::entities::Student>, domain::errors::DomainError> {
+        self.student_repo.get_by_user_id(user_id).await
+    }
+
+    /// Helper to get lecturer by user ID
+    pub async fn get_lecturer_by_user(&self, user_id: domain::value_objects::EntityId) -> Result<Option<domain::entities::Lecturer>, domain::errors::DomainError> {
+        self.lecturer_repo.get_by_user_id(user_id).await
+    }
+
+    /// Check if user has permission
+    pub fn has_permission(&self, user_roles: &[domain::enums::UserRole], permission: domain::services::auth::Permission) -> bool {
+        domain::services::auth::has_permission(user_roles, permission)
+    }
+
+    /// Log audit event
+    pub async fn audit_log(
+        &self,
+        user_id: Option<domain::value_objects::EntityId>,
+        action: &str,
+        entity_type: &str,
+        entity_id: Option<domain::value_objects::EntityId>,
+        old_values: Option<serde_json::Value>,
+        new_values: Option<serde_json::Value>,
+    ) -> Result<(), domain::errors::DomainError> {
+        let log = domain::entities::AuditLog {
+            id: domain::value_objects::EntityId::new(),
+            user_id,
+            action: action.to_string(),
+            entity_type: entity_type.to_string(),
+            entity_id,
+            old_values,
+            new_values,
+            ip_address: None,
+            user_agent: None,
+            created_at: chrono::Utc::now(),
+        };
+        self.audit_log_repo.create(&log).await
+    }
 }

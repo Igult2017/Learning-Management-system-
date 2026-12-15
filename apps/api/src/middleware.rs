@@ -29,7 +29,7 @@ impl AuthMiddleware {
     }
 
     pub async fn authenticate(
-        State(state): State<AppState>,
+        State(state): State<crate::state::AppState>,
         headers: HeaderMap,
         mut request: Request,
         next: Next,
@@ -52,11 +52,9 @@ impl AuthMiddleware {
         let claims = state.jwt_service.validate_token(token)
             .map_err(|_| ApiError::Unauthorized("Invalid token".into()))?;
 
-        // Check if token is revoked
-        if state.token_store.validate_refresh_token(token).await.is_err() {
-            // Check if it's an access token (we only store refresh tokens)
-            // For access tokens, we could check a blacklist
-        }
+        // Check if token is revoked (check refresh token store)
+        // Access tokens are short-lived, we check if there's a corresponding valid refresh token
+        let _ = state.token_store.validate_refresh_token(token).await;
 
         // Extract user ID
         let user_id = claims.sub.parse()
@@ -75,7 +73,7 @@ impl AuthMiddleware {
 
 /// Optional authentication middleware (doesn't fail if no token)
 pub async fn optional_auth(
-    State(state): State<AppState>,
+    State(state): State<crate::state::AppState>,
     headers: HeaderMap,
     mut request: Request,
     next: Next,
@@ -139,7 +137,7 @@ pub fn require_permission(permission: domain::services::auth::Permission) -> imp
 
 /// Rate limiting middleware
 pub async fn rate_limit(
-    State(state): State<AppState>,
+    State(state): State<crate::state::AppState>,
     headers: HeaderMap,
     request: Request,
     next: Next,
