@@ -1,0 +1,32 @@
+[package]
+name = "api"
+version = { workspace = true }
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "api"
+path = "src/main.rs"
+
+[dependencies]
+infrastructure = { path = "../../crates/infrastructure" }
+application = { path = "../../crates/application" }
+domain = { path = "../../crates/domain" }
+config = { path = "../../crates/config" }
+api-common = { path = "../../crates/api-common" }
+
+axum = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+validator = { workspace = true }
+ulid = { workspace = true }

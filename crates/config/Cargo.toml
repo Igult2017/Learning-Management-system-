@@ -1,0 +1,11 @@
+[package]
+name = "config"
+version = { workspace = true }
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+figment = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+thiserror = { workspace = true }

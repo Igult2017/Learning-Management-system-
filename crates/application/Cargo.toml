@@ -1,0 +1,20 @@
+[package]
+name = "application"
+version = { workspace = true }
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+domain = { path = "../domain" }
+async-trait = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+uuid = { workspace = true, features = ["v4", "serde"] }
+validator = { workspace = true, features = ["derive"] }
+ulid = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
+futures = { workspace = true }
