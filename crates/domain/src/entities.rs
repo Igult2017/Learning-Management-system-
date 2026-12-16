@@ -6,7 +6,7 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 /// Base entity trait
 pub trait Entity {
@@ -923,12 +923,8 @@ pub struct ExaminationAttempt {
 
 impl ExaminationAttempt {
     pub fn is_expired(&self) -> bool {
-        if let Some(started) = self.started_at {
-            let elapsed = Utc::now() - started;
-            elapsed.num_minutes() > 180 // Default 3 hours max
-        } else {
-            false
-        }
+        let elapsed = Utc::now() - self.started_at;
+        elapsed.num_minutes() > 180 // Default 3 hours max
     }
 }
 

@@ -10,7 +10,6 @@ pub mod sms;
 pub mod auth;
 pub mod config;
 pub mod health;
-pub mod embedded_db;
 
 pub use database::*;
 pub use repositories::*;
@@ -22,4 +21,3 @@ pub use sms::*;
 pub use auth::*;
 pub use config::*;
 pub use health::*;
-pub use embedded_db::*;

@@ -127,12 +127,12 @@ impl AuthConfig {
     pub fn from_env() -> anyhow::Result<Self> {
         Ok(Self {
             jwt_secret: std::env::var("JWT_SECRET").unwrap_or_else(|_| "change-me".into()),
-            jwt_expiration: std::env::var("JWT_EXPIRATION").unwrap_or("86400").parse()?,
-            refresh_expiration: std::env::var("REFRESH_EXPIRATION").unwrap_or("604800").parse()?,
-            max_failed_attempts: std::env::var("MAX_FAILED_ATTEMPTS").unwrap_or("5").parse()?,
-            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION").unwrap_or("15").parse()?,
-            password_min_length: std::env::var("PASSWORD_MIN_LENGTH").unwrap_or("8").parse()?,
-            require_email_verification: std::env::var("REQUIRE_EMAIL_VERIFICATION").unwrap_or("true").parse()?,
+            jwt_expiration: std::env::var("JWT_EXPIRATION").unwrap_or("86400".to_string()).parse()?,
+            refresh_expiration: std::env::var("REFRESH_EXPIRATION").unwrap_or("604800".to_string()).parse()?,
+            max_failed_attempts: std::env::var("MAX_FAILED_ATTEMPTS").unwrap_or("5".to_string()).parse()?,
+            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION").unwrap_or("15".to_string()).parse()?,
+            password_min_length: std::env::var("PASSWORD_MIN_LENGTH").unwrap_or("8".to_string()).parse()?,
+            require_email_verification: std::env::var("REQUIRE_EMAIL_VERIFICATION").unwrap_or("true".to_string()).parse()?,
             cookie_secret: std::env::var("COOKIE_SECRET").unwrap_or_else(|_| "secret".into()),
         })
     }

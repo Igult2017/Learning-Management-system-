@@ -15,3 +15,10 @@ validator = { workspace = true, features = ["derive"] }
 uuid = { workspace = true, features = ["v4", "serde"] }
 chrono = { workspace = true, features = ["serde"] }
 ulid = { workspace = true }
+sqlx = { workspace = true, features = ["postgres", "uuid", "chrono", "json"] }
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["macros"] }
+axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
+tracing = { workspace = true }
+http = { workspace = true }
+cookie = { workspace = true }

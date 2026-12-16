@@ -44,6 +44,7 @@ const courses = [
 
 const programs = [
   {
+    id: 5,
     code: 'BS',
     term: '4 Years',
     title: 'Computer Science',
@@ -52,6 +53,7 @@ const programs = [
     meta: ['Curriculum', 'Careers', 'Apply']
   },
   {
+    id: 6,
     code: 'BS',
     term: '4 Years',
     title: 'Business Administration',
@@ -60,6 +62,7 @@ const programs = [
     meta: ['Curriculum', 'Careers', 'Apply']
   },
   {
+    id: 7,
     code: 'MS',
     term: '2 Years',
     title: 'Data Science',
@@ -68,6 +71,7 @@ const programs = [
     meta: ['Curriculum', 'Careers', 'Apply']
   },
   {
+    id: 8,
     code: 'BSN',
     term: '3 Years',
     title: 'Nursing (RN to BSN)',
@@ -79,6 +83,7 @@ const programs = [
 
 const admissionsSteps = [
   {
+    id: 9,
     code: 'STEP 1',
     term: 'Apply',
     title: 'Apply Online',
@@ -87,6 +92,7 @@ const admissionsSteps = [
     meta: []
   },
   {
+    id: 10,
     code: 'STEP 2',
     term: 'Transcripts',
     title: 'Submit Transcripts',
@@ -95,6 +101,7 @@ const admissionsSteps = [
     meta: []
   },
   {
+    id: 11,
     code: 'STEP 3',
     term: 'Start',
     title: 'Start Learning',
@@ -106,6 +113,7 @@ const admissionsSteps = [
 
 const aboutItems = [
   {
+    id: 12,
     code: 'VALUE 1',
     term: 'Mission',
     title: 'Accredited & Nonprofit',
@@ -114,6 +122,7 @@ const aboutItems = [
     meta: []
   },
   {
+    id: 13,
     code: 'VALUE 2',
     term: 'Method',
     title: 'Competency-Based',
@@ -122,6 +131,7 @@ const aboutItems = [
     meta: []
   },
   {
+    id: 14,
     code: 'VALUE 3',
     term: 'Cost',
     title: 'Affordable Tuition',

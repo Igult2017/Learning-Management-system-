@@ -7,6 +7,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+use tracing;
 use validator::ValidationErrors;
 
 #[derive(Error, Debug)]

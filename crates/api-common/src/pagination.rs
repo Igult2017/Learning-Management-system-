@@ -1,8 +1,9 @@
 //! Pagination Utilities
 
-use api_common::errors::{ApiError, ApiResult};
+use crate::errors::{ApiError, ApiResult};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use validator::Validate;
 
 /// Pagination parameters
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Validate)]
@@ -21,9 +22,9 @@ impl Default for Pagination {
 }
 
 impl Pagination {
-    pub fn new(page: u32, per_page: u32) -> ApiResult<Self> {
+    pub fn new(page: u32, per_page: u32) -> crate::errors::ApiResult<Self> {
         let pagination = Self { page, per_page };
-        pagination.validate().map_err(|e| ApiError::Validation(e.to_string()))?;
+        pagination.validate().map_err(|e| crate::errors::ApiError::Validation(e.to_string()))?;
         Ok(pagination)
     }
 

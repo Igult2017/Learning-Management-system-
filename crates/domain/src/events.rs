@@ -1,4 +1,4 @@
-use crate::{enums::*, value_objects::*, EntityId};
+use crate::{enums::*, value_objects::*, EntityId, entities::{DeadlineType, AssignmentRole}};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -234,7 +234,7 @@ pub struct LecturerAssignedEvent {
     pub lecturer_id: EntityId,
     pub course_id: EntityId,
     pub semester_id: EntityId,
-    pub role: crate::enums::AssignmentRole,
+    pub role: AssignmentRole,
     pub metadata: EventMetadata,
 }
 
@@ -465,7 +465,7 @@ pub struct QuizGradedEvent {
 pub struct DeadlineCreatedEvent {
     pub deadline_id: EntityId,
     pub due_date: chrono::DateTime<chrono::Utc>,
-    pub deadline_type: crate::enums::DeadlineType,
+    pub deadline_type: DeadlineType,
     pub metadata: EventMetadata,
 }
 
@@ -618,18 +618,18 @@ pub trait EventHandler: Send + Sync {
 
 /// Event bus for managing event subscriptions
 pub struct EventBus {
-    handlers: std::sync::Arc<tokio::sync::RwLock<HashMap<String, Vec<Box<dyn EventHandler>>>>>,
+    handlers: std::sync::Arc<std::sync::RwLock<HashMap<String, Vec<Box<dyn EventHandler>>>>>,
 }
 
 impl EventBus {
     pub fn new() -> Self {
         Self {
-            handlers: std::sync::Arc::new(tokio::sync::RwLock::new(HashMap::new())),
+            handlers: std::sync::Arc::new(std::sync::RwLock::new(HashMap::new())),
         }
     }
 
     pub async fn subscribe(&self, event_type: &str, handler: Box<dyn EventHandler>) {
-        let mut handlers = self.handlers.write().await;
+        let mut handlers = self.handlers.write().expect("Failed to acquire write lock");
         handlers.entry(event_type.to_string()).or_default().push(handler);
     }
 
@@ -641,7 +641,7 @@ impl EventBus {
             _ => "Unknown",
         };
 
-        let handlers = self.handlers.read().await;
+        let handlers = self.handlers.read().expect("Failed to acquire read lock");
         if let Some(handlers) = handlers.get(event_type) {
             for handler in handlers {
                 handler.handle(&event).await?;

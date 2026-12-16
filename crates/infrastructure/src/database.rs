@@ -1,26 +1,12 @@
 //! Database connection and migration management
 
 use crate::config::DatabaseConfig;
-use crate::embedded_db::{get_embedded_db, should_use_embedded, EmbeddedDb};
 use sqlx::{postgres::PgPoolOptions, PgPool, Row};
 use std::time::Duration;
 use tracing::{info, warn};
 
-/// Create database connection pool (uses embedded PGlite if configured)
+/// Create database connection pool
 pub async fn create_pool(config: &DatabaseConfig) -> Result<PgPool, sqlx::Error> {
-    // Check if we should use embedded database
-    if should_use_embedded(config) {
-        info!("Using embedded PostgreSQL (pglite-oxide)");
-        let embedded = get_embedded_db(config).await.map_err(|e| {
-            sqlx::Error::Configuration(Box::new(std::io::Error::new(
-                std::io::ErrorKind::Other,
-                format!("Failed to initialize embedded database: {}", e)
-            )))
-        })?;
-        return Ok(embedded.pool().clone());
-    }
-
-    // Regular PostgreSQL connection
     let pool = PgPoolOptions::new()
         .max_connections(config.max_connections)
         .min_connections(config.min_connections)
