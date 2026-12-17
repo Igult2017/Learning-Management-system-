@@ -1,12 +1,23 @@
 //! Application Commands - Command pattern for write operations
 
 use crate::services::*;
+use crate::common::{
+    EntityId,
+    Percentage, Money, CourseCode, CreditHours, RegistrationNumber, EmployeeNumber,
+    Email, PasswordHash, PhoneNumber,
+    UserRole, UserStatus, EnrollmentStatus, AcademicYearStatus, SemesterType,
+    CourseStatus, CourseType, CourseLevel, AssignmentStatus, SubmissionStatus,
+    ExaminationStatus, AttemptStatus, QuizStatus, QuestionType, AttendanceStatus,
+    FeeType, PaymentStatus, PaymentMethod, DeadlineType, NotificationType,
+    FileType, QuizType, AssignmentType, DegreeType, EmploymentStatus,
+    AcademicTitle, ResultApprovalStatus, GradeLetter, Grade,
+    CalendarEventType, DeadlineExtensionStatus, QuestionDifficulty, MaterialType,
+    LessonProgressStatus, AccountStatus, FacultyStatus, ProgramType,
+};
 use domain::{
-    entities::*,
     enums::*,
     value_objects::*,
     errors::{DomainError, DomainResult},
-    EntityId,
 };
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};

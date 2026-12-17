@@ -1,13 +1,9 @@
 //! Semester Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, Semester, PaginatedResult, SemesterType,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
 
@@ -44,3 +40,4 @@ pub struct UpdateSemesterCommand {
     pub exam_end: Option<NaiveDate>,
     pub is_active: Option<bool>,
 }
+

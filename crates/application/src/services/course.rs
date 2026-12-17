@@ -1,13 +1,14 @@
 //! Course and Learning Management Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, CourseListParams, CourseFilters, PaginatedResult, EnrollmentStatus,
+    CourseDetails, CourseModule, Lesson, LessonContent, LessonWithContent, LessonProgress, LearningMaterial, MaterialType, CourseAnnouncement, AssignmentRole, LecturerCourseAssignment,
+    CourseEnrollment,
 };
+use domain::{
+    Course, CourseCode, CreditHours, CourseType, CourseLevel, CourseStatus,
+};
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -109,23 +110,7 @@ pub struct UpdateCourseCommand {
     pub is_active: Option<bool>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct CourseListParams {
-    pub pagination: Pagination,
-    pub filters: CourseFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct CourseFilters {
-    pub search: Option<String>,
-    pub program_id: Option<EntityId>,
-    pub department_id: Option<EntityId>,
-    pub status: Option<CourseStatus>,
-    pub course_type: Option<CourseType>,
-    pub level: Option<CourseLevel>,
-    pub is_active: Option<bool>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AssignLecturerCommand {
@@ -219,24 +204,8 @@ pub struct UpdateAnnouncementCommand {
 
 /// Response types
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct CourseDetails {
-    pub course: Course,
-    pub modules: Vec<ModuleWithLessons>,
-    pub lecturers: Vec<LecturerCourseAssignment>,
-    pub enrollment_count: u32,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ModuleWithLessons {
     pub module: CourseModule,
     pub lessons: Vec<Lesson>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct LessonContent {
-    pub lesson: Lesson,
-    pub materials: Vec<LearningMaterial>,
-    pub previous_lesson: Option<EntityId>,
-    pub next_lesson: Option<EntityId>,
-    pub progress: Option<LessonProgress>,
-}

@@ -1,15 +1,26 @@
 //! Application Queries - Read operations
 
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, CourseListParams, AssignmentListParams, ExaminationListParams, StudentListParams,
+    CalendarParams, AttendanceDateRangeParams, NotificationListParams, FileListParams,
+    FeeStructureListParams, InvoiceListParams, PaymentListParams, AccountListParams,
+    ReceiptListParams, AuditLogListParams, UserListParams, StudentFilters, LecturerFilters,
+    FacultyFilters, DepartmentFilters, ProgramFilters, CourseFilters, EnrollmentFilters,
+    QuizFilters, QuizAttemptFilters, QuestionBankFilters, DeadlineFilters, ExtensionFilters,
+    AttendanceFilters, NotificationFilters, InvoiceFilters, PaymentFilters, AccountFilters,
+    ReceiptFilters, AuditLogFilters, FileFilters, UserFilters, Pagination, Sort,
+    PaginatedResult, Transcript, StudentProgress, StudentGrade, DeadlineInfo, AcademicCalendar,
+    StudentAccount,
+    Student, Course, Assignment, Examination, Quiz,
+    AttendanceRecord, Invoice, Notification, StoredFile,
+    CourseEnrollment, Lecturer, Department, Faculty,
+    AcademicEvent, Deadline, FeeStructure, Payment, Receipt,
+    NotificationChannel, NotificationType, FileType,
+    AcademicYear, Semester, User,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use crate::services::*;
 
 /// Query trait
 #[async_trait]
@@ -29,7 +40,6 @@ pub trait QueryBus: Send + Sync {
 /// Query handlers
 pub mod handlers {
     use super::*;
-    use crate::services::*;
 
     #[async_trait]
     pub trait QueryHandler<Q, R>: Send + Sync
@@ -40,19 +50,6 @@ pub mod handlers {
         async fn handle(&self, query: Q) -> DomainResult<R>;
     }
 }
-
-// Re-export query types from services
-pub use crate::services::student::*;
-pub use crate::services::lecturer::*;
-pub use crate::services::course::*;
-pub use crate::services::assignment::*;
-pub use crate::services::examination::*;
-pub use crate::services::deadline::*;
-pub use crate::services::grade::*;
-pub use crate::services::attendance::*;
-pub use crate::services::finance::*;
-pub use crate::services::notification::*;
-pub use crate::services::file::*;
 
 // Query types
 #[derive(Debug, Clone, Serialize, Deserialize)]

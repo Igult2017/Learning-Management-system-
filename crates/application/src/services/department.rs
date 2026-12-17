@@ -1,13 +1,10 @@
 //! Department Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, DepartmentListParams, DepartmentFilters, PaginatedResult,
+    Department, DepartmentWithHead,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -40,24 +37,4 @@ pub struct UpdateDepartmentCommand {
     pub description: Option<String>,
     pub head_id: Option<EntityId>,
     pub is_active: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct DepartmentListParams {
-    pub pagination: Pagination,
-    pub filters: DepartmentFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct DepartmentFilters {
-    pub search: Option<String>,
-    pub faculty_id: Option<EntityId>,
-    pub is_active: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct DepartmentWithHead {
-    pub department: Department,
-    pub head: Option<Lecturer>,
 }

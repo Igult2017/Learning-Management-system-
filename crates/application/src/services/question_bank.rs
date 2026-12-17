@@ -1,16 +1,15 @@
 //! Question Bank Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, QuestionBankListParams, QuestionBankFilters, PaginatedResult, QuestionType,
+    BankQuestion, QuestionDifficulty,
 };
+use domain::{
+    ExaminationQuestion,
+};
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use std::collections::HashMap;
 
 /// Question Bank Service
 #[async_trait]
@@ -36,7 +35,7 @@ pub struct CreateBankQuestionCommand {
     pub points: u16,
     pub explanation: Option<String>,
     pub tags: Vec<String>,
-    pub difficulty: Difficulty,
+    pub difficulty: QuestionDifficulty,
     pub course_ids: Vec<EntityId>,
 }
 
@@ -49,30 +48,7 @@ pub struct UpdateBankQuestionCommand {
     pub points: Option<u16>,
     pub explanation: Option<String>,
     pub tags: Option<Vec<String>>,
-    pub difficulty: Option<Difficulty>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct QuestionBankListParams {
-    pub pagination: Pagination,
-    pub filters: QuestionBankFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct QuestionBankFilters {
-    pub search: Option<String>,
-    pub question_type: Option<QuestionType>,
-    pub difficulty: Option<Difficulty>,
-    pub tags: Vec<String>,
-    pub course_id: Option<EntityId>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum Difficulty {
-    Easy,
-    Medium,
-    Hard,
+    pub difficulty: Option<QuestionDifficulty>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -80,43 +56,4 @@ pub struct QuestionOptionInput {
     pub text: String,
     pub is_correct: bool,
     pub order: u16,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct BankQuestion {
-    pub id: EntityId,
-    pub question_text: String,
-    pub question_type: QuestionType,
-    pub options: Vec<QuestionOption>,
-    pub correct_answer: Option<String>,
-    pub points: u16,
-    pub explanation: Option<String>,
-    pub tags: Vec<String>,
-    pub difficulty: Difficulty,
-    pub course_ids: Vec<EntityId>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-}
-
-/// Paginated result
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PaginatedResult<T> {
-    pub items: Vec<T>,
-    pub total: u64,
-    pub page: u32,
-    pub per_page: u32,
-    pub total_pages: u32,
-}
-
-impl<T> PaginatedResult<T> {
-    pub fn new(items: Vec<T>, total: u64, pagination: Pagination) -> Self {
-        let total_pages = ((total as f64) / (pagination.per_page as f64)).ceil() as u32;
-        Self {
-            items,
-            total,
-            page: pagination.page,
-            per_page: pagination.per_page,
-            total_pages,
-        }
-    }
 }

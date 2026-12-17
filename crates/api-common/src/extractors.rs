@@ -1,11 +1,10 @@
 //! Common API Extractors
 
-use api_common::errors::{ApiError, ApiResult};
+use crate::errors::{ApiError, ApiResult};
 use axum::{
     body::Bytes,
     extract::{FromRequest, FromRequestParts, Path, Query, State},
     http::{Request, request::Parts, StatusCode},
-    Request,
     Json,
 };
 use axum_extra::extract::{CookieJar, SignedCookieJar};
@@ -19,6 +18,7 @@ use uuid::Uuid;
 /// Validated JSON extractor - uses FromRequest for body-consuming extractors
 pub struct ValidatedJson<T>(pub T);
 
+#[async_trait::async_trait]
 impl<T, S> FromRequest<S> for ValidatedJson<T>
 where
     T: DeserializeOwned + Validate + Send,
@@ -26,7 +26,7 @@ where
 {
     type Rejection = ApiError;
 
-    async fn from_request(req: Request, _state: &S) -> Result<Self, Self::Rejection> {
+    async fn from_request(req: Request<axum::body::Body>, _state: &S) -> Result<Self, Self::Rejection> {
         let body = req.into_body();
         let bytes = axum::body::to_bytes(body, usize::MAX)
             .await
@@ -46,6 +46,7 @@ where
 /// For primitive types (u32, u64, Option<u64>, etc.), use regular Query instead
 pub struct ValidatedQuery<T>(pub T);
 
+#[async_trait::async_trait]
 impl<T, S> FromRequestParts<S> for ValidatedQuery<T>
 where
     T: DeserializeOwned + Validate + Send,
@@ -69,6 +70,7 @@ where
 /// For UUID and primitive types, use regular Path<Uuid> or Path<u32> instead
 pub struct ValidatedPath<T>(pub T);
 
+#[async_trait::async_trait]
 impl<T, S> FromRequestParts<S> for ValidatedPath<T>
 where
     T: DeserializeOwned + Validate + Send,
@@ -154,78 +156,6 @@ impl From<ValidatedOptionU64> for Option<u64> {
     }
 }
 
-/// Validated JSON extractor - uses FromRequest for body-consuming extractors
-pub struct ValidatedJson<T>(pub T);
-
-impl<T, S> FromRequest<S> for ValidatedJson<T>
-where
-    T: DeserializeOwned + Validate + Send,
-    S: Send + Sync,
-{
-    type Rejection = ApiError;
-
-    async fn from_request(req: Request, _state: &S) -> Result<Self, Self::Rejection> {
-        let body = req.into_body();
-        let bytes = axum::body::to_bytes(body, usize::MAX)
-            .await
-            .map_err(|_| ApiError::BadRequest("Invalid request body".into()))?;
-
-        let value: T = serde_json::from_slice(&bytes)
-            .map_err(|e| ApiError::BadRequest(format!("Invalid JSON: {}", e)))?;
-
-        value.validate()
-            .map_err(|e| ApiError::Validation(e.to_string()))?;
-
-        Ok(ValidatedJson(value))
-    }
-}
-
-/// Query extractor for validated types
-/// For primitive types (u32, u64, Option<u64>, etc.), use regular Query instead
-pub struct ValidatedQuery<T>(pub T);
-
-impl<T, S> FromRequestParts<S> for ValidatedQuery<T>
-where
-    T: DeserializeOwned + Validate + Send,
-    S: Send + Sync,
-{
-    type Rejection = ApiError;
-
-    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let query = Query::<T>::from_request_parts(parts, state)
-            .await
-            .map_err(|_| ApiError::BadRequest("Invalid query parameters".into()))?;
-
-        query.0.validate()
-            .map_err(|e| ApiError::Validation(e.to_string()))?;
-
-        Ok(ValidatedQuery(query.0))
-    }
-}
-
-/// Validated Path extractor for types implementing Validate
-/// For UUID and primitive types, use regular Path<Uuid> or Path<u32> instead
-pub struct ValidatedPath<T>(pub T);
-
-impl<T, S> FromRequestParts<S> for ValidatedPath<T>
-where
-    T: DeserializeOwned + Validate + Send,
-    S: Send + Sync,
-{
-    type Rejection = ApiError;
-
-    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let path = Path::<T>::from_request_parts(parts, state)
-            .await
-            .map_err(|_| ApiError::BadRequest("Invalid path parameters".into()))?;
-
-        path.0.validate()
-            .map_err(|e| ApiError::Validation(e.to_string()))?;
-
-        Ok(ValidatedPath(path.0))
-    }
-}
-
 /// Authenticated user extractor
 #[derive(Debug, Clone)]
 pub struct AuthUser {
@@ -234,6 +164,7 @@ pub struct AuthUser {
     pub role: domain::enums::UserRole,
 }
 
+#[async_trait::async_trait]
 impl<S> FromRequestParts<S> for AuthUser
 where
     S: Send + Sync,
@@ -252,6 +183,7 @@ where
 /// Optional authenticated user extractor
 pub struct OptionalAuthUser(pub Option<AuthUser>);
 
+#[async_trait::async_trait]
 impl<S> FromRequestParts<S> for OptionalAuthUser
 where
     S: Send + Sync,
@@ -266,6 +198,7 @@ where
 /// Signed cookie jar extractor
 pub struct SignedCookieJarExtractor(pub SignedCookieJar);
 
+#[async_trait::async_trait]
 impl<S> FromRequestParts<S> for SignedCookieJarExtractor
 where
     S: Send + Sync,
@@ -280,12 +213,11 @@ where
         
         // Create signed cookie jar from headers with the key
         let jar = CookieJar::from_headers(&parts.headers);
-        let key = Key::derive_from(secret.as_bytes());
         let mut signed_jar = SignedCookieJar::new(key);
         
         // Add cookies from the original jar to the signed jar
         for cookie in jar.iter() {
-            signed_jar.add(cookie.clone());
+            signed_jar = signed_jar.add(cookie.clone());
         }
         
         Ok(SignedCookieJarExtractor(signed_jar))

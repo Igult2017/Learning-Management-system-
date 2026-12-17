@@ -1388,3 +1388,69 @@ impl Entity for AuditLog {
         self.created_at
     }
 }
+
+/// Academic Event entity
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AcademicEvent {
+    pub id: EntityId,
+    pub title: String,
+    pub description: Option<String>,
+    pub event_type: CalendarEventType,
+    pub start_date: DateTime<Utc>,
+    pub end_date: DateTime<Utc>,
+    pub is_all_day: bool,
+    pub course_id: Option<EntityId>,
+    pub course_name: Option<String>,
+    pub location: Option<String>,
+    pub color: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Entity for AcademicEvent {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+/// Bank Question entity (for question bank)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BankQuestion {
+    pub id: EntityId,
+    pub question_type: QuestionType,
+    pub question_text: String,
+    pub options: Option<Vec<QuestionOption>>,
+    pub correct_answer: serde_json::Value,
+    pub points: f32,
+    pub difficulty: QuestionDifficulty,
+    pub tags: Vec<String>,
+    pub created_by: EntityId,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+impl Entity for BankQuestion {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+/// Question Difficulty
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum QuestionDifficulty {
+    Easy,
+    Medium,
+    Hard,
+}

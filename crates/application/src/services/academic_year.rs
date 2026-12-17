@@ -1,13 +1,9 @@
 //! Academic Year Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, AcademicYear, PaginatedResult, AcademicYearStatus,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
 
@@ -41,3 +37,4 @@ pub struct UpdateAcademicYearCommand {
     pub registration_start: Option<NaiveDate>,
     pub registration_end: Option<NaiveDate>,
 }
+

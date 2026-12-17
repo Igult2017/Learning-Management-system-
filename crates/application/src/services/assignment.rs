@@ -1,13 +1,13 @@
 //! Assignment Management Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Percentage, Pagination, Sort, AssignmentListParams, AssignmentFilters, SubmissionListParams, SubmissionFilters, PaginatedResult,
+    DeadlineExtension,
 };
+use domain::{
+    Assignment, AssignmentAttachment, AssignmentSubmission, SubmissionStatus, SubmissionFile, AssignmentType, AssignmentStatus,
+};
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -90,22 +90,7 @@ pub struct UpdateAssignmentCommand {
     pub status: Option<AssignmentStatus>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct AssignmentListParams {
-    pub pagination: Pagination,
-    pub filters: AssignmentFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct AssignmentFilters {
-    pub search: Option<String>,
-    pub course_id: Option<EntityId>,
-    pub lecturer_id: Option<EntityId>,
-    pub status: Option<AssignmentStatus>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddAttachmentCommand {
@@ -135,18 +120,7 @@ pub struct SubmissionFileInfo {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct SubmissionListParams {
-    pub pagination: Pagination,
-    pub filters: SubmissionFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct SubmissionFilters {
-    pub student_id: Option<EntityId>,
-    pub status: Option<SubmissionStatus>,
-    pub is_late: Option<bool>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GradeSubmissionCommand {
@@ -188,6 +162,8 @@ pub struct AssignmentDetails {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+/// Paginated result
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AssignmentStatusInfo {
     pub assignment_id: EntityId,
     pub student_id: EntityId,
@@ -201,3 +177,4 @@ pub struct AssignmentStatusInfo {
     pub max_attempts: u8,
     pub latest_submission: Option<AssignmentSubmission>,
 }
+

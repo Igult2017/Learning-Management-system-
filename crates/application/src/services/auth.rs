@@ -1,12 +1,12 @@
 //! Authentication and Authorization Services
 
-use crate::ports::*;
+use crate::common::{
+    User, EntityId, UserRole, UserStatus, Email, PasswordHash, PhoneNumber,
+};
 use domain::{
-    entities::*,
     enums::*,
     value_objects::*,
     errors::{DomainError, DomainResult},
-    EntityId,
 };
 use async_trait::async_trait;
 use argon2::{
@@ -515,3 +515,4 @@ impl PasswordService {
         Ok(())
     }
 }
+

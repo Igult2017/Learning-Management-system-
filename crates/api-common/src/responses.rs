@@ -1,6 +1,6 @@
 //! Common API Responses
 
-use api_common::pagination::{PaginatedResult, Pagination};
+use crate::pagination::{PaginatedResult, Pagination};
 use serde::{Deserialize, Serialize};
 
 /// Standard API response wrapper
@@ -84,5 +84,5 @@ impl<T> CreatedResponse<T> {
 /// No content response
 pub type NoContentResponse = ApiResponse<()>;
 
-/// Error response (handled by ApiError)
-/// See errors.rs for error response structure
+// Error response (handled by ApiError)
+// See errors.rs for error response structure

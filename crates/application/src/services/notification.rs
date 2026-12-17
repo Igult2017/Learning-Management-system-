@@ -1,13 +1,10 @@
 //! Notification Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, NotificationListParams, NotificationFilters, NotificationChannel, PaginatedResult,
+    Notification, NotificationType,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -27,6 +24,7 @@ pub trait NotificationService: Send + Sync {
     async fn send_grade_notifications(&self, course_id: EntityId) -> DomainResult<u32>;
     async fn send_announcement_notification(&self, announcement_id: EntityId) -> DomainResult<u32>;
     async fn send_custom_notification(&self, cmd: SendCustomNotificationCommand) -> DomainResult<u32>;
+}
 
 /// Email Service
 #[async_trait]
@@ -34,12 +32,14 @@ pub trait EmailService: Send + Sync {
     async fn send_email(&self, cmd: SendEmailCommand) -> DomainResult<()>;
     async fn send_bulk_email(&self, cmd: SendBulkEmailCommand) -> DomainResult<()>;
     async fn send_template_email(&self, cmd: SendTemplateEmailCommand) -> DomainResult<()>;
+}
 
 /// SMS Service
 #[async_trait]
 pub trait SmsService: Send + Sync {
     async fn send_sms(&self, cmd: SendSmsCommand) -> DomainResult<()>;
     async fn send_bulk_sms(&self, cmd: SendBulkSmsCommand) -> DomainResult<()>;
+}
 
 /// Commands
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -62,20 +62,7 @@ pub struct BulkCreateNotificationCommand {
     pub reference_type: Option<String>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct NotificationListParams {
-    pub pagination: Pagination,
-    pub filters: NotificationFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct NotificationFilters {
-    pub notification_type: Option<NotificationType>,
-    pub is_read: Option<bool>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SendCustomNotificationCommand {
@@ -167,3 +154,4 @@ pub struct ReminderTiming {
     pub event_type: String,
     pub before_minutes: u32,
 }
+

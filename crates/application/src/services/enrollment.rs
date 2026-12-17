@@ -1,13 +1,10 @@
 //! Enrollment Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, EnrollmentListParams, EnrollmentFilters, PaginatedResult, EnrollmentStatus,
+    CourseEnrollment,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -37,19 +34,5 @@ pub struct DropCourseCommand {
     pub reason: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct EnrollmentListParams {
-    pub pagination: Pagination,
-    pub filters: EnrollmentFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct EnrollmentFilters {
-    pub student_id: Option<EntityId>,
-    pub course_id: Option<EntityId>,
-    pub semester_id: Option<EntityId>,
-    pub status: Option<EnrollmentStatus>,
-    pub from_date: Option<chrono::DateTime<chrono::Utc>>,
-    pub to_date: Option<chrono::DateTime<chrono::Utc>>,
-}
+

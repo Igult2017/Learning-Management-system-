@@ -1,13 +1,10 @@
 //! Lecturer Management Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, EmployeeNumber, Pagination, Sort, LecturerListParams, LecturerFilters, PaginatedResult,
+    Lecturer, AcademicTitle, EmploymentStatus, OfficeHours,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -52,39 +49,6 @@ pub struct UpdateLecturerCommand {
     pub max_course_load: Option<u8>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct LecturerListParams {
-    pub pagination: Pagination,
-    pub filters: LecturerFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct LecturerFilters {
-    pub search: Option<String>,
-    pub department_id: Option<EntityId>,
-    pub employment_status: Option<EmploymentStatus>,
-}
 
-/// Paginated result
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PaginatedResult<T> {
-    pub items: Vec<T>,
-    pub total: u64,
-    pub page: u32,
-    pub per_page: u32,
-    pub total_pages: u32,
-}
 
-impl<T> PaginatedResult<T> {
-    pub fn new(items: Vec<T>, total: u64, pagination: Pagination) -> Self {
-        let total_pages = ((total as f64) / (pagination.per_page as f64)).ceil() as u32;
-        Self {
-            items,
-            total,
-            page: pagination.page,
-            per_page: pagination.per_page,
-            total_pages,
-        }
-    }
-}

@@ -1,13 +1,15 @@
 //! Examination and Quiz Management Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Percentage, Pagination, Sort, ExaminationListParams, ExaminationFilters, AttemptListParams, AttemptFilters, QuizListParams, QuizFilters, QuestionBankListParams, QuestionBankFilters, PaginatedResult, BankQuestion, QuestionDifficulty,
+    QuizStatusInfo,
+    QuestionType, Quiz, QuizType, QuizQuestion, QuizAttempt, QuizAnswer, QuestionOption,
 };
+use domain::{
+    Examination, ExaminationQuestion, StudentAnswer, ExaminationAttempt, AttemptStatus,
+    ExaminationStatus,
+};
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use std::collections::HashMap;
@@ -39,6 +41,7 @@ pub trait ExaminationService: Send + Sync {
     async fn get_examination_statistics(&self, examination_id: EntityId) -> DomainResult<ExaminationStatistics>;
     async fn extend_attempt_time(&self, attempt_id: EntityId, additional_minutes: u16) -> DomainResult<ExaminationAttempt>;
     async fn is_examination_available(&self, examination_id: EntityId, student_id: EntityId) -> DomainResult<AvailabilityInfo>;
+}
 
 /// Quiz Service
 #[async_trait]
@@ -62,6 +65,7 @@ pub trait QuizService: Send + Sync {
     async fn get_student_attempts(&self, student_id: EntityId, quiz_id: EntityId) -> DomainResult<Vec<QuizAttempt>>;
     async fn grade_attempt(&self, attempt_id: EntityId) -> DomainResult<QuizAttempt>;
     async fn publish_results(&self, quiz_id: EntityId) -> DomainResult<()>;
+}
 
 /// Question Bank Service
 #[async_trait]
@@ -73,6 +77,7 @@ pub trait QuestionBankService: Send + Sync {
     async fn list_questions(&self, params: QuestionBankListParams) -> DomainResult<PaginatedResult<BankQuestion>>;
     async fn import_questions(&self, examination_id: EntityId, question_ids: Vec<EntityId>) -> DomainResult<Vec<ExaminationQuestion>>;
     async fn export_questions(&self, examination_id: EntityId) -> DomainResult<Vec<BankQuestion>>;
+}
 
 /// Commands
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -120,22 +125,7 @@ pub struct UpdateExaminationCommand {
     pub status: Option<ExaminationStatus>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct ExaminationListParams {
-    pub pagination: Pagination,
-    pub filters: ExaminationFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct ExaminationFilters {
-    pub search: Option<String>,
-    pub course_id: Option<EntityId>,
-    pub lecturer_id: Option<EntityId>,
-    pub status: Option<ExaminationStatus>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddExaminationQuestionCommand {
@@ -196,18 +186,7 @@ pub struct SubmitExaminationAttemptCommand {
     pub student_id: EntityId,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct AttemptListParams {
-    pub pagination: Pagination,
-    pub filters: AttemptFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct AttemptFilters {
-    pub student_id: Option<EntityId>,
-    pub status: Option<AttemptStatus>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GradeExaminationAttemptCommand {
@@ -258,23 +237,10 @@ pub struct UpdateQuizCommand {
     pub show_results_after_attempt: Option<bool>,
     pub result_publish_date: Option<DateTime<Utc>>,
     pub pass_mark: Option<Percentage>,
-    pub status: Option<QuizStatus>,
+    pub status: Option<QuizStatusInfo>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct QuizListParams {
-    pub pagination: Pagination,
-    pub filters: QuizFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct QuizFilters {
-    pub search: Option<String>,
-    pub course_id: Option<EntityId>,
-    pub lecturer_id: Option<EntityId>,
-    pub status: Option<QuizStatus>,
-}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddQuizQuestionCommand {
@@ -351,22 +317,6 @@ pub struct UpdateBankQuestionCommand {
     pub difficulty: Option<Difficulty>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct QuestionBankListParams {
-    pub pagination: Pagination,
-    pub filters: QuestionBankFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct QuestionBankFilters {
-    pub search: Option<String>,
-    pub question_type: Option<QuestionType>,
-    pub difficulty: Option<Difficulty>,
-    pub tags: Vec<String>,
-    pub course_id: Option<EntityId>,
-}
-
 /// Response types
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ExaminationDetails {
@@ -421,15 +371,5 @@ pub struct AvailabilityInfo {
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct BankQuestion {
     pub id: EntityId,
-    pub question_text: String,
-    pub question_type: QuestionType,
-    pub options: Vec<QuestionOption>,
-    pub correct_answer: Option<String>,
-    pub points: u16,
-    pub explanation: Option<String>,
-    pub tags: Vec<String>,
-    pub difficulty: Difficulty,
-    pub course_ids: Vec<EntityId>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
 }
+

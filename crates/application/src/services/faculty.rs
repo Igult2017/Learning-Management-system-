@@ -1,13 +1,10 @@
 //! Faculty Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, FacultyListParams, FacultyFilters, PaginatedResult,
+    Faculty, FacultyStatus, FacultyWithDepartments,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -40,21 +37,3 @@ pub struct UpdateFacultyCommand {
     pub is_active: Option<bool>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FacultyListParams {
-    pub pagination: Pagination,
-    pub filters: FacultyFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct FacultyFilters {
-    pub search: Option<String>,
-    pub is_active: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FacultyWithDepartments {
-    pub faculty: Faculty,
-    pub departments: Vec<Department>,
-}

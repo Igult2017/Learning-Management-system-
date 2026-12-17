@@ -1,14 +1,53 @@
 //! Application Ports - Repository interfaces and external service contracts
 
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
+use crate::common::{
     EntityId,
+    User, UserRole, Email, PasswordHash, PhoneNumber,
+    UserStatus, Pagination, Sort, PaginatedResult,
+    UserListParams, UserFilters,
+    Student, StudentListParams, StudentFilters, RegistrationNumber,
+    Lecturer, LecturerListParams, LecturerFilters, EmployeeNumber,
+    Course, CourseListParams, CourseFilters, CourseCode, CreditHours,
+    Faculty, FacultyListParams, FacultyFilters,
+    Department, DepartmentListParams, DepartmentFilters,
+    Program, ProgramListParams, ProgramFilters,
+    CourseEnrollment, EnrollmentListParams, EnrollmentFilters, EnrollmentStatus,
+    Assignment, AssignmentListParams, AssignmentFilters, AssignmentStatus,
+    Submission, SubmissionListParams, SubmissionFilters, SubmissionStatus,
+    Examination, ExaminationListParams, ExaminationFilters, ExaminationStatus,
+    Attempt, AttemptListParams, AttemptFilters, AttemptStatus,
+    Quiz, QuizListParams, QuizFilters, QuizStatus,
+    QuestionBank, QuestionBankListParams, QuestionBankFilters,
+    Deadline, DeadlineListParams, DeadlineFilters, DeadlineType,
+    DeadlineExtension, ExtensionListParams, ExtensionFilters, DeadlineExtensionStatus,
+    AttendanceRecord, AttendanceListParams, AttendanceFilters, AttendanceStatus,
+    Notification, NotificationListParams, NotificationFilters, NotificationType,
+    FeeStructure, FeeStructureListParams, FeeStructureFilters, FeeType,
+    Invoice, InvoiceListParams, InvoiceFilters, PaymentStatus,
+    Payment, PaymentListParams, PaymentFilters, PaymentMethod,
+    StudentAccount, AccountListParams, AccountFilters, AccountStatus,
+    Receipt, ReceiptListParams, ReceiptFilters,
+    AuditLog, AuditLogListParams, AuditLogFilters,
+    AcademicEvent, CalendarParams, CalendarEventType, AcademicCalendar,
+    BankQuestion, QuestionBankListParams, QuestionBankFilters, QuestionType, QuestionDifficulty,
+    StoredFile, FileListParams, FileFilters, FileType,
+    UserRole, UserStatus, Email, PasswordHash, PhoneNumber,
+    Pagination, Sort, PaginatedResult,
+    EntityId,
+    Percentage, Money, CourseCode, CreditHours, RegistrationNumber, EmployeeNumber,
+    AcademicYear, AcademicYearStatus, Semester, SemesterType,
+    CourseStatus, CourseType, CourseLevel, AssignmentStatus, SubmissionStatus,
+    ExaminationStatus, AttemptStatus, QuizStatus, QuestionType, AttendanceStatus,
+    FeeType, PaymentStatus, PaymentMethod, DeadlineType, NotificationType,
+    FileType, QuizType, AssignmentType, DegreeType, EmploymentStatus,
+    AcademicTitle, ResultApprovalStatus, GradeLetter, Grade,
+    CalendarEventType, DeadlineExtensionStatus, QuestionDifficulty, MaterialType,
+    LessonProgressStatus, AccountStatus, FacultyStatus, ProgramType,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// User Repository Port
@@ -78,6 +117,386 @@ pub struct LecturerFilters {
     pub search: Option<String>,
     pub department_id: Option<EntityId>,
     pub employment_status: Option<EmploymentStatus>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FacultyListParams {
+    pub pagination: Pagination,
+    pub filters: FacultyFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FacultyFilters {
+    pub search: Option<String>,
+    pub status: Option<FacultyStatus>,
+}
+
+/// Department Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DepartmentListParams {
+    pub pagination: Pagination,
+    pub filters: DepartmentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DepartmentFilters {
+    pub search: Option<String>,
+    pub faculty_id: Option<EntityId>,
+    pub has_head: Option<bool>,
+}
+
+/// Program Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProgramListParams {
+    pub pagination: Pagination,
+    pub filters: ProgramFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProgramFilters {
+    pub search: Option<String>,
+    pub department_id: Option<EntityId>,
+    pub program_type: Option<ProgramType>,
+}
+
+/// Course Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CourseListParams {
+    pub pagination: Pagination,
+    pub filters: CourseFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CourseFilters {
+    pub search: Option<String>,
+    pub program_id: Option<EntityId>,
+    pub department_id: Option<EntityId>,
+    pub semester_id: Option<EntityId>,
+    pub status: Option<CourseStatus>,
+    pub lecturer_id: Option<EntityId>,
+}
+
+/// Enrollment Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EnrollmentListParams {
+    pub pagination: Pagination,
+    pub filters: EnrollmentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EnrollmentFilters {
+    pub student_id: Option<EntityId>,
+    pub course_id: Option<EntityId>,
+    pub status: Option<EnrollmentStatus>,
+    pub semester_id: Option<EntityId>,
+}
+
+/// Student Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentListParams {
+    pub pagination: Pagination,
+    pub filters: StudentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentFilters {
+    pub search: Option<String>,
+    pub program_id: Option<EntityId>,
+    pub department_id: Option<EntityId>,
+    pub enrollment_status: Option<EnrollmentStatus>,
+    pub academic_year_id: Option<EntityId>,
+}
+
+/// Assignment Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AssignmentListParams {
+    pub pagination: Pagination,
+    pub filters: AssignmentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AssignmentFilters {
+    pub course_id: Option<EntityId>,
+    pub lecturer_id: Option<EntityId>,
+    pub status: Option<AssignmentStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Assignment Submission Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SubmissionListParams {
+    pub pagination: Pagination,
+    pub filters: SubmissionFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SubmissionFilters {
+    pub student_id: Option<EntityId>,
+    pub assignment_id: Option<EntityId>,
+    pub status: Option<SubmissionStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Examination Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExaminationListParams {
+    pub pagination: Pagination,
+    pub filters: ExaminationFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExaminationFilters {
+    pub course_id: Option<EntityId>,
+    pub lecturer_id: Option<EntityId>,
+    pub status: Option<ExaminationStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Examination Attempt Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttemptListParams {
+    pub pagination: Pagination,
+    pub filters: AttemptFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttemptFilters {
+    pub student_id: Option<EntityId>,
+    pub examination_id: Option<EntityId>,
+    pub status: Option<AttemptStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Quiz Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuizListParams {
+    pub pagination: Pagination,
+    pub filters: QuizFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuizFilters {
+    pub course_id: Option<EntityId>,
+    pub lecturer_id: Option<EntityId>,
+    pub quiz_type: Option<QuizType>,
+    pub status: Option<QuizStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Quiz Attempt Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuizAttemptListParams {
+    pub pagination: Pagination,
+    pub filters: QuizAttemptFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuizAttemptFilters {
+    pub student_id: Option<EntityId>,
+    pub quiz_id: Option<EntityId>,
+    pub status: Option<AttemptStatus>,
+}
+
+/// Question Bank Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuestionBankListParams {
+    pub pagination: Pagination,
+    pub filters: QuestionBankFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct QuestionBankFilters {
+    pub question_type: Option<QuestionType>,
+    pub difficulty: Option<QuestionDifficulty>,
+    pub created_by: Option<EntityId>,
+    pub tags: Option<Vec<String>>,
+}
+
+/// Deadline Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeadlineListParams {
+    pub pagination: Pagination,
+    pub filters: DeadlineFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeadlineFilters {
+    pub deadline_type: Option<DeadlineType>,
+    pub course_id: Option<EntityId>,
+    pub is_active: Option<bool>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Deadline Extension Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionListParams {
+    pub pagination: Pagination,
+    pub filters: ExtensionFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ExtensionFilters {
+    pub status: Option<DeadlineExtensionStatus>,
+    pub course_id: Option<EntityId>,
+    pub deadline_id: Option<EntityId>,
+}
+
+/// Attendance Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttendanceListParams {
+    pub pagination: Pagination,
+    pub filters: AttendanceFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttendanceFilters {
+    pub student_id: Option<EntityId>,
+    pub course_id: Option<EntityId>,
+    pub status: Option<AttendanceStatus>,
+    pub from_date: Option<NaiveDate>,
+    pub to_date: Option<NaiveDate>,
+}
+
+/// Attendance Date Range Params
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AttendanceDateRangeParams {
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+}
+
+/// Notification Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotificationListParams {
+    pub pagination: Pagination,
+    pub filters: NotificationFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NotificationFilters {
+    pub user_id: Option<EntityId>,
+    pub notification_type: Option<NotificationType>,
+    pub is_read: Option<bool>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Fee Structure Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FeeStructureListParams {
+    pub pagination: Pagination,
+    pub filters: FeeStructureFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FeeStructureFilters {
+    pub program_id: Option<EntityId>,
+    pub academic_year_id: Option<EntityId>,
+    pub fee_type: Option<FeeType>,
+    pub is_mandatory: Option<bool>,
+}
+
+/// Student Account Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AccountListParams {
+    pub pagination: Pagination,
+    pub filters: AccountFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AccountFilters {
+    pub status: Option<AccountStatus>,
+    pub program_id: Option<EntityId>,
+}
+
+/// Invoice Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceListParams {
+    pub pagination: Pagination,
+    pub filters: InvoiceFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InvoiceFilters {
+    pub student_id: Option<EntityId>,
+    pub status: Option<PaymentStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Payment Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PaymentListParams {
+    pub pagination: Pagination,
+    pub filters: PaymentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PaymentFilters {
+    pub student_id: Option<EntityId>,
+    pub invoice_id: Option<EntityId>,
+    pub status: Option<PaymentStatus>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
+}
+
+/// Receipt Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReceiptListParams {
+    pub pagination: Pagination,
+    pub filters: ReceiptFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ReceiptFilters {
+    pub student_id: Option<EntityId>,
+    pub from_date: Option<NaiveDate>,
+    pub to_date: Option<NaiveDate>,
+}
+
+/// Audit Log Repository Port
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AuditLogListParams {
+    pub pagination: Pagination,
+    pub filters: AuditLogFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AuditLogFilters {
+    pub user_id: Option<EntityId>,
+    pub entity_type: Option<String>,
+    pub entity_id: Option<EntityId>,
+    pub action: Option<String>,
+    pub from_date: Option<DateTime<Utc>>,
+    pub to_date: Option<DateTime<Utc>>,
 }
 
 /// Faculty Repository Port
@@ -640,53 +1059,7 @@ pub struct SearchHit {
     pub document: serde_json::Value,
 }
 
-/// Pagination helper
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Pagination {
-    pub page: u32,
-    pub per_page: u32,
-}
 
-impl Default for Pagination {
-    fn default() -> Self {
-        Self { page: 1, per_page: 20 }
-    }
-}
-
-impl Pagination {
-    pub fn new(page: u32, per_page: u32) -> DomainResult<Self> {
-        if page == 0 || per_page == 0 || per_page > 100 {
-            return Err(DomainError::Validation("Invalid pagination parameters".to_string()));
-        }
-        Ok(Self { page, per_page })
-    }
-
-    pub fn offset(&self) -> u32 {
-        (self.page - 1) * self.per_page
-    }
-
-    pub fn limit(&self) -> u32 {
-        self.per_page
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Sort {
-    pub field: String,
-    pub direction: SortDirection,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SortDirection {
-    Asc,
-    Desc,
-}
-
-impl Default for SortDirection {
-    fn default() -> Self {
-        Self::Asc
-    }
-}
 
 /// Paginated result
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -784,78 +1157,6 @@ pub struct CourseAttendanceSummary {
     pub average_percentage: f32,
     pub sessions_held: u32,
     pub below_threshold: u32,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ExtensionListParams {
-    pub pagination: Pagination,
-    pub filters: ExtensionFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ExtensionFilters {
-    pub status: Option<DeadlineExtensionStatus>,
-    pub course_id: Option<EntityId>,
-    pub deadline_id: Option<EntityId>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AccountListParams {
-    pub pagination: Pagination,
-    pub filters: AccountFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AccountFilters {
-    pub status: Option<AccountStatus>,
-    pub program_id: Option<EntityId>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ReceiptListParams {
-    pub pagination: Pagination,
-    pub filters: ReceiptFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct ReceiptFilters {
-    pub student_id: Option<EntityId>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AuditLogListParams {
-    pub pagination: Pagination,
-    pub filters: AuditLogFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct AuditLogFilters {
-    pub user_id: Option<EntityId>,
-    pub entity_type: Option<String>,
-    pub entity_id: Option<EntityId>,
-    pub action: Option<String>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct QuizAttemptListParams {
-    pub pagination: Pagination,
-    pub filters: QuizAttemptFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct QuizAttemptFilters {
-    pub student_id: Option<EntityId>,
-    pub quiz_id: Option<EntityId>,
-    pub status: Option<AttemptStatus>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

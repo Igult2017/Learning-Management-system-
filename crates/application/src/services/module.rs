@@ -1,13 +1,9 @@
 //! Module Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, PaginatedResult, CourseModule,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -41,3 +37,4 @@ pub struct UpdateModuleCommand {
     pub release_date: Option<DateTime<Utc>>,
     pub is_published: Option<bool>,
 }
+

@@ -1,13 +1,10 @@
 //! Lesson Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, PaginatedResult,
+    Lesson, LessonContent, LessonWithContent, LessonProgressStatus, LearningMaterial, MaterialType, LessonProgress,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -87,12 +84,3 @@ pub struct UpdateMaterialCommand {
     pub order: Option<u16>,
 }
 
-/// Response types
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct LessonContent {
-    pub lesson: Lesson,
-    pub materials: Vec<LearningMaterial>,
-    pub previous_lesson: Option<EntityId>,
-    pub next_lesson: Option<EntityId>,
-    pub progress: Option<LessonProgress>,
-}

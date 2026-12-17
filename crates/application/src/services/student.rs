@@ -1,15 +1,60 @@
 //! Student Management Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    RegistrationNumber, EntityId, Grade, GradeLetter, Percentage, Pagination, Sort, TimeRange, PaginatedResult, EnrollmentStatus,
+    Transcript,
+    Student, CourseEnrollment, StudentStatus, Gender, EmergencyContact,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+
+/// Student list params
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct StudentListParams {
+    pub pagination: Pagination,
+    pub filters: StudentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct StudentFilters {
+    pub search: Option<String>,
+    pub program_id: Option<EntityId>,
+    pub department_id: Option<EntityId>,
+    pub enrollment_status: Option<EnrollmentStatus>,
+    pub academic_year_id: Option<EntityId>,
+}
+
+/// Enrollment list params
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EnrollmentListParams {
+    pub pagination: Pagination,
+    pub filters: EnrollmentFilters,
+    pub sort: Option<Sort>,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct EnrollmentFilters {
+    pub student_id: Option<EntityId>,
+    pub course_id: Option<EntityId>,
+    pub status: Option<EnrollmentStatus>,
+    pub semester_id: Option<EntityId>,
+}
+
+/// Student Progress
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct StudentProgress {
+    pub student_id: EntityId,
+    pub course_id: EntityId,
+    pub total_lessons: u32,
+    pub completed_lessons: u32,
+    pub completion_percentage: f32,
+    pub assignments_submitted: u32,
+    pub assignments_total: u32,
+    pub average_score: f32,
+    pub last_activity: Option<DateTime<Utc>>,
+}
 
 /// Student Service
 #[async_trait]
@@ -65,66 +110,5 @@ pub struct EnrollStudentCommand {
     pub semester_id: EntityId,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct StudentListParams {
-    pub pagination: Pagination,
-    pub filters: StudentFilters,
-    pub sort: Option<Sort>,
-}
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct StudentFilters {
-    pub search: Option<String>,
-    pub program_id: Option<EntityId>,
-    pub department_id: Option<EntityId>,
-    pub status: Option<StudentStatus>,
-    pub academic_year_id: Option<EntityId>,
-    pub semester_type: Option<SemesterType>,
-}
 
-/// Paginated result
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PaginatedResult<T> {
-    pub items: Vec<T>,
-    pub total: u64,
-    pub page: u32,
-    pub per_page: u32,
-    pub total_pages: u32,
-}
-
-/// Transcript
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct Transcript {
-    pub student_id: EntityId,
-    pub student_name: String,
-    pub registration_number: String,
-    pub program_name: String,
-    pub entries: Vec<TranscriptEntry>,
-    pub gpa: f32,
-    pub total_credits: u16,
-    pub generated_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct TranscriptEntry {
-    pub course_code: String,
-    pub course_name: String,
-    pub credits: u8,
-    pub grade: Grade,
-    pub semester: String,
-    pub academic_year: String,
-}
-
-/// Student Progress
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct StudentProgress {
-    pub student_id: EntityId,
-    pub course_id: EntityId,
-    pub total_lessons: u32,
-    pub completed_lessons: u32,
-    pub completion_percentage: f32,
-    pub assignments_submitted: u32,
-    pub assignments_total: u32,
-    pub average_score: f32,
-    pub last_activity: Option<DateTime<Utc>>,
-}

@@ -1,13 +1,10 @@
 //! File Storage Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, FileListParams, FileFilters, PaginatedResult,
+    FileType, StoredFile, FileMetadata, UploadUrlResponse, FileUsageStats,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -26,6 +23,7 @@ pub trait FileService: Send + Sync {
     async fn verify_file_integrity(&self, id: EntityId) -> DomainResult<bool>;
     async fn move_file(&self, id: EntityId, new_path: String) -> DomainResult<StoredFile>;
     async fn copy_file(&self, id: EntityId, new_path: String) -> DomainResult<StoredFile>;
+}
 
 /// Commands
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -56,62 +54,6 @@ pub struct GetUploadUrlCommand {
     pub reference_id: Option<EntityId>,
     pub reference_type: Option<String>,
     pub expires_in: Option<u64>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FileListParams {
-    pub pagination: Pagination,
-    pub filters: FileFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct FileFilters {
-    pub file_type: Option<FileType>,
-    pub uploaded_by: Option<EntityId>,
-    pub reference_id: Option<EntityId>,
-    pub reference_type: Option<String>,
-    pub is_public: Option<bool>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
-}
-
-/// Response types
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct StoredFile {
-    pub id: EntityId,
-    pub file_name: String,
-    pub original_name: String,
-    pub content_type: String,
-    pub file_size: u64,
-    pub file_type: FileType,
-    pub storage_path: String,
-    pub checksum: String,
-    pub uploaded_by: EntityId,
-    pub reference_id: Option<EntityId>,
-    pub reference_type: Option<String>,
-    pub is_public: bool,
-    pub download_count: u32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct UploadUrlResponse {
-    pub upload_url: String,
-    pub file_id: EntityId,
-    pub expires_at: DateTime<Utc>,
-    pub required_headers: std::collections::HashMap<String, String>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FileUsageStats {
-    pub total_files: u64,
-    pub total_size_bytes: u64,
-    pub files_by_type: std::collections::HashMap<FileType, u64>,
-    pub size_by_type: std::collections::HashMap<FileType, u64>,
-    pub oldest_file: Option<DateTime<Utc>>,
-    pub newest_file: Option<DateTime<Utc>>,
 }
 
 /// File validation
@@ -244,3 +186,4 @@ fn get_allowed_mime_types(file_type: FileType) -> Vec<&'static str> {
         ],
     }
 }
+

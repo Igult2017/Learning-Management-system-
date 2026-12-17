@@ -24,6 +24,38 @@ pub enum UserStatus {
     PendingVerification,
 }
 
+/// Faculty status
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum FacultyStatus {
+    Active,
+    Inactive,
+    Suspended,
+    Archived,
+}
+
+/// Program type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum ProgramType {
+    Degree,
+    Diploma,
+    Certificate,
+    ShortCourse,
+    Professional,
+}
+
+/// Account status
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AccountStatus {
+    Active,
+    Inactive,
+    Suspended,
+    Closed,
+    OnHold,
+}
+
 /// Academic year status
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
@@ -117,6 +149,16 @@ pub enum QuizStatus {
     Closed,
 }
 
+/// Quiz types
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum QuizType {
+    Formative,
+    Summative,
+    Practice,
+    Diagnostic,
+}
+
 /// Question types
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
@@ -179,7 +221,7 @@ pub enum NotificationType {
 }
 
 /// File types for storage
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
 pub enum FileType {
     ProfileImage,
@@ -190,6 +232,21 @@ pub enum FileType {
     ExaminationAttachment,
     Receipt,
     AcademicDocument,
+    Other,
+}
+
+/// Calendar event types
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum CalendarEventType {
+    AssignmentDue,
+    Examination,
+    Quiz,
+    Class,
+    Holiday,
+    Registration,
+    PaymentDue,
+    Meeting,
     Other,
 }
 
@@ -211,4 +268,26 @@ pub enum ResultApprovalStatus {
     Approved,
     Rejected,
     RequiresRevision,
+}
+
+/// Export format for grades and reports
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum ExportFormat {
+    Csv,
+    Excel,
+    Pdf,
+    Json,
+}
+
+/// Assignment types
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AssignmentType {
+    Essay,
+    Report,
+    Project,
+    Presentation,
+    Code,
+    Other,
 }

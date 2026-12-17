@@ -19,7 +19,7 @@ thiserror = "1.0"
 anyhow = "1.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
-axum = { version = "0.7", features = ["macros", "http1"] }
+axum = { version = "0.7", features = ["macros", "default"] }
 tower = { version = "0.4", features = ["limit", "timeout", "util", "make"] }
 tower-http = { version = "0.5", features = ["cors", "trace", "limit", "timeout"] }
 validator = { version = "0.17", features = ["derive"] }
@@ -33,7 +33,7 @@ password-hash = "0.6"
 rand = { version = "0.8", features = ["std"] }
 secrecy = "0.8"
 zeroize = "1.6"
-jsonwebtoken = { version = "9.2", features = ["chrono"] }
+jsonwebtoken = { version = "9.2" }
 axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
 cookie = { version = "0.18", features = ["secure", "percent-encode"] }
 mime = "0.3"

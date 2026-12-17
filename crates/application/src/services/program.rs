@@ -1,13 +1,10 @@
 //! Program Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, ProgramListParams, ProgramFilters, PaginatedResult,
+    Program, DegreeType, ProgramWithDetails,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -45,26 +42,4 @@ pub struct UpdateProgramCommand {
     pub total_credits: Option<u16>,
     pub admission_requirements: Option<String>,
     pub is_active: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct ProgramListParams {
-    pub pagination: Pagination,
-    pub filters: ProgramFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct ProgramFilters {
-    pub search: Option<String>,
-    pub department_id: Option<EntityId>,
-    pub degree_type: Option<DegreeType>,
-    pub is_active: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct ProgramWithDetails {
-    pub program: Program,
-    pub department: Department,
-    pub courses: Vec<Course>,
 }

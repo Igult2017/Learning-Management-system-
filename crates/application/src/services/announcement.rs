@@ -1,13 +1,9 @@
 //! Announcement Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Pagination, Sort, AnnouncementListParams, AnnouncementFilters, CourseAnnouncement, PaginatedResult,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 
@@ -30,6 +26,7 @@ pub struct CreateAnnouncementCommand {
     pub author_id: EntityId,
     pub title: String,
     pub content: String,
+    pub is_pinned: bool,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -37,42 +34,4 @@ pub struct UpdateAnnouncementCommand {
     pub title: Option<String>,
     pub content: Option<String>,
     pub is_published: Option<bool>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct AnnouncementListParams {
-    pub pagination: Pagination,
-    pub filters: AnnouncementFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct AnnouncementFilters {
-    pub course_id: Option<EntityId>,
-    pub is_published: Option<bool>,
-    pub from_date: Option<chrono::DateTime<chrono::Utc>>,
-    pub to_date: Option<chrono::DateTime<chrono::Utc>>,
-}
-
-/// Paginated result
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PaginatedResult<T> {
-    pub items: Vec<T>,
-    pub total: u64,
-    pub page: u32,
-    pub per_page: u32,
-    pub total_pages: u32,
-}
-
-impl<T> PaginatedResult<T> {
-    pub fn new(items: Vec<T>, total: u64, pagination: Pagination) -> Self {
-        let total_pages = ((total as f64) / (pagination.per_page as f64)).ceil() as u32;
-        Self {
-            items,
-            total,
-            page: pagination.page,
-            per_page: pagination.per_page,
-            total_pages,
-        }
-    }
 }

@@ -1,13 +1,11 @@
 //! Finance and Payment Services
 
-use crate::ports::*;
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-    EntityId,
+use crate::common::{
+    EntityId, Money, Percentage, Pagination, Sort, PaginatedResult, FeeStructureListParams, FeeStructureFilters, InvoiceListParams, InvoiceFilters, PaymentListParams, PaymentFilters, AccountListParams, AccountFilters, ReceiptListParams, ReceiptFilters,
+    ExportFormat,
+    FeeStructure, Invoice, StudentAccount, AccountStatus, FeeType, PaymentStatus, PaymentMethod, Payment, Receipt,
 };
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
 
@@ -34,6 +32,7 @@ pub trait FinanceService: Send + Sync {
     async fn get_financial_report(&self, params: FinancialReportParams) -> DomainResult<FinancialReport>;
     async fn export_financial_data(&self, params: FinancialExportParams) -> DomainResult<Vec<u8>>;
     async fn process_refund(&self, cmd: ProcessRefundCommand) -> DomainResult<Payment>;
+}
 
 /// Fee Structure Commands
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -56,42 +55,12 @@ pub struct UpdateFeeStructureCommand {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FeeStructureListParams {
-    pub pagination: Pagination,
-    pub filters: FeeStructureFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct FeeStructureFilters {
-    pub program_id: Option<EntityId>,
-    pub academic_year_id: Option<EntityId>,
-    pub fee_type: Option<FeeType>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GenerateInvoicesCommand {
     pub program_id: EntityId,
     pub academic_year_id: EntityId,
     pub fee_structure_ids: Vec<EntityId>,
     pub student_ids: Option<Vec<EntityId>>,
     pub due_date: Option<NaiveDate>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct InvoiceListParams {
-    pub pagination: Pagination,
-    pub filters: InvoiceFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct InvoiceFilters {
-    pub student_id: Option<EntityId>,
-    pub status: Option<PaymentStatus>,
-    pub fee_type: Option<FeeType>,
-    pub from_date: Option<NaiveDate>,
-    pub to_date: Option<NaiveDate>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -102,23 +71,6 @@ pub struct RecordPaymentCommand {
     pub payment_method: PaymentMethod,
     pub transaction_id: Option<String>,
     pub paid_at: Option<DateTime<Utc>>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct PaymentListParams {
-    pub pagination: Pagination,
-    pub filters: PaymentFilters,
-    pub sort: Option<Sort>,
-}
-
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct PaymentFilters {
-    pub student_id: Option<EntityId>,
-    pub invoice_id: Option<EntityId>,
-    pub status: Option<PaymentStatus>,
-    pub payment_method: Option<PaymentMethod>,
-    pub from_date: Option<DateTime<Utc>>,
-    pub to_date: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -167,28 +119,6 @@ pub struct ProcessRefundCommand {
 
 /// Response types
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct StudentAccount {
-    pub student_id: EntityId,
-    pub student_name: String,
-    pub registration_number: String,
-    pub balance: Money,
-    pub total_charged: Money,
-    pub total_paid: Money,
-    pub outstanding_amount: Money,
-    pub last_payment_date: Option<DateTime<Utc>>,
-    pub account_status: AccountStatus,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub enum AccountStatus {
-    Current,
-    Overdue,
-    Delinquent,
-    Suspended,
-    Clear,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct FinancialReport {
     pub period_start: NaiveDate,
     pub period_end: NaiveDate,
@@ -236,3 +166,4 @@ pub struct PaymentMethodBreakdown {
     pub total_amount: Money,
     pub percentage: f32,
 }
+
