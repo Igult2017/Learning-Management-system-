@@ -22,6 +22,7 @@ pub fn auth_routes() -> Router<AppState> {
         .route("/verify-email", post(handlers::auth::verify_email))
         .route("/change-password", put(handlers::auth::change_password))
         .route("/me", get(handlers::auth::get_current_user))
+        .route("/me", put(handlers::auth::update_profile))
 }
 
 /// User routes
@@ -423,4 +424,33 @@ pub fn file_routes() -> Router<AppState> {
         .route("/:id/verify", get(handlers::files::verify_integrity))
         .route("/:id/move", put(handlers::files::move_file))
         .route("/:id/copy", post(handlers::files::copy_file))
+}
+
+/// Discussion routes
+pub fn discussion_routes() -> Router<AppState> {
+    Router::new()
+        .route("/", get(handlers::discussion::list_threads))
+        .route("/", post(handlers::discussion::create_thread))
+        .route("/:id", get(handlers::discussion::get_thread))
+        .route("/:id", put(handlers::discussion::update_thread))
+        .route("/:id", delete(handlers::discussion::delete_thread))
+        .route("/:id/pin", post(handlers::discussion::pin_thread))
+        .route("/:id/unpin", post(handlers::discussion::unpin_thread))
+        .route("/:id/lock", post(handlers::discussion::lock_thread))
+        .route("/:id/unlock", post(handlers::discussion::unlock_thread))
+        .route("/:id/resolve", post(handlers::discussion::resolve_thread))
+        .route("/course/:course_id", get(handlers::discussion::get_course_threads))
+        .route("/:id/posts", get(handlers::discussion::get_thread_posts))
+        .route("/:id/posts", post(handlers::discussion::create_post))
+        .route("/posts/:id", put(handlers::discussion::update_post))
+        .route("/posts/:id", delete(handlers::discussion::delete_post))
+        .route("/posts/:id/solution", post(handlers::discussion::mark_solution))
+        .route("/posts/:id/react", post(handlers::discussion::react_to_post))
+        .route("/posts/:id/react", delete(handlers::discussion::remove_reaction))
+        .route("/posts/:id/reactions", get(handlers::discussion::get_post_reactions))
+        .route("/search/threads", get(handlers::discussion::search_threads))
+        .route("/search/posts", get(handlers::discussion::search_posts))
+        .route("/:id/subscribe", post(handlers::discussion::subscribe_thread))
+        .route("/:id/unsubscribe", post(handlers::discussion::unsubscribe_thread))
+        .route("/:id/subscribers", get(handlers::discussion::get_thread_subscribers))
 }

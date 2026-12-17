@@ -1,6 +1,7 @@
 //! Application State
 
 use application::ports::*;
+use application::services::discussion::DiscussionService;
 use infrastructure::{
     cache::RedisCache,
     email::EmailServiceImpl,
@@ -56,6 +57,7 @@ pub struct AppState {
     pub payment_repo: Arc<dyn PaymentRepository>,
     pub receipt_repo: Arc<dyn ReceiptRepository>,
     pub audit_log_repo: Arc<dyn AuditLogRepository>,
+    pub discussion_repo: Arc<dyn DiscussionRepository>,
 
     // Services
     pub auth_service: Arc<dyn AuthService>,
@@ -65,6 +67,7 @@ pub struct AppState {
     pub password_reset_store: Arc<dyn PasswordResetStore>,
     pub email_verification_store: Arc<dyn EmailVerificationStore>,
     pub rate_limiter: Arc<dyn RateLimiter>,
+    pub discussion_service: Arc<dyn DiscussionService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,

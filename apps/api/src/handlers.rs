@@ -25,6 +25,7 @@ pub mod attendance;
 pub mod finance;
 pub mod notifications;
 pub mod files;
+pub mod discussion;
 
 use api_common::{
     errors::ApiResult,
@@ -66,6 +67,7 @@ pub use attendance::*;
 pub use finance::*;
 pub use notifications::*;
 pub use files::*;
+pub use discussion::*;
 
 /// Common handler response wrapper
 pub fn success<T>(data: T) -> ApiResult<Json<ApiResponse<T>>> {

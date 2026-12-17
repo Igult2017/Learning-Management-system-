@@ -121,6 +121,22 @@ async fn main() -> anyhow::Result<()> {
     let payment_repo = Arc::new(PaymentRepositoryImpl::new(pool.clone()));
     let receipt_repo = Arc::new(ReceiptRepositoryImpl::new(pool.clone()));
     let audit_log_repo = Arc::new(AuditLogRepositoryImpl::new(pool.clone()));
+    let discussion_repo = Arc::new(DiscussionRepositoryImpl::new(pool.clone()));
+
+    // Create services
+    let auth_config = AuthConfig::from_env()?;
+    let jwt_service = Arc::new(JwtService::new(auth_config.clone()));
+    let password_service = Arc::new(PasswordService);
+    let token_store = Arc::new(TokenStoreImpl::new(redis.clone()));
+    let password_reset_store = Arc::new(PasswordResetStoreImpl::new(redis.clone()));
+    let email_verification_store = Arc::new(EmailVerificationStoreImpl::new(redis.clone()));
+    let rate_limiter = Arc::new(RateLimiterImpl::new(redis.clone()));
+
+    let invoice_repo = Arc::new(InvoiceRepositoryImpl::new(pool.clone()));
+    let payment_repo = Arc::new(PaymentRepositoryImpl::new(pool.clone()));
+    let receipt_repo = Arc::new(ReceiptRepositoryImpl::new(pool.clone()));
+    let audit_log_repo = Arc::new(AuditLogRepositoryImpl::new(pool.clone()));
+    let discussion_repo = Arc::new(DiscussionRepositoryImpl::new(pool.clone()));
 
     // Create services
     let auth_config = AuthConfig::from_env()?;
@@ -139,6 +155,10 @@ async fn main() -> anyhow::Result<()> {
         password_reset_store.clone(),
         email_verification_store.clone(),
         auth_config,
+    ));
+
+    let discussion_service = Arc::new(DiscussionServiceImpl::new(
+        discussion_repo.clone(),
     ));
 
     let auth_middleware = AuthMiddleware::new(jwt_service.clone(), token_store.clone());
@@ -183,6 +203,7 @@ async fn main() -> anyhow::Result<()> {
         payment_repo,
         receipt_repo,
         audit_log_repo,
+        discussion_repo,
         auth_service,
         jwt_service,
         password_service,
@@ -190,6 +211,7 @@ async fn main() -> anyhow::Result<()> {
         password_reset_store,
         email_verification_store,
         rate_limiter,
+        discussion_service,
         email_service: Arc::new(EmailServiceImpl::new()),
         sms_service: Arc::new(SmsServiceImpl::new()),
         file_storage: Arc::new(storage),

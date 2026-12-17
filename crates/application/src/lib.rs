@@ -11,4 +11,4 @@ pub use services::*;
 pub use commands::*;
 pub use queries::*;
 pub use ports::*;
-pub use common::*;
+// common is not re-exported at crate level to avoid duplicates with ports

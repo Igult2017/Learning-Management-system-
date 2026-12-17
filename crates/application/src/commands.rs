@@ -9,16 +9,13 @@ use crate::common::{
     CourseStatus, CourseType, CourseLevel, AssignmentStatus, SubmissionStatus,
     ExaminationStatus, AttemptStatus, QuizStatus, QuestionType, AttendanceStatus,
     FeeType, PaymentStatus, PaymentMethod, DeadlineType, NotificationType,
-    FileType, QuizType, AssignmentType, DegreeType, EmploymentStatus,
+    FileType, QuizType, AssignmentType, DegreeType,
     AcademicTitle, ResultApprovalStatus, GradeLetter, Grade,
     CalendarEventType, DeadlineExtensionStatus, QuestionDifficulty, MaterialType,
     LessonProgressStatus, AccountStatus, FacultyStatus, ProgramType,
+    DomainEmploymentStatus,
 };
-use domain::{
-    enums::*,
-    value_objects::*,
-    errors::{DomainError, DomainResult},
-};
+use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

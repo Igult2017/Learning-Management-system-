@@ -291,3 +291,24 @@ pub enum AssignmentType {
     Code,
     Other,
 }
+
+/// Discussion thread status
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum DiscussionStatus {
+    Open,
+    Locked,
+    Archived,
+    Resolved,
+}
+
+/// Discussion thread sort options
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum DiscussionSortBy {
+    Recent,
+    Popular,
+    Unanswered,
+    MostReplies,
+    MostViews,
+}

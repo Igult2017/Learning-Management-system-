@@ -368,8 +368,3 @@ pub struct AvailabilityInfo {
     pub additional_time_minutes: u16,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct BankQuestion {
-    pub id: EntityId,
-}
-

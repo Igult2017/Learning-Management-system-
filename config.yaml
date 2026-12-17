@@ -1,0 +1,62 @@
+server:
+  address: "0.0.0.0"
+  port: 8000
+  workers: 4
+  timeout_seconds: 30
+  body_limit_mb: 50
+
+database:
+  url: "postgres://postgres:postgres@localhost:5432/college_lms"
+  max_connections: 20
+  min_connections: 5
+  acquire_timeout_seconds: 30
+  idle_timeout_seconds: 600
+  max_lifetime_seconds: 1800
+  use_embedded: false
+  embedded_data_dir: null
+
+redis:
+  url: "redis://localhost:6379"
+  max_connections: 10
+  connection_timeout_seconds: 5
+
+auth:
+  jwt_secret: "your-super-secret-jwt-key-change-in-production-use-strong-random-secret-at-least-32-chars"
+  jwt_expiration: 86400
+  refresh_expiration: 604800
+  max_failed_attempts: 5
+  lockout_duration_minutes: 15
+  password_min_length: 8
+  require_email_verification: true
+  cookie_secret: "change-me-in-production-use-strong-random-secret"
+
+s3:
+  endpoint: "http://localhost:9000"
+  region: "us-east-1"
+  access_key: "minioadmin"
+  secret_key: "minioadmin"
+  bucket: "college-lms"
+  use_path_style: true
+
+email:
+  smtp_host: "smtp.example.com"
+  smtp_port: 587
+  smtp_user: "noreply@college.edu"
+  smtp_pass: "your-smtp-password"
+  from_email: "noreply@college.edu"
+  from_name: "College LMS"
+  use_tls: true
+
+sms:
+  provider: "twilio"
+  api_key: "your-twilio-account-sid"
+  api_secret: "your-twilio-auth-token"
+  from_number: "+15551234567"
+
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"
+  file_path: null
+  max_file_size_mb: 100
+  max_files: 10

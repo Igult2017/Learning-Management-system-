@@ -24,6 +24,7 @@ pub mod calendar;
 pub mod module;
 pub mod lesson;
 pub mod question_bank;
+pub mod discussion;
 
 pub use auth::*;
 pub use student::*;
@@ -49,3 +50,4 @@ pub use calendar::*;
 pub use module::*;
 pub use lesson::*;
 pub use question_bank::*;
+pub use discussion::*;

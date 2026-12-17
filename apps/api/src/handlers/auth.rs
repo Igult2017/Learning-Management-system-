@@ -87,6 +87,24 @@ pub async fn change_password(
     Ok(Json(ApiResponse::success(())))
 }
 
+/// Update user profile
+pub async fn update_profile(
+    State(state): State<crate::state::AppState>,
+    auth_user: AuthUser,
+    ValidatedJson(cmd): ValidatedJson<UpdateUserCommand>,
+) -> ApiResult<Json<ApiResponse<UserResponse>>> {
+    let user = state.auth_service.update_user(auth_user.id, cmd).await?;
+    Ok(Json(ApiResponse::success(UserResponse {
+        id: user.id.to_string(),
+        email: user.email.to_string(),
+        first_name: user.first_name,
+        last_name: user.last_name,
+        role: user.role,
+        status: user.status,
+        email_verified: user.email_verified,
+    })))
+}
+
 /// Get current user
 pub async fn get_current_user(
     auth_user: AuthUser,

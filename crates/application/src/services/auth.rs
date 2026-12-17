@@ -10,7 +10,7 @@ use domain::{
 };
 use async_trait::async_trait;
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    password_hash::{rand_core::OsRng, PasswordHash as Argon2PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Argon2,
 };
 use chrono::{DateTime, Duration, Utc};
@@ -68,6 +68,7 @@ pub trait AuthService: Send + Sync {
     async fn change_password(&self, user_id: EntityId, cmd: ChangePasswordCommand) -> DomainResult<()>;
     async fn get_current_user(&self, token: &str) -> DomainResult<User>;
     async fn validate_token(&self, token: &str) -> DomainResult<Claims>;
+    async fn update_user(&self, user_id: EntityId, cmd: UpdateUserCommand) -> DomainResult<User>;
 }
 
 /// Authorization Service
@@ -375,6 +376,15 @@ pub struct ChangePasswordCommand {
     pub new_password: String,
 }
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpdateUserCommand {
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub email: Option<String>,
+    pub phone: Option<String>,
+    pub profile_image: Option<String>,
+}
+
 /// Responses
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AuthResponse {
@@ -497,7 +507,7 @@ impl PasswordService {
     }
 
     pub fn verify_password(password: &str, hash: &str) -> DomainResult<bool> {
-        let parsed_hash = PasswordHash::new(hash)
+        let parsed_hash = Argon2PasswordHash::new(hash)
             .map_err(|e| DomainError::Internal(format!("Invalid hash format: {}", e)))?;
         let argon2 = Argon2::default();
         Ok(argon2

@@ -2,7 +2,7 @@
 
 use crate::common::{
     EntityId, EmployeeNumber, Pagination, Sort, LecturerListParams, LecturerFilters, PaginatedResult,
-    Lecturer, AcademicTitle, EmploymentStatus, OfficeHours,
+    Lecturer, AcademicTitle, DomainEmploymentStatus, OfficeHours,
 };
 use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
@@ -31,7 +31,7 @@ pub struct CreateLecturerCommand {
     pub qualification: String,
     pub department_id: EntityId,
     pub hire_date: chrono::NaiveDate,
-    pub employment_status: EmploymentStatus,
+    pub employment_status: DomainEmploymentStatus,
     pub office_location: Option<String>,
     pub office_hours: Option<OfficeHours>,
     pub max_course_load: u8,
@@ -43,7 +43,7 @@ pub struct UpdateLecturerCommand {
     pub specialization: Option<Vec<String>>,
     pub qualification: Option<String>,
     pub department_id: Option<EntityId>,
-    pub employment_status: Option<EmploymentStatus>,
+    pub employment_status: Option<DomainEmploymentStatus>,
     pub office_location: Option<String>,
     pub office_hours: Option<OfficeHours>,
     pub max_course_load: Option<u8>,

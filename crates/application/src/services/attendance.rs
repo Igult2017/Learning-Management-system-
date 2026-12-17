@@ -2,7 +2,7 @@
 
 use crate::common::{
     EntityId, Percentage, Pagination, Sort, PaginatedResult, AttendanceListParams, AttendanceFilters, AttendanceDateRangeParams,
-    AttendanceRecord, AttendanceStatus, AttendanceSummary, CourseAttendanceSummary, BulkAttendanceRecord,
+    AttendanceRecord, AttendanceStatus, AttendanceStatusSummary, AttendanceSummary, CourseAttendanceSummary, BulkAttendanceRecord,
     ExportFormat,
 };
 use domain::errors::{DomainError, DomainResult};

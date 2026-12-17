@@ -25,6 +25,7 @@ pub use entities::{
     AuditLog,
     AcademicEvent,
     BankQuestion, QuestionDifficulty,
+    DiscussionThread, DiscussionPost, DiscussionReaction, ReactionType,
 };
 
 pub use value_objects::*;

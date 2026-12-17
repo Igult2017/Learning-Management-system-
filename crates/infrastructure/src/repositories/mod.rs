@@ -40,6 +40,7 @@ pub mod invoice;
 pub mod payment;
 pub mod receipt;
 pub mod audit_log;
+pub mod discussion;
 
 pub use user::*;
 pub use student::*;
@@ -81,3 +82,4 @@ pub use invoice::*;
 pub use payment::*;
 pub use receipt::*;
 pub use audit_log::*;
+pub use discussion::*;
