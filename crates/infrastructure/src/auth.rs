@@ -352,3 +352,287 @@ impl RateLimiter for RateLimiterImpl {
         self.redis.delete(key).await
     }
 }
+
+/// AuthService Implementation
+pub struct AuthServiceImpl {
+    user_repo: Arc<dyn UserRepository>,
+    jwt_service: Arc<dyn JwtService>,
+    password_service: Arc<dyn PasswordService>,
+    token_store: Arc<dyn TokenStore>,
+    password_reset_store: Arc<dyn PasswordResetStore>,
+    email_verification_store: Arc<dyn EmailVerificationStore>,
+    rate_limiter: Arc<dyn RateLimiter>,
+    email_service: Arc<dyn EmailService>,
+    config: AuthConfig,
+}
+
+impl AuthServiceImpl {
+    pub fn new(
+        user_repo: Arc<dyn UserRepository>,
+        jwt_service: Arc<dyn JwtService>,
+        password_service: Arc<dyn PasswordService>,
+        token_store: Arc<dyn TokenStore>,
+        password_reset_store: Arc<dyn PasswordResetStore>,
+        email_verification_store: Arc<dyn EmailVerificationStore>,
+        rate_limiter: Arc<dyn RateLimiter>,
+        email_service: Arc<dyn EmailService>,
+        config: AuthConfig,
+    ) -> Self {
+        Self {
+            user_repo,
+            jwt_service,
+            password_service,
+            token_store,
+            password_reset_store,
+            email_verification_store,
+            rate_limiter,
+            email_service,
+            config,
+        }
+    }
+}
+
+#[async_trait]
+impl application::services::auth::AuthService for AuthServiceImpl {
+    async fn register(&self, cmd: application::services::auth::RegisterCommand) -> DomainResult<application::services::auth::AuthResponse> {
+        // Check rate limit
+        let rate_key = format!("register:{}", cmd.email);
+        let allowed = self.rate_limiter.check_rate_limit(&rate_key, 5, 3600).await?;
+        if !allowed {
+            return Err(DomainError::RateLimited("Too many registration attempts".into()));
+        }
+
+        // Check if user exists
+        let email = Email::new(&cmd.email)?;
+        if self.user_repo.get_by_email(&email).await?.is_some() {
+            return Err(DomainError::Conflict("Email already registered".into()));
+        }
+
+        // Hash password
+        let password_hash = self.password_service.hash_password(&cmd.password).await?;
+
+        // Create user
+        let user = User::new(email, password_hash, cmd.first_name, cmd.last_name, cmd.role);
+        self.user_repo.create(&user).await?;
+
+        // Send verification email if required
+        if self.config.require_email_verification {
+            let token = Uuid::new_v4().to_string();
+            let expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
+            self.email_verification_store.store_token(user.id, token.clone(), expires_at).await?;
+            self.email_service.send_verification_email(&user.email, &token).await?;
+        }
+
+        // Generate tokens
+        let access_token = self.jwt_service.generate_access_token(&user)?;
+        let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let expires_in = self.config.jwt_expiration;
+
+        let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
+        self.token_store.store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at).await?;
+
+        Ok(application::services::auth::AuthResponse {
+            user: application::services::auth::UserResponse {
+                id: user.id.to_string(),
+                email: user.email.to_string(),
+                first_name: user.first_name,
+                last_name: user.last_name,
+                role: user.role,
+                status: user.status,
+                email_verified: user.email_verified,
+            },
+            access_token,
+            refresh_token,
+            expires_in,
+        })
+    }
+
+    async fn login(&self, cmd: application::services::auth::LoginCommand) -> DomainResult<application::services::auth::AuthResponse> {
+        let email = Email::new(&cmd.email)?;
+        let user = self.user_repo.get_by_email(&email).await?
+            .ok_or(DomainError::NotFound("Invalid credentials".into()))?;
+
+        if !user.can_login() {
+            return Err(DomainError::Forbidden("Account locked or not verified".into()));
+        }
+
+        let password_valid = self.password_service.verify_password(&cmd.password, &user.password_hash).await?;
+        if !password_valid {
+            user.record_failed_login();
+            self.user_repo.update(&user).await?;
+            return Err(DomainError::NotFound("Invalid credentials".into()));
+        }
+
+        user.record_successful_login();
+        self.user_repo.update(&user).await?;
+
+        let access_token = self.jwt_service.generate_access_token(&user)?;
+        let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let expires_in = self.config.jwt_expiration;
+
+        let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
+        self.token_store.store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at).await?;
+
+        Ok(application::services::auth::AuthResponse {
+            user: application::services::auth::UserResponse {
+                id: user.id.to_string(),
+                email: user.email.to_string(),
+                first_name: user.first_name,
+                last_name: user.last_name,
+                role: user.role,
+                status: user.status,
+                email_verified: user.email_verified,
+            },
+            access_token,
+            refresh_token,
+            expires_in,
+        })
+    }
+
+    async fn refresh_token(&self, refresh_token: String) -> DomainResult<application::services::auth::AuthResponse> {
+        let user_id = self.token_store.validate_refresh_token(&refresh_token).await?;
+        let user = self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))?;
+
+        // Revoke old refresh token
+        self.token_store.revoke_refresh_token(&refresh_token).await?;
+
+        let access_token = self.jwt_service.generate_access_token(&user)?;
+        let new_refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let expires_in = self.config.jwt_expiration;
+
+        let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
+        self.token_store.store_refresh_token(user.id, new_refresh_token.clone(), refresh_expires_at).await?;
+
+        Ok(application::services::auth::AuthResponse {
+            user: application::services::auth::UserResponse {
+                id: user.id.to_string(),
+                email: user.email.to_string(),
+                first_name: user.first_name,
+                last_name: user.last_name,
+                role: user.role,
+                status: user.status,
+                email_verified: user.email_verified,
+            },
+            access_token,
+            refresh_token: new_refresh_token,
+            expires_in,
+        })
+    }
+
+    async fn logout(&self, user_id: EntityId) -> DomainResult<()> {
+        self.token_store.revoke_all_user_tokens(user_id).await
+    }
+
+    async fn forgot_password(&self, cmd: application::services::auth::ForgotPasswordCommand) -> DomainResult<()> {
+        let email = Email::new(&cmd.email)?;
+        if let Some(user) = self.user_repo.get_by_email(&email).await? {
+            let token = Uuid::new_v4().to_string();
+            let expires_at = Utc::now() + Duration::hours(1);
+            self.password_reset_store.store_token(user.id, token.clone(), expires_at).await?;
+            self.email_service.send_password_reset_email(&user.email, &token).await?;
+        }
+        Ok(())
+    }
+
+    async fn reset_password(&self, cmd: application::services::auth::ResetPasswordCommand) -> DomainResult<()> {
+        let user_id = self.password_reset_store.validate_token(&cmd.token).await?;
+        let mut user = self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))?;
+
+        let password_hash = self.password_service.hash_password(&cmd.new_password).await?;
+        user.password_hash = password_hash;
+        user.failed_login_attempts = 0;
+        user.locked_until = None;
+        user.updated_at = Utc::now();
+
+        self.user_repo.update(&user).await?;
+        self.password_reset_store.consume_token(&cmd.token).await?;
+
+        Ok(())
+    }
+
+    async fn verify_email(&self, token: String) -> DomainResult<()> {
+        let user_id = self.email_verification_store.validate_token(&token).await?;
+        let mut user = self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))?;
+
+        user.email_verified = true;
+        user.status = UserStatus::Active;
+        user.updated_at = Utc::now();
+
+        self.user_repo.update(&user).await?;
+        self.email_verification_store.consume_token(&token).await?;
+
+        Ok(())
+    }
+
+    async fn change_password(&self, user_id: EntityId, cmd: application::services::auth::ChangePasswordCommand) -> DomainResult<()> {
+        let mut user = self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))?;
+
+        let current_valid = self.password_service.verify_password(&cmd.current_password, &user.password_hash).await?;
+        if !current_valid {
+            return Err(DomainError::Validation("Current password is incorrect".into()));
+        }
+
+        let new_hash = self.password_service.hash_password(&cmd.new_password).await?;
+        user.password_hash = new_hash;
+        user.updated_at = Utc::now();
+
+        self.user_repo.update(&user).await?;
+        self.token_store.revoke_all_user_tokens(user_id).await?;
+
+        Ok(())
+    }
+
+    async fn get_current_user(&self, token: &str) -> DomainResult<User> {
+        let claims = self.jwt_service.validate_token(token).await?;
+        let user_id = EntityId::parse(&claims.sub)?;
+        self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))
+    }
+
+    async fn validate_token(&self, token: &str) -> DomainResult<application::services::auth::Claims> {
+        let claims = self.jwt_service.validate_token(token).await?;
+        Ok(application::services::auth::Claims {
+            sub: claims.sub,
+            email: claims.email,
+            role: claims.role,
+            exp: claims.exp,
+            iat: claims.iat,
+            jti: claims.jti,
+        })
+    }
+
+    async fn update_user(&self, user_id: EntityId, cmd: application::services::auth::UpdateUserCommand) -> DomainResult<User> {
+        let mut user = self.user_repo.get_by_id(user_id).await?
+            .ok_or(DomainError::NotFound("User not found".into()))?;
+
+        if let Some(first_name) = cmd.first_name {
+            user.first_name = first_name;
+        }
+        if let Some(last_name) = cmd.last_name {
+            user.last_name = last_name;
+        }
+        if let Some(email) = cmd.email {
+            let new_email = Email::new(&email)?;
+            if self.user_repo.get_by_email(&new_email).await?.is_some() {
+                return Err(DomainError::Conflict("Email already in use".into()));
+            }
+            user.email = new_email;
+            user.email_verified = false;
+        }
+        if let Some(phone) = cmd.phone {
+            user.phone = if phone.is_empty() { None } else { Some(PhoneNumber::new(&phone)?) };
+        }
+        if let Some(profile_image) = cmd.profile_image {
+            user.profile_image = if profile_image.is_empty() { None } else { Some(profile_image) };
+        }
+
+        user.updated_at = Utc::now();
+        self.user_repo.update(&user).await?;
+
+        Ok(user)
+    }
+}

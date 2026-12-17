@@ -22,3 +22,5 @@ axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
 tracing = { workspace = true }
 http = { workspace = true }
 cookie = { workspace = true }
+utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid", "serde_json"] }
+utoipa-swagger-ui = { version = "7" }

@@ -150,6 +150,45 @@ cd apps/web && pnpm test:e2e
 k6 run tests/load/examination-load.js
 ```
 
+## CI/CD Pipeline
+
+The project uses GitHub Actions for continuous integration and deployment:
+
+- **Format Check**: `cargo fmt --check`
+- **Clippy Lint**: `cargo clippy -D warnings`
+- **Compilation Check**: `cargo check --all-targets`
+- **Unit Tests**: `cargo test --all --lib`
+- **Doc Tests**: `cargo test --all --doc`
+- **Build Release**: `cargo build --release`
+- **Docker Build**: Multi-stage Docker builds pushed to registry
+- **Security Audit**: `cargo audit`
+- **Dependency Check**: `cargo outdated`
+
+Pipeline stages:
+1. **PR Checks**: fmt, clippy, check, test
+2. **Build**: Release build + artifact upload
+3. **Docker**: Build & push on master push
+4. **Deploy Staging**: Auto-deploy on master
+5. **Deploy Production**: Manual approval after staging
+
+### Running Locally
+
+```bash
+# Run all checks locally
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo check --all-targets --all-features
+cargo test --workspace --lib
+```
+
+## Code Quality
+
+- **Rust Edition**: 2021
+- **Minimum Rust Version**: 1.75
+- **Formatting**: rustfmt (enforced in CI)
+- **Linting**: clippy with pedantic warnings
+- **Documentation**: All public APIs must have docs
+
 ## API Documentation
 
 When the backend is running, visit:

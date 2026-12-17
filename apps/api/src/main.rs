@@ -20,7 +20,7 @@ use axum::{
 };
 use axum_extra::extract::CookieJar;
 use infrastructure::{
-    auth::{AuthService, JwtService, PasswordService, TokenStore},
+    auth::{AuthService, AuthServiceImpl, JwtService, PasswordService, TokenStore},
     cache::RedisCache,
     config::{AppConfig, AuthConfig, DatabaseConfig, RedisConfig, S3Config},
     database::{create_pool, run_migrations},
@@ -40,6 +40,8 @@ use tower_http::{
 };
 use tracing::{info, error};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
 
 mod handlers;
 mod middleware;
@@ -50,6 +52,54 @@ use handlers::*;
 use middleware::*;
 use routes::*;
 use state::AppState;
+
+#[derive(OpenApi)]
+#[openapi(
+    paths(
+        handlers::auth::register,
+        handlers::auth::login,
+        handlers::auth::logout,
+        handlers::auth::refresh_token,
+        handlers::auth::forgot_password,
+        handlers::auth::reset_password,
+        handlers::auth::verify_email,
+        handlers::auth::change_password,
+        handlers::auth::update_profile,
+        handlers::auth::get_current_user,
+    ),
+    components(schemas(
+        api_common::responses::ApiResponse<application::services::auth::AuthResponse>,
+        api_common::responses::ApiResponse<application::services::auth::UserResponse>,
+        application::services::auth::RegisterCommand,
+        application::services::auth::LoginCommand,
+        application::services::auth::RefreshTokenCommand,
+        application::services::auth::ForgotPasswordCommand,
+        application::services::auth::ResetPasswordCommand,
+        application::services::auth::VerifyEmailCommand,
+        application::services::auth::ChangePasswordCommand,
+        application::services::auth::UpdateUserCommand,
+    )),
+    tags(
+        (name = "auth", description = "Authentication endpoints"),
+    ),
+    info(
+        title = "College LMS API",
+        version = "1.0.0",
+        description = "API for College Learning Management System",
+        contact(
+            name = "LMS Team",
+            email = "support@lms.edu"
+        ),
+        license(
+            name = "MIT",
+            url = "https://opensource.org/licenses/MIT"
+        )
+    ),
+    servers(
+        (url = "http://localhost:8080/api/v1", description = "Development server"),
+    )
+)]
+struct ApiDoc;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -246,6 +296,7 @@ async fn create_router(state: AppState) -> Router {
 
     Router::new()
         .nest("/api/v1", create_api_routes())
+        .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
         .route("/health", get(health_check))
         .route("/metrics", get(metrics))
         .layer(middleware_stack)
