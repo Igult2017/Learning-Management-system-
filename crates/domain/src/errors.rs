@@ -65,6 +65,9 @@ pub enum DomainError {
     #[error("Resource conflict: {0}")]
     Conflict(String),
 
+    #[error("Concurrency conflict: {0}")]
+    ConcurrencyConflict(String),
+
     #[error("Rate limit exceeded")]
     RateLimitExceeded,
 

@@ -15,6 +15,12 @@ pub trait Entity {
     fn updated_at(&self) -> DateTime<Utc>;
 }
 
+/// Entity with optimistic locking support
+pub trait VersionedEntity: Entity {
+    fn version(&self) -> i64;
+    fn increment_version(&mut self);
+}
+
 /// User entity
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct User {
@@ -33,6 +39,7 @@ pub struct User {
     pub locked_until: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 impl User {
@@ -60,6 +67,7 @@ impl User {
             locked_until: None,
             created_at: now,
             updated_at: now,
+            version: 1,
         }
     }
 
@@ -107,6 +115,16 @@ impl Entity for User {
     }
 }
 
+impl VersionedEntity for User {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
 /// Student entity
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Student {
@@ -125,6 +143,7 @@ pub struct Student {
     pub academic_advisor_id: Option<EntityId>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -161,6 +180,15 @@ impl Entity for Student {
     }
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
+    }
+}
+
+impl VersionedEntity for Student {
+    fn version(&self) -> i64 {
+        1 // Will be set from DB
+    }
+    fn increment_version(&mut self) {
+        // Version managed by DB
     }
 }
 
@@ -418,6 +446,7 @@ pub struct Course {
     pub is_active: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -452,6 +481,13 @@ impl Entity for Course {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Course {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Course Prerequisite entity
@@ -702,6 +738,7 @@ pub struct Assignment {
     pub max_group_size: u8,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 impl Assignment {
@@ -729,6 +766,13 @@ impl Entity for Assignment {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Assignment {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Assignment Attachment entity
@@ -774,8 +818,10 @@ pub struct AssignmentSubmission {
     pub score: Option<u16>,
     pub feedback: Option<String>,
     pub plagiarism_score: Option<f32>,
+    pub idempotency_key: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 impl Entity for AssignmentSubmission {
@@ -788,6 +834,13 @@ impl Entity for AssignmentSubmission {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for AssignmentSubmission {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Submission File entity
@@ -840,6 +893,7 @@ pub struct Examination {
     pub additional_time_per_student: HashMap<EntityId, u16>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 impl Examination {
@@ -863,6 +917,13 @@ impl Entity for Examination {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Examination {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Examination Question entity
@@ -997,6 +1058,7 @@ pub struct Quiz {
     pub pass_mark: Percentage,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 impl Entity for Quiz {
@@ -1009,6 +1071,13 @@ impl Entity for Quiz {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Quiz {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Quiz Question entity
@@ -1108,6 +1177,7 @@ pub struct Deadline {
     pub is_active: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1138,6 +1208,13 @@ impl Entity for Deadline {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Deadline {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Deadline Extension entity
@@ -1314,8 +1391,10 @@ pub struct Payment {
     pub status: PaymentStatus,
     pub paid_at: Option<DateTime<Utc>>,
     pub receipt_number: Option<String>,
+    pub idempotency_key: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1338,6 +1417,13 @@ impl Entity for Payment {
     fn updated_at(&self) -> DateTime<Utc> {
         self.updated_at
     }
+}
+
+impl VersionedEntity for Payment {
+    fn version(&self) -> i64 {
+        1
+    }
+    fn increment_version(&mut self) {}
 }
 
 /// Receipt entity

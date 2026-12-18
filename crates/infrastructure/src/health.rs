@@ -2,10 +2,11 @@
 
 use application::ports::*;
 use crate::cache::RedisCache;
+use crate::database::DatabaseStats;
 use sqlx::PgPool;
 use std::sync::Arc;
 use std::time::Instant;
-use tracing::{error, info};
+use tracing::{debug, error, info};
 
 /// Health Check Implementation
 pub struct HealthCheck {
@@ -23,6 +24,10 @@ impl HealthCheck {
         
         let db_healthy = self.check_database().await;
         let redis_healthy = self.check_redis().await;
+        
+        // Get connection pool stats
+        let db_stats = self.get_database_stats().await;
+        let pool_stats = self.get_pool_stats().await;
         
         let overall_healthy = db_healthy && redis_healthy;
         
@@ -43,7 +48,16 @@ impl HealthCheck {
                     status: if redis_healthy { "healthy" } else { "unhealthy" }.to_string(),
                     message: if redis_healthy { "Redis connection OK" } else { "Redis connection failed" }.to_string(),
                 },
+                HealthCheckItem {
+                    name: "connection_pool".to_string(),
+                    status: if pool_stats.active_connections < pool_stats.max_connections { "healthy" } else { "warning" }.to_string(),
+                    message: format!("{} / {} connections active", pool_stats.active_connections, pool_stats.max_connections),
+                },
             ],
+            metrics: Some(HealthMetrics {
+                database: db_stats,
+                connection_pool: pool_stats,
+            }),
         }
     }
 
@@ -76,6 +90,24 @@ impl HealthCheck {
             }
         }
     }
+
+    async fn get_database_stats(&self) -> DatabaseStats {
+        crate::database::get_stats(&self.pool).await.unwrap_or(DatabaseStats {
+            active_connections: 0,
+            max_connections: 0,
+            database_size_bytes: 0,
+        })
+    }
+
+    async fn get_pool_stats(&self) -> PoolStats {
+        let stats = self.pool.stats();
+        PoolStats {
+            active_connections: stats.size as u32,
+            max_connections: stats.size as u32,
+            idle_connections: stats.idle as u32,
+            waiting: stats.waiting as u32,
+        }
+    }
 }
 
 /// Overall health status
@@ -85,6 +117,23 @@ pub struct HealthStatus {
     pub timestamp: String,
     pub duration_ms: u64,
     pub checks: Vec<HealthCheckItem>,
+    pub metrics: Option<HealthMetrics>,
+}
+
+/// Health metrics
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct HealthMetrics {
+    pub database: DatabaseStats,
+    pub connection_pool: PoolStats,
+}
+
+/// Connection pool statistics
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct PoolStats {
+    pub active_connections: u32,
+    pub max_connections: u32,
+    pub idle_connections: u32,
+    pub waiting: u32,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

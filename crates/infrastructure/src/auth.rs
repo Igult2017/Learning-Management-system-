@@ -353,6 +353,93 @@ impl RateLimiter for RateLimiterImpl {
     }
 }
 
+/// Distributed Lock Service
+pub struct DistributedLockService {
+    redis: Arc<RedisCache>,
+}
+
+impl DistributedLockService {
+    pub fn new(redis: Arc<RedisCache>) -> Self {
+        Self { redis }
+    }
+
+    /// Try to acquire a lock with TTL
+    /// Returns true if lock acquired, false if already held
+    pub async fn try_lock(&self, key: &str, ttl_seconds: u64, owner: &str) -> DomainResult<bool> {
+        let lock_key = format!("lock:{}", key);
+        let result = self.redis.set_nx(&lock_key, owner, Some(ttl_seconds)).await?;
+        Ok(result)
+    }
+
+    /// Release a lock only if we own it
+    pub async fn release_lock(&self, key: &str, owner: &str) -> DomainResult<bool> {
+        let lock_key = format!("lock:{}", key);
+        // Use Lua script for atomic check-and-delete
+        let script = r#"
+            if redis.call("get", KEYS[1]) == ARGV[1] then
+                return redis.call("del", KEYS[1])
+            else
+                return 0
+            end
+        "#;
+        let result: i64 = self.redis.eval(script, &[&lock_key], &[owner]).await?;
+        Ok(result == 1)
+    }
+
+    /// Extend lock TTL if we own it
+    pub async fn extend_lock(&self, key: &str, ttl_seconds: u64, owner: &str) -> DomainResult<bool> {
+        let lock_key = format!("lock:{}", key);
+        let script = r#"
+            if redis.call("get", KEYS[1]) == ARGV[1] then
+                return redis.call("expire", KEYS[1], ARGV[2])
+            else
+                return 0
+            end
+        "#;
+        let result: i64 = self.redis.eval(script, &[&lock_key], &[owner, &ttl_seconds.to_string()]).await?;
+        Ok(result == 1)
+    }
+
+    /// Check if lock exists and who owns it
+    pub async fn get_lock_owner(&self, key: &str) -> DomainResult<Option<String>> {
+        let lock_key = format!("lock:{}", key);
+        self.redis.get(&lock_key).await
+    }
+}
+
+/// Extension Lock Service - specialized for deadline extensions
+pub struct ExtensionLockService {
+    lock_service: Arc<DistributedLockService>,
+}
+
+impl ExtensionLockService {
+    pub fn new(redis: Arc<RedisCache>) -> Self {
+        Self {
+            lock_service: Arc::new(DistributedLockService::new(redis)),
+        }
+    }
+
+    /// Try to acquire lock for extension approval
+    pub async fn try_acquire_approval_lock(&self, extension_id: &str, approver_id: &str) -> DomainResult<bool> {
+        self.lock_service.try_lock(&format!("extension:approval:{}", extension_id), 300, approver_id).await
+    }
+
+    /// Release approval lock
+    pub async fn release_approval_lock(&self, extension_id: &str, approver_id: &str) -> DomainResult<bool> {
+        self.lock_service.release_lock(&format!("extension:approval:{}", extension_id), approver_id).await
+    }
+
+    /// Try to acquire lock for extension creation (prevents duplicate requests)
+    pub async fn try_acquire_creation_lock(&self, deadline_id: &str, student_id: &str) -> DomainResult<bool> {
+        self.lock_service.try_lock(&format!("extension:creation:{}:{}", deadline_id, student_id), 60, student_id).await
+    }
+
+    /// Release creation lock
+    pub async fn release_creation_lock(&self, deadline_id: &str, student_id: &str) -> DomainResult<bool> {
+        self.lock_service.release_lock(&format!("extension:creation:{}:{}", deadline_id, student_id), student_id).await
+    }
+}
+
 /// AuthService Implementation
 pub struct AuthServiceImpl {
     user_repo: Arc<dyn UserRepository>,

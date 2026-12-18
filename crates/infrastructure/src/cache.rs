@@ -166,6 +166,25 @@ impl RedisCache {
     pub fn pool_stats(&self) -> deadpool::managed::PoolStats {
         self.pool.stats()
     }
+
+    /// Execute Lua script
+    pub async fn eval<T: redis::FromRedisValue>(
+        &self,
+        script: &str,
+        keys: &[&str],
+        args: &[&str],
+    ) -> Result<T, crate::errors::InfrastructureError> {
+        let mut conn = self.pool.get().await?;
+        let mut cmd = redis::Script::new(script);
+        for key in keys {
+            cmd = cmd.key(key);
+        }
+        for arg in args {
+            cmd = cmd.arg(arg);
+        }
+        let result = cmd.invoke_async(&mut conn).await?;
+        Ok(result)
+    }
 }
 
 #[cfg(test)]

@@ -80,10 +80,10 @@ impl super::UserRepository for UserRepositoryImpl {
     }
 
     async fn update(&self, user: &User) -> DomainResult<()> {
-        sqlx::query!(
+        let result = sqlx::query!(
             r#"
-            UPDATE users SET email = $2, password_hash = $3, first_name = $4, last_name = $5, phone = $6, profile_image = $7, role = $8, status = $9, email_verified = $10, last_login = $11, failed_login_attempts = $12, locked_until = $13, updated_at = $14
-            WHERE id = $1
+            UPDATE users SET email = $2, password_hash = $3, first_name = $4, last_name = $5, phone = $6, profile_image = $7, role = $8, status = $9, email_verified = $10, last_login = $11, failed_login_attempts = $12, locked_until = $13, updated_at = $14, version = version + 1
+            WHERE id = $1 AND version = $15
             "#,
             user.id.0 as uuid::Uuid,
             user.email.as_str(),
@@ -98,10 +98,15 @@ impl super::UserRepository for UserRepositoryImpl {
             user.last_login,
             user.failed_login_attempts as i32,
             user.locked_until,
-            user.updated_at
+            user.updated_at,
+            user.version as i64
         )
         .execute(&self.pool)
         .await?;
+
+        if result.rows_affected() == 0 {
+            return Err(DomainError::ConcurrencyConflict("User was modified by another process".into()));
+        }
         Ok(())
     }
 

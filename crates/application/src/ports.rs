@@ -456,6 +456,11 @@ pub trait DeadlineRepository: Send + Sync {
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Deadline>>;
     async fn get_upcoming(&self, student_id: EntityId, days: u32) -> DomainResult<Vec<Deadline>>;
     async fn get_overdue(&self) -> DomainResult<Vec<Deadline>>;
+    async fn get_by_assignment(&self, assignment_id: EntityId) -> DomainResult<Option<Deadline>>;
+    async fn get_by_examination(&self, examination_id: EntityId) -> DomainResult<Option<Deadline>>;
+    async fn get_by_quiz(&self, quiz_id: EntityId) -> DomainResult<Option<Deadline>>;
+    async fn get_active_with_unsent_reminders(&self) -> DomainResult<Vec<Deadline>>;
+    async fn get_academic_events(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> DomainResult<Vec<AcademicEvent>>;
 }
 
 /// Deadline Extension Repository Port

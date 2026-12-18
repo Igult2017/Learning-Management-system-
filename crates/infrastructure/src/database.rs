@@ -1,9 +1,30 @@
 //! Database connection and migration management
 
 use crate::config::DatabaseConfig;
-use sqlx::{postgres::PgPoolOptions, PgPool, Row};
+use sqlx::{postgres::PgPoolOptions, PgPool, Row, Transaction, Postgres};
 use std::time::Duration;
 use tracing::{info, warn};
+
+/// Transaction isolation level
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum IsolationLevel {
+    ReadCommitted,
+    RepeatableRead,
+    Serializable,
+}
+
+impl IsolationLevel {
+    pub fn as_sql(&self) -> &'static str {
+        match self {
+            IsolationLevel::ReadCommitted => "READ COMMITTED",
+            IsolationLevel::RepeatableRead => "REPEATABLE READ",
+            IsolationLevel::Serializable => "SERIALIZABLE",
+        }
+    }
+}
+
+/// Default isolation level for the application
+pub const DEFAULT_ISOLATION_LEVEL: IsolationLevel = IsolationLevel::ReadCommitted;
 
 /// Create database connection pool
 pub async fn create_pool(config: &DatabaseConfig) -> Result<PgPool, sqlx::Error> {
@@ -72,6 +93,57 @@ where
     let result = f(&mut tx).await.map_err(Into::into)?;
     tx.commit().await?;
     Ok(result)
+}
+
+/// Transaction helper with isolation level
+pub async fn with_transaction_isolated<F, T, E>(
+    pool: &PgPool,
+    isolation: IsolationLevel,
+    f: F,
+) -> Result<T, sqlx::Error>
+where
+    F: FnOnce(&mut Transaction<'_, Postgres>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send>>,
+    E: Into<sqlx::Error>,
+{
+    let mut tx = pool.begin().await?;
+    sqlx::query(&format!("SET TRANSACTION ISOLATION LEVEL {}", isolation.as_sql()))
+        .execute(&mut *tx)
+        .await?;
+    let result = f(&mut tx).await.map_err(Into::into)?;
+    tx.commit().await?;
+    Ok(result)
+}
+
+/// Transaction with retry logic for serialization failures
+pub async fn with_transaction_retry<F, T>(
+    pool: &PgPool,
+    isolation: IsolationLevel,
+    max_retries: u32,
+    f: F,
+) -> Result<T, sqlx::Error>
+where
+    F: FnOnce(&mut Transaction<'_, Postgres>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, sqlx::Error>> + Send>>,
+{
+    let mut retries = 0;
+    loop {
+        match with_transaction_isolated(pool, isolation, |tx| Box::pin(f(tx))).await {
+            Ok(result) => return Ok(result),
+            Err(e) => {
+                // Check if it's a serialization failure (SQLSTATE 40001)
+                if let Some(db_err) = e.as_database_error() {
+                    if db_err.code().map(|c| c == "40001").unwrap_or(false) {
+                        if retries < max_retries {
+                            retries += 1;
+                            // Exponential backoff
+                            tokio::time::sleep(tokio::time::Duration::from_millis(50 * 2_u64.pow(retries - 1))).await;
+                            continue;
+                        }
+                    }
+                }
+                return Err(e);
+            }
+        }
+    }
 }
 
 /// Pagination helper for SQL queries
