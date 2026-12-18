@@ -1,22 +1,33 @@
 'use client';
 
-export default function Hero() {
+import { defaultSiteContent } from '@/config/siteContent';
+
+type HeroConfig = typeof defaultSiteContent.hero;
+
+interface HeroProps {
+  config?: HeroConfig;
+}
+
+export default function Hero({ config = defaultSiteContent.hero }: HeroProps) {
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero" aria-labelledby="hero-title" style={{ '--hero-bg-image': `url('${config.backgroundImage}')` }}>
       <div className="hero-inner">
         <h1 id="hero-title" className="font-size-xlarge futura-heavy">
-          Single Courses for Career Advancement
+          {config.title}
         </h1>
         <p className="futura-light">
-          Take individual courses from INTLS's accredited degree programs. No application required. Start any month. Finish at your pace.
+          {config.subtitle}
         </p>
         <div className="hero-buttons">
-          <a href="#featured-courses" className="cmp-button blue-solid futura-heavy">
-            Browse All Courses
-          </a>
-          <a href="#" className="cmp-button white-solid futura-heavy">
-            How It Works
-          </a>
+          {config.ctaButtons.map((btn, index) => (
+            <a
+              key={index}
+              href={btn.href}
+              className={`cmp-button ${btn.variant === 'primary' ? 'blue-solid' : 'white-solid'} futura-heavy`}
+            >
+              {btn.label}
+            </a>
+          ))}
         </div>
       </div>
     </section>

@@ -1,34 +1,27 @@
 'use client';
 
 import CourseCard from './CourseCard';
+import { defaultSiteContent } from '@/config/siteContent';
+
+type CourseSectionConfig = typeof defaultSiteContent.courseSections[0];
 
 interface CourseSectionProps {
-  title: string;
-  subtitle: string;
-  courses: Array<{
-    id: number;
-    code: string;
-    term: string;
-    title: string;
-    description: string;
-    image: string;
-    meta: string[];
-  }>;
+  config?: CourseSectionConfig;
 }
 
-export default function CourseSection({ title, subtitle, courses }: CourseSectionProps) {
-  const sectionId = title.toLowerCase().replace(/\s+/g, '-');
+export default function CourseSection({ config }: CourseSectionProps) {
+  if (!config) return null;
   
   return (
-    <section className="course-section" aria-labelledby={sectionId} id={sectionId}>
+    <section className="course-section" aria-labelledby={config.id} id={config.id}>
       <div className="section-header">
-        <h2 id={sectionId} className="font-size-large futura-heavy">
-          {title}
+        <h2 id={config.id} className="font-size-large futura-heavy">
+          {config.title}
         </h2>
-        <p className="futura-book">{subtitle}</p>
+        <p className="futura-book">{config.subtitle}</p>
       </div>
       <div className="course-grid" role="list">
-        {courses.map((course) => (
+        {config.courses.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}
       </div>

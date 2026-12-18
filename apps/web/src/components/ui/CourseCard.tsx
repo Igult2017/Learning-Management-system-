@@ -1,15 +1,11 @@
 'use client';
 
+import { defaultSiteContent } from '@/config/siteContent';
+
+type CourseCardData = typeof defaultSiteContent.courseSections[0].courses[0];
+
 interface CourseCardProps {
-  course: {
-    id: number;
-    code: string;
-    term: string;
-    title: string;
-    description: string;
-    image: string;
-    meta: string[];
-  };
+  course: CourseCardData;
 }
 
 export default function CourseCard({ course }: CourseCardProps) {
@@ -52,7 +48,7 @@ export default function CourseCard({ course }: CourseCardProps) {
             </span>
           ))}
         </div>
-        <a href="#" className="cmp-button blue-solid futura-heavy" style={{ width: '100%', marginTop: '16px', display: 'flex', justifyContent: 'center' }}>
+        <a href={course.href} className="cmp-button blue-solid futura-heavy" style={{ width: '100%', marginTop: '16px', display: 'flex', justifyContent: 'center' }}>
           View Course Details
         </a>
       </div>
