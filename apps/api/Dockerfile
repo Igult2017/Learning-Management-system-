@@ -16,15 +16,13 @@ COPY apps/api/Cargo.toml ./apps/api/
 
 # Build dependencies
 RUN mkdir -p apps/api/src && echo "fn main() {}" > apps/api/src/main.rs
-RUN cargo build --release --bin api 2>&1 | tail -20
-RUN rm apps/api/src/main.rs
+RUN cargo build --release --bin api
 
 # Copy source code
 COPY apps/api/src ./apps/api/src
-COPY crates/ ./crates/
 
 # Build application
-RUN cargo build --release --bin api 2>&1 | tail -20
+RUN cargo build --release --bin api
 
 # Runtime stage
 FROM debian:bookworm-slim
