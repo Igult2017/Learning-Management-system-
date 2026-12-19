@@ -11,17 +11,16 @@ RUN apt-get update && apt-get install -y \
 
 # Copy Cargo.toml and Cargo.lock
 COPY Cargo.toml Cargo.lock ./
-COPY crates/ ./crates/
-COPY apps/worker/Cargo.toml ./apps/worker/
+COPY ../../crates ./crates
 
 # Build dependencies
-RUN mkdir -p apps/worker/src && echo "fn main() {}" > apps/worker/src/main.rs
+RUN mkdir -p src && echo "fn main() {}" > src/main.rs
 RUN cargo build --release --bin worker
-RUN rm apps/worker/src/main.rs
+RUN rm src/main.rs
 
 # Copy source code
-COPY apps/worker/src ./apps/worker/src
-COPY crates/ ./crates/
+COPY src ./src
+COPY ../../crates ./crates
 
 # Build application
 RUN cargo build --release --bin worker
