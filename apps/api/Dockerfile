@@ -9,18 +9,19 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy workspace Cargo.toml and Cargo.lock
-COPY ../../Cargo.toml ../../Cargo.lock ./
-COPY ../../crates ./crates
+# Copy workspace files
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ ./crates/
+COPY apps/api/Cargo.toml ./apps/api/
 
 # Build dependencies
-RUN mkdir -p src && echo "fn main() {}" > src/main.rs
+RUN mkdir -p apps/api/src && echo "fn main() {}" > apps/api/src/main.rs
 RUN cargo build --release --bin api
-RUN rm src/main.rs
+RUN rm apps/api/src/main.rs
 
 # Copy source code
-COPY src ./src
-COPY ../../crates ./crates
+COPY apps/api/src ./apps/api/src
+COPY crates/ ./crates/
 
 # Build application
 RUN cargo build --release --bin api
