@@ -9,8 +9,8 @@ RUN apt-get update && apt-get install -y \
     libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy Cargo.toml and Cargo.lock
-COPY Cargo.toml Cargo.lock ./
+# Copy workspace Cargo.toml and Cargo.lock
+COPY ../../Cargo.toml ../../Cargo.lock ./
 COPY ../../crates ./crates
 
 # Build dependencies
