@@ -1,0 +1,18 @@
+{
+  "envVars": [
+    {"key": "DATABASE_URL", "value": "postgresql://college_lms:password@dpg-dcj7bd0u01pc73bg17i0-a.oregon-postgres.render.com/college_lms"},
+    {"key": "REDIS_URL", "value": "redis://red-dcj7bf6q1p3s73fgdif0.oregon-redis.render.com:6379"},
+    {"key": "JWT_SECRET", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "NEXTAUTH_SECRET", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMTP_HOST", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMTP_USER", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMTP_PASS", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMTP_FROM_EMAIL", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "S3_ENDPOINT", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "S3_ACCESS_KEY", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "S3_SECRET_KEY", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMS_API_KEY", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMS_API_SECRET", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"},
+    {"key": "SMS_FROM_NUMBER", "value": "CHANGE_ME_IN_RENDER_DASHBOARD"}
+  ]
+}
