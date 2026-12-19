@@ -26,17 +26,18 @@ services:
     maxmemoryPolicy: allkeys-lru
 
   # ============================================
-  # API Service (Rust/Axum) - Docker
+  # API Service (Rust/Axum) - Native Rust build
   # ============================================
   - type: web
     name: lms-api
-    env: docker
+    env: rust
     region: oregon
     plan: starter
-    dockerfilePath: ./apps/api/Dockerfile
-    dockerContext: .
+    buildCommand: cargo build --release --bin api
+    startCommand: ./target/release/api
     healthCheckPath: /health
     autoDeploy: true
+    rootDir: apps/api
     envVars:
       - key: APP_ENV
         value: production
@@ -115,17 +116,18 @@ services:
         sync: false
 
   # ============================================
-  # Web Frontend (Next.js) - Docker
+  # Web Frontend (Next.js) - Native Node build
   # ============================================
   - type: web
     name: lms-web
-    env: docker
+    env: node
     region: oregon
     plan: starter
-    dockerfilePath: ./apps/web/Dockerfile
-    dockerContext: .
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
     healthCheckPath: /
     autoDeploy: true
+    rootDir: apps/web
     envVars:
       - key: NODE_ENV
         value: production
@@ -145,16 +147,17 @@ services:
           property: hostport
 
   # ============================================
-  # Background Worker (Rust) - Docker
+  # Background Worker (Rust) - Native Rust build
   # ============================================
   - type: worker
     name: lms-worker
-    env: docker
+    env: rust
     region: oregon
     plan: starter
-    dockerfilePath: ./apps/worker/Dockerfile
-    dockerContext: .
+    buildCommand: cargo build --release --bin worker
+    startCommand: ./target/release/worker
     autoDeploy: true
+    rootDir: apps/worker
     envVars:
       - key: APP_ENV
         value: production
