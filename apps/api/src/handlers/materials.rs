@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::course::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Create material
@@ -34,7 +30,10 @@ pub async fn get_material(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<LearningMaterial>>> {
-    let material = state.material_service.get_material(id.into()).await?
+    let material = state
+        .material_service
+        .get_material(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Material not found".into()))?;
     Ok(Json(ApiResponse::success(material)))
 }
@@ -50,7 +49,10 @@ pub async fn update_material(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let material = state.material_service.update_material(id.into(), cmd).await?;
+    let material = state
+        .material_service
+        .update_material(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(material)))
 }
 
@@ -74,7 +76,10 @@ pub async fn get_lesson_materials(
     auth_user: AuthUser,
     ValidatedPath(lesson_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<LearningMaterial>>>> {
-    let materials = state.material_service.get_lesson_materials(lesson_id.into()).await?;
+    let materials = state
+        .material_service
+        .get_lesson_materials(lesson_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(materials)))
 }
 
@@ -84,6 +89,9 @@ pub async fn get_course_materials(
     auth_user: AuthUser,
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<LearningMaterial>>>> {
-    let materials = state.material_service.get_course_materials(course_id.into()).await?;
+    let materials = state
+        .material_service
+        .get_course_materials(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(materials)))
 }

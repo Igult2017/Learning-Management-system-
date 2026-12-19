@@ -53,12 +53,19 @@ impl SmsServiceImpl {
             "twilio" => self.send_twilio(to, message).await,
             "plivo" => self.send_plivo(to, message).await,
             "vonage" => self.send_vonage(to, message).await,
-            _ => Err(DomainError::ExternalService(format!("Unsupported SMS provider: {}", self.provider))),
+            _ => Err(DomainError::ExternalService(format!(
+                "Unsupported SMS provider: {}",
+                self.provider
+            ))),
         }
     }
 
     /// Send bulk SMS
-    pub async fn send_bulk_sms(&self, recipients: &[SmsRecipient], message: &str) -> DomainResult<()> {
+    pub async fn send_bulk_sms(
+        &self,
+        recipients: &[SmsRecipient],
+        message: &str,
+    ) -> DomainResult<()> {
         for chunk in recipients.chunks(50) {
             for recipient in chunk {
                 self.send_sms(&recipient.phone, message).await?;
@@ -74,13 +81,10 @@ impl SmsServiceImpl {
             self.api_key
         );
 
-        let params = [
-            ("To", to),
-            ("From", &self.from_number),
-            ("Body", message),
-        ];
+        let params = [("To", to), ("From", &self.from_number), ("Body", message)];
 
-        let response = self.client
+        let response = self
+            .client
             .post(&url)
             .basic_auth(&self.api_key, Some(&self.api_secret))
             .form(&params)
@@ -91,7 +95,10 @@ impl SmsServiceImpl {
         if !response.status().is_success() {
             let error_text = response.text().await.unwrap_or_default();
             error!("Twilio SMS failed: {}", error_text);
-            return Err(DomainError::ExternalService(format!("Twilio error: {}", error_text)));
+            return Err(DomainError::ExternalService(format!(
+                "Twilio error: {}",
+                error_text
+            )));
         }
 
         info!("SMS sent via Twilio to {}", to);
@@ -100,18 +107,12 @@ impl SmsServiceImpl {
 
     /// Send via Plivo
     async fn send_plivo(&self, to: &str, message: &str) -> DomainResult<()> {
-        let url = format!(
-            "https://api.plivo.com/v1/Account/{}/Message/",
-            self.api_key
-        );
+        let url = format!("https://api.plivo.com/v1/Account/{}/Message/", self.api_key);
 
-        let params = [
-            ("src", &self.from_number),
-            ("dst", to),
-            ("text", message),
-        ];
+        let params = [("src", &self.from_number), ("dst", to), ("text", message)];
 
-        let response = self.client
+        let response = self
+            .client
             .post(&url)
             .basic_auth(&self.api_key, Some(&self.api_secret))
             .form(&params)
@@ -121,7 +122,10 @@ impl SmsServiceImpl {
 
         if !response.status().is_success() {
             let error_text = response.text().await.unwrap_or_default();
-            return Err(DomainError::ExternalService(format!("Plivo error: {}", error_text)));
+            return Err(DomainError::ExternalService(format!(
+                "Plivo error: {}",
+                error_text
+            )));
         }
 
         info!("SMS sent via Plivo to {}", to);
@@ -140,7 +144,8 @@ impl SmsServiceImpl {
             ("text", message),
         ];
 
-        let response = self.client
+        let response = self
+            .client
             .post(url)
             .form(&params)
             .send()
@@ -149,7 +154,10 @@ impl SmsServiceImpl {
 
         if !response.status().is_success() {
             let error_text = response.text().await.unwrap_or_default();
-            return Err(DomainError::ExternalService(format!("Vonage error: {}", error_text)));
+            return Err(DomainError::ExternalService(format!(
+                "Vonage error: {}",
+                error_text
+            )));
         }
 
         info!("SMS sent via Vonage to {}", to);

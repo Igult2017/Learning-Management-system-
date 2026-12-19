@@ -1,11 +1,9 @@
 //! Semester Services
 
-use crate::common::{
-    EntityId, Pagination, Sort, Semester, PaginatedResult, SemesterType,
-};
-use domain::errors::{DomainError, DomainResult};
+use crate::common::{EntityId, PaginatedResult, Pagination, Semester, SemesterType, Sort};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Semester Service
 #[async_trait]
@@ -13,7 +11,11 @@ pub trait SemesterService: Send + Sync {
     async fn create_semester(&self, cmd: CreateSemesterCommand) -> DomainResult<Semester>;
     async fn get_semester(&self, id: EntityId) -> DomainResult<Semester>;
     async fn get_current(&self, academic_year_id: EntityId) -> DomainResult<Option<Semester>>;
-    async fn update_semester(&self, id: EntityId, cmd: UpdateSemesterCommand) -> DomainResult<Semester>;
+    async fn update_semester(
+        &self,
+        id: EntityId,
+        cmd: UpdateSemesterCommand,
+    ) -> DomainResult<Semester>;
     async fn delete_semester(&self, id: EntityId) -> DomainResult<()>;
     async fn list_by_year(&self, academic_year_id: EntityId) -> DomainResult<Vec<Semester>>;
 }
@@ -40,4 +42,3 @@ pub struct UpdateSemesterCommand {
     pub exam_end: Option<NaiveDate>,
     pub is_active: Option<bool>,
 }
-

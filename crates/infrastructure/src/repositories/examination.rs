@@ -1,15 +1,15 @@
 //! Examination Repository Implementation
 
 use crate::database::Pagination;
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
 use sqlx::PgPool;
-use async_trait::async_trait;
 use std::collections::HashMap;
 
 /// Examination Repository Implementation
@@ -74,7 +74,10 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
         Ok(row.map(map_row_to_examination))
     }
 
-    async fn get_with_details(&self, id: EntityId) -> DomainResult<Option<domain::ExaminationDetails>> {
+    async fn get_with_details(
+        &self,
+        id: EntityId,
+    ) -> DomainResult<Option<domain::ExaminationDetails>> {
         let exam = self.get_by_id(id).await?;
         if let Some(exam) = exam {
             let questions = self.get_questions(id).await?;
@@ -135,7 +138,10 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
         Ok(())
     }
 
-    async fn list(&self, params: super::ExaminationListParams) -> DomainResult<domain::PaginatedResult<Examination>> {
+    async fn list(
+        &self,
+        params: super::ExaminationListParams,
+    ) -> DomainResult<domain::PaginatedResult<Examination>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -143,7 +149,7 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
             r#"
             SELECT id, course_id, lecturer_id, title, description, instructions, max_score, weight, status, available_from, available_until, duration_minutes, max_attempts, randomize_questions, randomize_options, show_results_immediately, result_publish_date, pass_mark, allow_review, require_lockdown_browser, additional_time_per_student, created_at, updated_at
             FROM examinations
-            "#
+            "#,
         );
 
         let mut conditions = Vec::new();
@@ -151,7 +157,10 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
 
         if let Some(search) = &params.filters.search {
             param_count += 1;
-            conditions.push(format!("(title ILIKE ${} OR description ILIKE ${})", param_count, param_count));
+            conditions.push(format!(
+                "(title ILIKE ${} OR description ILIKE ${})",
+                param_count, param_count
+            ));
         }
         if let Some(course_id) = &params.filters.course_id {
             param_count += 1;
@@ -182,19 +191,26 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
         query.push_str(" ORDER BY created_at DESC");
         query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
 
-        let rows = sqlx::query(&query)
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = sqlx::query(&query).fetch_all(&self.pool).await?;
 
         let items: Vec<Examination> = rows.into_iter().map(map_row_to_examination).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(
-            &format!("SELECT COUNT(*) FROM examinations {}", if conditions.is_empty() { "" } else { &format!("WHERE {}", conditions.join(" AND ")) })
-        )
+        let total = sqlx::query_scalar::<_, i64>(&format!(
+            "SELECT COUNT(*) FROM examinations {}",
+            if conditions.is_empty() {
+                ""
+            } else {
+                &format!("WHERE {}", conditions.join(" AND "))
+            }
+        ))
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(domain::PaginatedResult::new(items, total as u64, params.pagination))
+        Ok(domain::PaginatedResult::new(
+            items,
+            total as u64,
+            params.pagination,
+        ))
     }
 
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Examination>> {
@@ -225,7 +241,11 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
         Ok(rows.into_iter().map(map_row_to_examination).collect())
     }
 
-    async fn get_available_for_student(&self, student_id: EntityId, course_id: EntityId) -> DomainResult<Vec<Examination>> {
+    async fn get_available_for_student(
+        &self,
+        student_id: EntityId,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<Examination>> {
         let rows = sqlx::query!(
             r#"
             SELECT e.id, e.course_id, e.lecturer_id, e.title, e.description, e.instructions, e.max_score, e.weight, e.status, e.available_from, e.available_until, e.duration_minutes, e.max_attempts, e.randomize_questions, e.randomize_options, e.show_results_immediately, e.result_publish_date, e.pass_mark, e.allow_review, e.require_lockdown_browser, e.additional_time_per_student, e.created_at, e.updated_at
@@ -248,7 +268,10 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
 }
 
 impl ExaminationRepositoryImpl {
-    async fn get_questions(&self, examination_id: EntityId) -> DomainResult<Vec<ExaminationQuestion>> {
+    async fn get_questions(
+        &self,
+        examination_id: EntityId,
+    ) -> DomainResult<Vec<ExaminationQuestion>> {
         let rows = sqlx::query!(
             r#"
             SELECT id, examination_id, question_text, question_type, options, correct_answer, points, order_index, explanation, tags, created_at, updated_at
@@ -265,7 +288,7 @@ impl ExaminationRepositoryImpl {
     async fn get_attempt_count(&self, examination_id: EntityId) -> DomainResult<u32> {
         let count = sqlx::query_scalar::<_, i64>(
             "SELECT COUNT(*) FROM examination_attempts WHERE examination_id = $1",
-            examination_id.0 as uuid::Uuid
+            examination_id.0 as uuid::Uuid,
         )
         .fetch_one(&self.pool)
         .await?;
@@ -275,7 +298,7 @@ impl ExaminationRepositoryImpl {
     async fn get_completion_rate(&self, examination_id: EntityId) -> DomainResult<f32> {
         let total = sqlx::query_scalar::<_, i64>(
             "SELECT COUNT(*) FROM examination_attempts WHERE examination_id = $1",
-            examination_id.0 as uuid::Uuid
+            examination_id.0 as uuid::Uuid,
         )
         .fetch_one(&self.pool)
         .await? as f32;
@@ -307,12 +330,19 @@ impl ExaminationRepositoryImpl {
 
 fn map_row_to_examination(row: sqlx::postgres::PgRow) -> Examination {
     let additional_time: serde_json::Value = row.get("additional_time_per_student");
-    let additional_time_map: HashMap<EntityId, u16> = serde_json::from_value(additional_time).unwrap_or_default();
+    let additional_time_map: HashMap<EntityId, u16> =
+        serde_json::from_value(additional_time).unwrap_or_default();
 
     Examination {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("course_id").into_bytes())),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("lecturer_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        course_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("course_id").into_bytes(),
+        )),
+        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
+        )),
         title: row.get("title"),
         description: row.get("description"),
         instructions: row.get("instructions"),
@@ -341,8 +371,12 @@ fn map_row_to_question(row: sqlx::postgres::PgRow) -> ExaminationQuestion {
     let options_vec: Vec<QuestionOption> = serde_json::from_value(options).unwrap_or_default();
 
     ExaminationQuestion {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        examination_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("examination_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        examination_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("examination_id").into_bytes(),
+        )),
         question_text: row.get("question_text"),
         question_type: row.get("question_type"),
         options: options_vec,

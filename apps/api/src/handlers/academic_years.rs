@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::academic_year::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List academic years
@@ -37,7 +33,10 @@ pub async fn create_academic_year(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let year = state.academic_year_service.create_academic_year(cmd).await?;
+    let year = state
+        .academic_year_service
+        .create_academic_year(cmd)
+        .await?;
     Ok((StatusCode::CREATED, Json(ApiResponse::success(year))))
 }
 
@@ -46,7 +45,10 @@ pub async fn get_current(
     State(state): State<crate::state::AppState>,
     auth_user: AuthUser,
 ) -> ApiResult<Json<ApiResponse<AcademicYear>>> {
-    let year = state.academic_year_service.get_current().await?
+    let year = state
+        .academic_year_service
+        .get_current()
+        .await?
         .ok_or(ApiError::NotFound("No current academic year".into()))?;
     Ok(Json(ApiResponse::success(year)))
 }
@@ -57,7 +59,10 @@ pub async fn get_academic_year(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<AcademicYear>>> {
-    let year = state.academic_year_service.get_academic_year(id.into()).await?
+    let year = state
+        .academic_year_service
+        .get_academic_year(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Academic year not found".into()))?;
     Ok(Json(ApiResponse::success(year)))
 }
@@ -73,7 +78,10 @@ pub async fn update_academic_year(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let year = state.academic_year_service.update_academic_year(id.into(), cmd).await?;
+    let year = state
+        .academic_year_service
+        .update_academic_year(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(year)))
 }
 
@@ -87,7 +95,10 @@ pub async fn delete_academic_year(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.academic_year_service.delete_academic_year(id.into()).await?;
+    state
+        .academic_year_service
+        .delete_academic_year(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

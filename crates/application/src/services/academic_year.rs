@@ -1,19 +1,26 @@
 //! Academic Year Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, AcademicYear, PaginatedResult, AcademicYearStatus,
+    AcademicYear, AcademicYearStatus, EntityId, PaginatedResult, Pagination, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Academic Year Service
 #[async_trait]
 pub trait AcademicYearService: Send + Sync {
-    async fn create_academic_year(&self, cmd: CreateAcademicYearCommand) -> DomainResult<AcademicYear>;
+    async fn create_academic_year(
+        &self,
+        cmd: CreateAcademicYearCommand,
+    ) -> DomainResult<AcademicYear>;
     async fn get_academic_year(&self, id: EntityId) -> DomainResult<AcademicYear>;
     async fn get_current(&self) -> DomainResult<Option<AcademicYear>>;
-    async fn update_academic_year(&self, id: EntityId, cmd: UpdateAcademicYearCommand) -> DomainResult<AcademicYear>;
+    async fn update_academic_year(
+        &self,
+        id: EntityId,
+        cmd: UpdateAcademicYearCommand,
+    ) -> DomainResult<AcademicYear>;
     async fn delete_academic_year(&self, id: EntityId) -> DomainResult<()>;
     async fn list_academic_years(&self) -> DomainResult<Vec<AcademicYear>>;
 }
@@ -37,4 +44,3 @@ pub struct UpdateAcademicYearCommand {
     pub registration_start: Option<NaiveDate>,
     pub registration_end: Option<NaiveDate>,
 }
-

@@ -1,4 +1,9 @@
-use crate::{enums::*, value_objects::*, EntityId, entities::{DeadlineType, AssignmentRole}};
+use crate::{
+    entities::{AssignmentRole, DeadlineType},
+    enums::*,
+    value_objects::*,
+    EntityId,
+};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -607,7 +612,10 @@ pub struct AuditLogCreatedEvent {
 #[async_trait::async_trait]
 pub trait EventPublisher: Send + Sync {
     async fn publish(&self, event: DomainEvent) -> Result<(), crate::errors::DomainError>;
-    async fn publish_batch(&self, events: Vec<DomainEvent>) -> Result<(), crate::errors::DomainError>;
+    async fn publish_batch(
+        &self,
+        events: Vec<DomainEvent>,
+    ) -> Result<(), crate::errors::DomainError>;
 }
 
 /// Event handler trait
@@ -630,7 +638,10 @@ impl EventBus {
 
     pub async fn subscribe(&self, event_type: &str, handler: Box<dyn EventHandler>) {
         let mut handlers = self.handlers.write().expect("Failed to acquire write lock");
-        handlers.entry(event_type.to_string()).or_default().push(handler);
+        handlers
+            .entry(event_type.to_string())
+            .or_default()
+            .push(handler);
     }
 
     pub async fn publish(&self, event: DomainEvent) -> Result<(), crate::errors::DomainError> {

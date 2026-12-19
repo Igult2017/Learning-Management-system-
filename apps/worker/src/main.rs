@@ -9,13 +9,14 @@
 //! - Notification cleanup (daily)
 
 use application::services::{
-    deadline::DeadlineService,
+    announcement::AnnouncementService, deadline::DeadlineService, grade::GradingService,
     notification::NotificationService,
-    grade::GradingService,
-    announcement::AnnouncementService,
 };
 use infrastructure::{
-    auth::{AuthService, JwtService, PasswordService, TokenStore, PasswordResetStore, EmailVerificationStore, RateLimiter},
+    auth::{
+        AuthService, EmailVerificationStore, JwtService, PasswordResetStore, PasswordService,
+        RateLimiter, TokenStore,
+    },
     cache::RedisCache,
     config::{AppConfig, AuthConfig, DatabaseConfig, RedisConfig, S3Config},
     database::{create_pool, run_migrations},
@@ -28,18 +29,14 @@ use infrastructure::{
 use sqlx::PgPool;
 use std::sync::Arc;
 use tokio::time::{interval, Duration};
-use tracing::{info, error, warn};
+use tracing::{error, info, warn};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 mod jobs;
 
 use jobs::{
-    DeadlineReminderJob,
-    ExaminationReminderJob,
-    GradeNotificationJob,
-    AnnouncementNotificationJob,
-    ExtensionExpiryJob,
-    NotificationCleanupJob,
+    AnnouncementNotificationJob, DeadlineReminderJob, ExaminationReminderJob, ExtensionExpiryJob,
+    GradeNotificationJob, NotificationCleanupJob,
 };
 
 #[tokio::main]
@@ -49,11 +46,12 @@ async fn main() -> anyhow::Result<()> {
         .with(tracing_subscriber::EnvFilter::new(
             std::env::var("RUST_LOG").unwrap_or_else(|_| "info,worker=debug,sqlx=warn".into()),
         ))
-        .with(tracing_subscriber::fmt::layer()
-            .with_target(true)
-            .with_thread_ids(true)
-            .with_file(true)
-            .with_line_number(true)
+        .with(
+            tracing_subscriber::fmt::layer()
+                .with_target(true)
+                .with_thread_ids(true)
+                .with_file(true)
+                .with_line_number(true),
         )
         .init();
 
@@ -81,8 +79,10 @@ async fn main() -> anyhow::Result<()> {
     let lecturer_repo = Arc::new(LecturerRepositoryImpl::new(pool.clone()));
     let course_repo = Arc::new(CourseRepositoryImpl::new(pool.clone()));
     let assignment_repo = Arc::new(AssignmentRepositoryImpl::new(pool.clone()));
-    let assignment_attachment_repo = Arc::new(AssignmentAttachmentRepositoryImpl::new(pool.clone()));
-    let assignment_submission_repo = Arc::new(AssignmentSubmissionRepositoryImpl::new(pool.clone()));
+    let assignment_attachment_repo =
+        Arc::new(AssignmentAttachmentRepositoryImpl::new(pool.clone()));
+    let assignment_submission_repo =
+        Arc::new(AssignmentSubmissionRepositoryImpl::new(pool.clone()));
     let examination_repo = Arc::new(ExaminationRepositoryImpl::new(pool.clone()));
     let examination_question_repo = Arc::new(ExaminationQuestionRepositoryImpl::new(pool.clone()));
     let examination_attempt_repo = Arc::new(ExaminationAttemptRepositoryImpl::new(pool.clone()));
@@ -165,45 +165,47 @@ async fn main() -> anyhow::Result<()> {
     ));
 
     // Create jobs
-    let deadline_reminder_job = DeadlineReminderJob::new(
-        deadline_service.clone(),
-        notification_service.clone(),
-    );
+    let deadline_reminder_job =
+        DeadlineReminderJob::new(deadline_service.clone(), notification_service.clone());
 
-    let examination_reminder_job = ExaminationReminderJob::new(
-        deadline_service.clone(),
-        notification_service.clone(),
-    );
+    let examination_reminder_job =
+        ExaminationReminderJob::new(deadline_service.clone(), notification_service.clone());
 
-    let grade_notification_job = GradeNotificationJob::new(
-        grade_service.clone(),
-        notification_service.clone(),
-    );
+    let grade_notification_job =
+        GradeNotificationJob::new(grade_service.clone(), notification_service.clone());
 
     let announcement_notification_job = AnnouncementNotificationJob::new(
         announcement_service.clone(),
         notification_service.clone(),
     );
 
-    let extension_expiry_job = ExtensionExpiryJob::new(
-        deadline_service.clone(),
-        notification_service.clone(),
-    );
+    let extension_expiry_job =
+        ExtensionExpiryJob::new(deadline_service.clone(), notification_service.clone());
 
-    let notification_cleanup_job = NotificationCleanupJob::new(
-        notification_repo.clone(),
-    );
+    let notification_cleanup_job = NotificationCleanupJob::new(notification_repo.clone());
 
     info!("All jobs initialized. Starting scheduler...");
 
     // Spawn job tasks
     let handles = vec![
-        tokio::spawn(async move { deadline_reminder_job.run().await; }),
-        tokio::spawn(async move { examination_reminder_job.run().await; }),
-        tokio::spawn(async move { grade_notification_job.run().await; }),
-        tokio::spawn(async move { announcement_notification_job.run().await; }),
-        tokio::spawn(async move { extension_expiry_job.run().await; }),
-        tokio::spawn(async move { notification_cleanup_job.run().await; }),
+        tokio::spawn(async move {
+            deadline_reminder_job.run().await;
+        }),
+        tokio::spawn(async move {
+            examination_reminder_job.run().await;
+        }),
+        tokio::spawn(async move {
+            grade_notification_job.run().await;
+        }),
+        tokio::spawn(async move {
+            announcement_notification_job.run().await;
+        }),
+        tokio::spawn(async move {
+            extension_expiry_job.run().await;
+        }),
+        tokio::spawn(async move {
+            notification_cleanup_job.run().await;
+        }),
     ];
 
     info!("Worker running. Press Ctrl+C to stop.");

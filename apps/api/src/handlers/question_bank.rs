@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::examination::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List questions
@@ -34,7 +30,10 @@ pub async fn get_question(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<BankQuestion>>> {
-    let question = state.question_bank_service.get_question(id.into()).await?
+    let question = state
+        .question_bank_service
+        .get_question(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Question not found".into()))?;
     Ok(Json(ApiResponse::success(question)))
 }
@@ -64,7 +63,10 @@ pub async fn update_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let question = state.question_bank_service.update_question(id.into(), cmd).await?;
+    let question = state
+        .question_bank_service
+        .update_question(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(question)))
 }
 
@@ -78,7 +80,10 @@ pub async fn delete_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.question_bank_service.delete_question(id.into()).await?;
+    state
+        .question_bank_service
+        .delete_question(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -93,7 +98,10 @@ pub async fn import_questions(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let questions = state.question_bank_service.import_questions(examination_id.into(), cmd.question_ids).await?;
+    let questions = state
+        .question_bank_service
+        .import_questions(examination_id.into(), cmd.question_ids)
+        .await?;
     Ok(Json(ApiResponse::success(questions)))
 }
 
@@ -107,13 +115,16 @@ pub async fn export_questions(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let questions = state.question_bank_service.export_questions(examination_id.into()).await?;
+    let questions = state
+        .question_bank_service
+        .export_questions(examination_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(questions)))
 }
 
+use domain::value_objects::EntityId;
 /// Import questions command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportQuestionsCommand {

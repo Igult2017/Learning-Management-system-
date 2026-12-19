@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::student::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List students
@@ -48,11 +44,16 @@ pub async fn get_student(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Student>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::StudentRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let student = state.student_service.get_student(id.into()).await?
+    let student = state
+        .student_service
+        .get_student(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Student not found".into()))?;
     Ok(Json(ApiResponse::success(student)))
 }
@@ -68,7 +69,10 @@ pub async fn get_student_by_registration(
     }
 
     let reg_number = domain::value_objects::RegistrationNumber::new(reg_number)?;
-    let student = state.student_service.get_student_by_registration(&reg_number).await?
+    let student = state
+        .student_service
+        .get_student_by_registration(&reg_number)
+        .await?
         .ok_or(ApiError::NotFound("Student not found".into()))?;
     Ok(Json(ApiResponse::success(student)))
 }
@@ -80,7 +84,9 @@ pub async fn update_student(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedJson(cmd): ValidatedJson<UpdateStudentCommand>,
 ) -> ApiResult<Json<ApiResponse<Student>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::StudentUpdate) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentUpdate)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
@@ -109,11 +115,16 @@ pub async fn get_enrollments(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(params): ValidatedQuery<Pagination>,
 ) -> ApiResult<Json<ApiResponse<Vec<CourseEnrollment>>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::EnrollmentRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::EnrollmentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let enrollments = state.student_service.get_student_enrollments(id.into(), None).await?;
+    let enrollments = state
+        .student_service
+        .get_student_enrollments(id.into(), None)
+        .await?;
     Ok(Json(ApiResponse::success(enrollments)))
 }
 
@@ -123,11 +134,16 @@ pub async fn get_transcript(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Transcript>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::StudentRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let transcript = state.student_service.get_student_transcript(id.into()).await?;
+    let transcript = state
+        .student_service
+        .get_student_transcript(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(transcript)))
 }
 
@@ -138,11 +154,16 @@ pub async fn get_progress(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<StudentProgress>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::StudentRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let progress = state.student_service.get_student_progress(id.into(), course_id.into()).await?;
+    let progress = state
+        .student_service
+        .get_student_progress(id.into(), course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(progress)))
 }
 
@@ -169,11 +190,16 @@ pub async fn drop_course(
     ValidatedPath(enrollment_id): ValidatedPath<uuid::Uuid>,
     ValidatedJson(cmd): ValidatedJson<DropCourseCommand>,
 ) -> ApiResult<Json<ApiResponse<CourseEnrollment>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::StudentDrop) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentDrop)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let enrollment = state.student_service.drop_student(enrollment_id.into(), cmd.reason).await?;
+    let enrollment = state
+        .student_service
+        .drop_student(enrollment_id.into(), cmd.reason)
+        .await?;
     Ok(Json(ApiResponse::success(enrollment)))
 }
 
@@ -188,6 +214,9 @@ pub async fn update_status(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let student = state.student_service.update_student_status(id.into(), cmd.status).await?;
+    let student = state
+        .student_service
+        .update_student_status(id.into(), cmd.status)
+        .await?;
     Ok(Json(ApiResponse::success(student)))
 }

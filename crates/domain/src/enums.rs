@@ -1,8 +1,20 @@
 use serde::{Deserialize, Serialize};
-use strum_macros::{Display, EnumIter, EnumString, AsRefStr};
+use strum_macros::{AsRefStr, Display, EnumIter, EnumString};
 
 /// User roles in the system
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum UserRole {
     SystemAdmin,
@@ -15,7 +27,19 @@ pub enum UserRole {
 }
 
 /// User account status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum UserStatus {
     Active,
@@ -25,7 +49,19 @@ pub enum UserStatus {
 }
 
 /// Faculty status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum FacultyStatus {
     Active,
@@ -35,7 +71,19 @@ pub enum FacultyStatus {
 }
 
 /// Program type
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum ProgramType {
     Degree,
@@ -46,7 +94,19 @@ pub enum ProgramType {
 }
 
 /// Account status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AccountStatus {
     Active,
@@ -57,7 +117,19 @@ pub enum AccountStatus {
 }
 
 /// Academic year status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AcademicYearStatus {
     Current,
@@ -66,7 +138,19 @@ pub enum AcademicYearStatus {
 }
 
 /// Semester types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum SemesterType {
     Semester1,
@@ -78,7 +162,19 @@ pub enum SemesterType {
 }
 
 /// Student enrollment status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum EnrollmentStatus {
     Pending,
@@ -90,7 +186,19 @@ pub enum EnrollmentStatus {
 }
 
 /// Course status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum CourseStatus {
     Draft,
@@ -99,7 +207,19 @@ pub enum CourseStatus {
 }
 
 /// Assignment status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AssignmentStatus {
     Draft,
@@ -108,7 +228,19 @@ pub enum AssignmentStatus {
 }
 
 /// Student submission status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum SubmissionStatus {
     Draft,
@@ -119,7 +251,19 @@ pub enum SubmissionStatus {
 }
 
 /// Examination status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum ExaminationStatus {
     Draft,
@@ -130,7 +274,19 @@ pub enum ExaminationStatus {
 }
 
 /// Student examination attempt status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AttemptStatus {
     InProgress,
@@ -141,7 +297,19 @@ pub enum AttemptStatus {
 }
 
 /// Quiz status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum QuizStatus {
     Draft,
@@ -150,7 +318,19 @@ pub enum QuizStatus {
 }
 
 /// Quiz types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum QuizType {
     Formative,
@@ -160,7 +340,19 @@ pub enum QuizType {
 }
 
 /// Question types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum QuestionType {
     MultipleChoice,
@@ -172,7 +364,19 @@ pub enum QuestionType {
 }
 
 /// Attendance status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AttendanceStatus {
     Present,
@@ -182,7 +386,19 @@ pub enum AttendanceStatus {
 }
 
 /// Fee types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum FeeType {
     Tuition,
@@ -196,7 +412,19 @@ pub enum FeeType {
 }
 
 /// Payment status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum PaymentStatus {
     Pending,
@@ -207,7 +435,19 @@ pub enum PaymentStatus {
 }
 
 /// Notification types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum NotificationType {
     Info,
@@ -221,7 +461,20 @@ pub enum NotificationType {
 }
 
 /// File types for storage
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum FileType {
     ProfileImage,
@@ -236,7 +489,19 @@ pub enum FileType {
 }
 
 /// Calendar event types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum CalendarEventType {
     AssignmentDue,
@@ -251,7 +516,19 @@ pub enum CalendarEventType {
 }
 
 /// Deadline extension status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum DeadlineExtensionStatus {
     Pending,
@@ -261,7 +538,19 @@ pub enum DeadlineExtensionStatus {
 }
 
 /// Result approval status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum ResultApprovalStatus {
     Pending,
@@ -271,7 +560,19 @@ pub enum ResultApprovalStatus {
 }
 
 /// Export format for grades and reports
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum ExportFormat {
     Csv,
@@ -281,7 +582,19 @@ pub enum ExportFormat {
 }
 
 /// Assignment types
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum AssignmentType {
     Essay,
@@ -293,7 +606,19 @@ pub enum AssignmentType {
 }
 
 /// Discussion thread status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum DiscussionStatus {
     Open,
@@ -303,7 +628,19 @@ pub enum DiscussionStatus {
 }
 
 /// Discussion thread sort options
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
 #[strum(serialize_all = "snake_case")]
 pub enum DiscussionSortBy {
     Recent,

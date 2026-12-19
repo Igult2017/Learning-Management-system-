@@ -2,14 +2,11 @@
 
 use api_common::{
     errors::{ApiError, ApiResult},
-    extractors::{AuthUser, ValidatedJson, ValidatedQuery, ValidatedPath},
+    extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     pagination::Pagination,
     responses::ApiResponse,
 };
-use application::{
-    ports::*,
-    services::*,
-};
+use application::{ports::*, services::*};
 use axum::{
     extract::{Query, State},
     http::{HeaderMap, StatusCode},
@@ -34,11 +31,11 @@ use std::{sync::Arc, time::Duration};
 use tower::ServiceBuilder;
 use tower_http::{
     cors::{Any, CorsLayer},
-    trace::TraceLayer,
-    timeout::TimeoutLayer,
     limit::RequestBodyLimitLayer,
+    timeout::TimeoutLayer,
+    trace::TraceLayer,
 };
-use tracing::{info, error};
+use tracing::{error, info};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -149,8 +146,10 @@ async fn main() -> anyhow::Result<()> {
     let lesson_progress_repo = Arc::new(LessonProgressRepositoryImpl::new(pool.clone()));
     let course_announcement_repo = Arc::new(CourseAnnouncementRepositoryImpl::new(pool.clone()));
     let assignment_repo = Arc::new(AssignmentRepositoryImpl::new(pool.clone()));
-    let assignment_attachment_repo = Arc::new(AssignmentAttachmentRepositoryImpl::new(pool.clone()));
-    let assignment_submission_repo = Arc::new(AssignmentSubmissionRepositoryImpl::new(pool.clone()));
+    let assignment_attachment_repo =
+        Arc::new(AssignmentAttachmentRepositoryImpl::new(pool.clone()));
+    let assignment_submission_repo =
+        Arc::new(AssignmentSubmissionRepositoryImpl::new(pool.clone()));
     let submission_file_repo = Arc::new(SubmissionFileRepositoryImpl::new(pool.clone()));
     let examination_repo = Arc::new(ExaminationRepositoryImpl::new(pool.clone()));
     let examination_question_repo = Arc::new(ExaminationQuestionRepositoryImpl::new(pool.clone()));
@@ -207,9 +206,7 @@ async fn main() -> anyhow::Result<()> {
         auth_config,
     ));
 
-    let discussion_service = Arc::new(DiscussionServiceImpl::new(
-        discussion_repo.clone(),
-    ));
+    let discussion_service = Arc::new(DiscussionServiceImpl::new(discussion_repo.clone()));
 
     let auth_middleware = AuthMiddleware::new(jwt_service.clone(), token_store.clone());
 

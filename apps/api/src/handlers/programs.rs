@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::program::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List programs
@@ -48,7 +44,10 @@ pub async fn get_program(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Program>>> {
-    let program = state.program_service.get_program(id.into()).await?
+    let program = state
+        .program_service
+        .get_program(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Program not found".into()))?;
     Ok(Json(ApiResponse::success(program)))
 }
@@ -88,7 +87,10 @@ pub async fn get_program_with_details(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<ProgramWithDetails>>> {
-    let program = state.program_service.get_program_with_details(id.into()).await?
+    let program = state
+        .program_service
+        .get_program_with_details(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Program not found".into()))?;
     Ok(Json(ApiResponse::success(program)))
 }

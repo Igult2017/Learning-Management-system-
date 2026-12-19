@@ -1,29 +1,68 @@
 //! Attendance Management Services
 
 use crate::common::{
-    EntityId, Percentage, Pagination, Sort, PaginatedResult, AttendanceListParams, AttendanceFilters, AttendanceDateRangeParams,
-    AttendanceRecord, AttendanceStatus, AttendanceStatusSummary, AttendanceSummary, CourseAttendanceSummary, BulkAttendanceRecord,
-    ExportFormat,
+    AttendanceDateRangeParams, AttendanceFilters, AttendanceListParams, AttendanceRecord,
+    AttendanceStatus, AttendanceStatusSummary, AttendanceSummary, BulkAttendanceRecord,
+    CourseAttendanceSummary, EntityId, ExportFormat, PaginatedResult, Pagination, Percentage, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Attendance Service
 #[async_trait]
 pub trait AttendanceService: Send + Sync {
-    async fn record_attendance(&self, cmd: RecordAttendanceCommand) -> DomainResult<AttendanceRecord>;
-    async fn bulk_record_attendance(&self, cmd: BulkRecordAttendanceCommand) -> DomainResult<Vec<AttendanceRecord>>;
+    async fn record_attendance(
+        &self,
+        cmd: RecordAttendanceCommand,
+    ) -> DomainResult<AttendanceRecord>;
+    async fn bulk_record_attendance(
+        &self,
+        cmd: BulkRecordAttendanceCommand,
+    ) -> DomainResult<Vec<AttendanceRecord>>;
     async fn get_attendance(&self, id: EntityId) -> DomainResult<AttendanceRecord>;
-    async fn update_attendance(&self, id: EntityId, cmd: UpdateAttendanceCommand) -> DomainResult<AttendanceRecord>;
+    async fn update_attendance(
+        &self,
+        id: EntityId,
+        cmd: UpdateAttendanceCommand,
+    ) -> DomainResult<AttendanceRecord>;
     async fn delete_attendance(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_attendance(&self, params: AttendanceListParams) -> DomainResult<PaginatedResult<AttendanceRecord>>;
-    async fn get_student_attendance(&self, student_id: EntityId, course_id: EntityId, params: AttendanceDateRangeParams) -> DomainResult<Vec<AttendanceRecord>>;
-    async fn get_course_attendance(&self, course_id: EntityId, date: NaiveDate) -> DomainResult<Vec<AttendanceRecord>>;
-    async fn get_student_attendance_summary(&self, student_id: EntityId, course_id: EntityId, params: AttendanceDateRangeParams) -> DomainResult<AttendanceSummary>;
-    async fn get_course_attendance_summary(&self, course_id: EntityId, params: AttendanceDateRangeParams) -> DomainResult<CourseAttendanceSummary>;
-    async fn get_low_attendance_students(&self, course_id: EntityId, threshold: Percentage) -> DomainResult<Vec<LowAttendanceStudent>>;
-    async fn generate_attendance_report(&self, course_id: EntityId, params: AttendanceReportParams) -> DomainResult<AttendanceReport>;
+    async fn list_attendance(
+        &self,
+        params: AttendanceListParams,
+    ) -> DomainResult<PaginatedResult<AttendanceRecord>>;
+    async fn get_student_attendance(
+        &self,
+        student_id: EntityId,
+        course_id: EntityId,
+        params: AttendanceDateRangeParams,
+    ) -> DomainResult<Vec<AttendanceRecord>>;
+    async fn get_course_attendance(
+        &self,
+        course_id: EntityId,
+        date: NaiveDate,
+    ) -> DomainResult<Vec<AttendanceRecord>>;
+    async fn get_student_attendance_summary(
+        &self,
+        student_id: EntityId,
+        course_id: EntityId,
+        params: AttendanceDateRangeParams,
+    ) -> DomainResult<AttendanceSummary>;
+    async fn get_course_attendance_summary(
+        &self,
+        course_id: EntityId,
+        params: AttendanceDateRangeParams,
+    ) -> DomainResult<CourseAttendanceSummary>;
+    async fn get_low_attendance_students(
+        &self,
+        course_id: EntityId,
+        threshold: Percentage,
+    ) -> DomainResult<Vec<LowAttendanceStudent>>;
+    async fn generate_attendance_report(
+        &self,
+        course_id: EntityId,
+        params: AttendanceReportParams,
+    ) -> DomainResult<AttendanceReport>;
 }
 
 /// Commands

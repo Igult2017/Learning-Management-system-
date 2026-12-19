@@ -17,14 +17,19 @@ pub struct Pagination {
 
 impl Default for Pagination {
     fn default() -> Self {
-        Self { page: 1, per_page: 20 }
+        Self {
+            page: 1,
+            per_page: 20,
+        }
     }
 }
 
 impl Pagination {
     pub fn new(page: u32, per_page: u32) -> crate::errors::ApiResult<Self> {
         let pagination = Self { page, per_page };
-        pagination.validate().map_err(|e| crate::errors::ApiError::Validation(e.to_string()))?;
+        pagination
+            .validate()
+            .map_err(|e| crate::errors::ApiError::Validation(e.to_string()))?;
         Ok(pagination)
     }
 

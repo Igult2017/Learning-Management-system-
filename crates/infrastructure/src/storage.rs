@@ -1,13 +1,13 @@
 //! S3-Compatible File Storage Implementation
 
 use application::ports::*;
-use domain::errors::{DomainError, DomainResult};
+use aws_config::BehaviorVersion as ConfigBehaviorVersion;
 use aws_sdk_s3::{
     config::{BehaviorVersion, Credentials, Region},
     primitives::ByteStream,
     Client,
 };
-use aws_config::BehaviorVersion as ConfigBehaviorVersion;
+use domain::errors::{DomainError, DomainResult};
 use std::sync::Arc;
 use tracing::{error, info};
 use uuid::Uuid;
@@ -20,7 +20,9 @@ pub struct S3Storage {
 }
 
 impl S3Storage {
-    pub async fn new(config: &crate::config::S3Config) -> Result<Self, crate::errors::InfrastructureError> {
+    pub async fn new(
+        config: &crate::config::S3Config,
+    ) -> Result<Self, crate::errors::InfrastructureError> {
         let credentials = Credentials::new(
             &config.access_key,
             &config.secret_key,
@@ -41,7 +43,8 @@ impl S3Storage {
         let client = Client::new(&sdk_config);
 
         // Test connection by checking bucket
-        client.head_bucket()
+        client
+            .head_bucket()
             .bucket(&config.bucket)
             .send()
             .await
@@ -50,7 +53,11 @@ impl S3Storage {
         let base_url = if config.use_path_style {
             format!("{}/{}/", config.endpoint, config.bucket)
         } else {
-            format!("https://{}.{}/", config.bucket, config.endpoint.trim_start_matches("https://"))
+            format!(
+                "https://{}.{}/",
+                config.bucket,
+                config.endpoint.trim_start_matches("https://")
+            )
         };
 
         Ok(Self {
@@ -67,10 +74,14 @@ impl S3Storage {
         content: &[u8],
         content_type: &str,
     ) -> DomainResult<String> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
         let byte_stream = ByteStream::from(content.to_vec());
-        
+
         self.client
             .put_object()
             .bucket(&self.bucket)
@@ -88,9 +99,14 @@ impl S3Storage {
 
     /// Download a file
     pub async fn download(&self, path: &str) -> DomainResult<Vec<u8>> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
-        let response = self.client
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
+        let response = self
+            .client
             .get_object()
             .bucket(&self.bucket)
             .key(key)
@@ -98,16 +114,23 @@ impl S3Storage {
             .await
             .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
-        let data = response.body.collect().await
+        let data = response
+            .body
+            .collect()
+            .await
             .map_err(|e| DomainError::ExternalService(e.to_string()))?;
-        
+
         Ok(data.into_bytes().to_vec())
     }
 
     /// Delete a file
     pub async fn delete(&self, path: &str) -> DomainResult<()> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
         self.client
             .delete_object()
             .bucket(&self.bucket)
@@ -122,15 +145,23 @@ impl S3Storage {
 
     /// Get a presigned download URL
     pub async fn get_download_url(&self, path: &str, expires_in: u64) -> DomainResult<String> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
-        let presigned = self.client
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
+        let presigned = self
+            .client
             .get_object()
             .bucket(&self.bucket)
             .key(key)
-            .presigned(aws_sdk_s3::presigning::PresigningConfig::expires_in(
-                std::time::Duration::from_secs(expires_in)
-            ).map_err(|e| DomainError::ExternalService(e.to_string()))?)
+            .presigned(
+                aws_sdk_s3::presigning::PresigningConfig::expires_in(
+                    std::time::Duration::from_secs(expires_in),
+                )
+                .map_err(|e| DomainError::ExternalService(e.to_string()))?,
+            )
             .await
             .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
@@ -144,22 +175,33 @@ impl S3Storage {
         content_type: &str,
         expires_in: u64,
     ) -> DomainResult<UploadUrlResponse> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
-        let presigned = self.client
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
+        let presigned = self
+            .client
             .put_object()
             .bucket(&self.bucket)
             .key(key)
             .content_type(content_type)
-            .presigned(aws_sdk_s3::presigning::PresigningConfig::expires_in(
-                std::time::Duration::from_secs(expires_in)
-            ).map_err(|e| DomainError::ExternalService(e.to_string()))?)
+            .presigned(
+                aws_sdk_s3::presigning::PresigningConfig::expires_in(
+                    std::time::Duration::from_secs(expires_in),
+                )
+                .map_err(|e| DomainError::ExternalService(e.to_string()))?,
+            )
             .await
             .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
         let mut required_headers = std::collections::HashMap::new();
         for (key, value) in presigned.signed_headers() {
-            required_headers.insert(key.to_string(), value.to_str().unwrap_or_default().to_string());
+            required_headers.insert(
+                key.to_string(),
+                value.to_str().unwrap_or_default().to_string(),
+            );
         }
 
         Ok(UploadUrlResponse {
@@ -172,9 +214,14 @@ impl S3Storage {
 
     /// Check if file exists
     pub async fn exists(&self, path: &str) -> DomainResult<bool> {
-        let key = if path.starts_with('/') { &path[1..] } else { path };
-        
-        match self.client
+        let key = if path.starts_with('/') {
+            &path[1..]
+        } else {
+            path
+        };
+
+        match self
+            .client
             .head_object()
             .bucket(&self.bucket)
             .key(key)
@@ -194,7 +241,11 @@ impl S3Storage {
 
     /// Copy a file
     pub async fn copy(&self, from: &str, to: &str) -> DomainResult<()> {
-        let from_key = if from.starts_with('/') { &from[1..] } else { from };
+        let from_key = if from.starts_with('/') {
+            &from[1..]
+        } else {
+            from
+        };
         let to_key = if to.starts_with('/') { &to[1..] } else { to };
 
         self.client
@@ -222,7 +273,8 @@ impl S3Storage {
         let mut token = None;
 
         loop {
-            let mut request = self.client
+            let mut request = self
+                .client
                 .list_objects_v2()
                 .bucket(&self.bucket)
                 .prefix(prefix);
@@ -231,7 +283,9 @@ impl S3Storage {
                 request = request.continuation_token(token);
             }
 
-            let response = request.send().await
+            let response = request
+                .send()
+                .await
                 .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
             for obj in response.contents().unwrap_or_default() {
@@ -269,7 +323,12 @@ impl FileStorage for S3Storage {
         self.get_download_url(path, expires_in).await
     }
 
-    async fn get_upload_url(&self, path: &str, content_type: &str, expires_in: u64) -> DomainResult<UploadUrlResponse> {
+    async fn get_upload_url(
+        &self,
+        path: &str,
+        content_type: &str,
+        expires_in: u64,
+    ) -> DomainResult<UploadUrlResponse> {
         self.get_upload_url(path, content_type, expires_in).await
     }
 

@@ -1,15 +1,15 @@
 //! User Repository Implementation
 
 use crate::database::Pagination;
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
 use sqlx::PgPool;
-use async_trait::async_trait;
 
 /// User Repository Implementation
 pub struct UserRepositoryImpl {
@@ -105,7 +105,9 @@ impl super::UserRepository for UserRepositoryImpl {
         .await?;
 
         if result.rows_affected() == 0 {
-            return Err(DomainError::ConcurrencyConflict("User was modified by another process".into()));
+            return Err(DomainError::ConcurrencyConflict(
+                "User was modified by another process".into(),
+            ));
         }
         Ok(())
     }
@@ -117,7 +119,10 @@ impl super::UserRepository for UserRepositoryImpl {
         Ok(())
     }
 
-    async fn list(&self, params: super::UserListParams) -> DomainResult<domain::PaginatedResult<User>> {
+    async fn list(
+        &self,
+        params: super::UserListParams,
+    ) -> DomainResult<domain::PaginatedResult<User>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -125,7 +130,7 @@ impl super::UserRepository for UserRepositoryImpl {
             r#"
             SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at
             FROM users
-            "#
+            "#,
         );
 
         let mut conditions = Vec::new();
@@ -133,7 +138,10 @@ impl super::UserRepository for UserRepositoryImpl {
 
         if let Some(search) = &params.filters.search {
             param_count += 1;
-            conditions.push(format!("(first_name ILIKE ${} OR last_name ILIKE ${} OR email ILIKE ${})", param_count, param_count, param_count));
+            conditions.push(format!(
+                "(first_name ILIKE ${} OR last_name ILIKE ${} OR email ILIKE ${})",
+                param_count, param_count, param_count
+            ));
         }
         if let Some(role) = &params.filters.role {
             param_count += 1;
@@ -156,19 +164,26 @@ impl super::UserRepository for UserRepositoryImpl {
         query.push_str(" ORDER BY created_at DESC");
         query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
 
-        let rows = sqlx::query(&query)
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = sqlx::query(&query).fetch_all(&self.pool).await?;
 
         let items: Vec<User> = rows.into_iter().map(map_row_to_user).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(
-            &format!("SELECT COUNT(*) FROM users {}", if conditions.is_empty() { "" } else { &format!("WHERE {}", conditions.join(" AND ")) })
-        )
+        let total = sqlx::query_scalar::<_, i64>(&format!(
+            "SELECT COUNT(*) FROM users {}",
+            if conditions.is_empty() {
+                ""
+            } else {
+                &format!("WHERE {}", conditions.join(" AND "))
+            }
+        ))
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(domain::PaginatedResult::new(items, total as u64, params.pagination))
+        Ok(domain::PaginatedResult::new(
+            items,
+            total as u64,
+            params.pagination,
+        ))
     }
 
     async fn get_by_role(&self, role: UserRole) -> DomainResult<Vec<User>> {
@@ -195,12 +210,16 @@ impl super::UserRepository for UserRepositoryImpl {
 
 fn map_row_to_user(row: sqlx::postgres::PgRow) -> User {
     User {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
         email: Email::new(row.get("email")).unwrap(),
         password_hash: PasswordHash::new(row.get("password_hash")).unwrap(),
         first_name: row.get("first_name"),
         last_name: row.get("last_name"),
-        phone: row.get::<Option<String>, _>("phone").map(|p| PhoneNumber::new(p).unwrap()),
+        phone: row
+            .get::<Option<String>, _>("phone")
+            .map(|p| PhoneNumber::new(p).unwrap()),
         profile_image: row.get("profile_image"),
         role: row.get("role"),
         status: row.get("status"),

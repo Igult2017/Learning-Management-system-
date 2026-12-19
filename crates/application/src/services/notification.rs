@@ -1,29 +1,41 @@
 //! Notification Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, NotificationListParams, NotificationFilters, NotificationChannel, PaginatedResult,
-    Notification, NotificationType,
+    EntityId, Notification, NotificationChannel, NotificationFilters, NotificationListParams,
+    NotificationType, PaginatedResult, Pagination, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Notification Service
 #[async_trait]
 pub trait NotificationService: Send + Sync {
-    async fn create_notification(&self, cmd: CreateNotificationCommand) -> DomainResult<Notification>;
-    async fn bulk_create_notifications(&self, cmd: BulkCreateNotificationCommand) -> DomainResult<Vec<Notification>>;
+    async fn create_notification(
+        &self,
+        cmd: CreateNotificationCommand,
+    ) -> DomainResult<Notification>;
+    async fn bulk_create_notifications(
+        &self,
+        cmd: BulkCreateNotificationCommand,
+    ) -> DomainResult<Vec<Notification>>;
     async fn get_notification(&self, id: EntityId) -> DomainResult<Notification>;
     async fn mark_as_read(&self, id: EntityId) -> DomainResult<Notification>;
     async fn mark_all_as_read(&self, user_id: EntityId) -> DomainResult<u32>;
     async fn delete_notification(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_notifications(&self, params: NotificationListParams) -> DomainResult<PaginatedResult<Notification>>;
+    async fn list_notifications(
+        &self,
+        params: NotificationListParams,
+    ) -> DomainResult<PaginatedResult<Notification>>;
     async fn get_unread_count(&self, user_id: EntityId) -> DomainResult<u32>;
     async fn send_deadline_reminders(&self) -> DomainResult<u32>;
     async fn send_examination_reminders(&self) -> DomainResult<u32>;
     async fn send_grade_notifications(&self, course_id: EntityId) -> DomainResult<u32>;
     async fn send_announcement_notification(&self, announcement_id: EntityId) -> DomainResult<u32>;
-    async fn send_custom_notification(&self, cmd: SendCustomNotificationCommand) -> DomainResult<u32>;
+    async fn send_custom_notification(
+        &self,
+        cmd: SendCustomNotificationCommand,
+    ) -> DomainResult<u32>;
 }
 
 /// Email Service
@@ -61,8 +73,6 @@ pub struct BulkCreateNotificationCommand {
     pub reference_id: Option<EntityId>,
     pub reference_type: Option<String>,
 }
-
-
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct SendCustomNotificationCommand {
@@ -154,4 +164,3 @@ pub struct ReminderTiming {
     pub event_type: String,
     pub before_minutes: u32,
 }
-

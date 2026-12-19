@@ -1,12 +1,12 @@
 //! Quiz Management Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, QuizListParams, QuizFilters, PaginatedResult, QuizStatusInfo,
-    Quiz, QuizType, QuestionType, QuizAttempt, QuizAnswer, QuizQuestion, QuestionOption,
+    EntityId, PaginatedResult, Pagination, QuestionOption, QuestionType, Quiz, QuizAnswer,
+    QuizAttempt, QuizFilters, QuizListParams, QuizQuestion, QuizStatusInfo, QuizType, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Quiz Service
 #[async_trait]
@@ -20,19 +20,32 @@ pub trait QuizService: Send + Sync {
     async fn publish_quiz(&self, id: EntityId) -> DomainResult<Quiz>;
     async fn close_quiz(&self, id: EntityId) -> DomainResult<Quiz>;
     async fn start_quiz_attempt(&self, cmd: StartQuizAttemptCommand) -> DomainResult<QuizAttempt>;
-    async fn submit_quiz_attempt(&self, cmd: SubmitQuizAttemptCommand) -> DomainResult<QuizAttempt>;
+    async fn submit_quiz_attempt(&self, cmd: SubmitQuizAttemptCommand)
+        -> DomainResult<QuizAttempt>;
     async fn get_quiz_attempt(&self, id: EntityId) -> DomainResult<QuizAttempt>;
-    async fn get_student_quiz_attempts(&self, student_id: EntityId, quiz_id: EntityId) -> DomainResult<Vec<QuizAttempt>>;
+    async fn get_student_quiz_attempts(
+        &self,
+        student_id: EntityId,
+        quiz_id: EntityId,
+    ) -> DomainResult<Vec<QuizAttempt>>;
     async fn grade_quiz_attempt(&self, cmd: GradeQuizAttemptCommand) -> DomainResult<QuizAttempt>;
     async fn publish_quiz_results(&self, quiz_id: EntityId) -> DomainResult<()>;
-    async fn get_student_quiz_status(&self, student_id: EntityId, quiz_id: EntityId) -> DomainResult<QuizStatusInfo>;
+    async fn get_student_quiz_status(
+        &self,
+        student_id: EntityId,
+        quiz_id: EntityId,
+    ) -> DomainResult<QuizStatusInfo>;
 }
 
 /// Quiz Question Service
 #[async_trait]
 pub trait QuizQuestionService: Send + Sync {
     async fn add_question(&self, cmd: AddQuizQuestionCommand) -> DomainResult<QuizQuestion>;
-    async fn update_question(&self, id: EntityId, cmd: UpdateQuizQuestionCommand) -> DomainResult<QuizQuestion>;
+    async fn update_question(
+        &self,
+        id: EntityId,
+        cmd: UpdateQuizQuestionCommand,
+    ) -> DomainResult<QuizQuestion>;
     async fn delete_question(&self, id: EntityId) -> DomainResult<()>;
     async fn get_question(&self, id: EntityId) -> DomainResult<QuizQuestion>;
     async fn list_quiz_questions(&self, quiz_id: EntityId) -> DomainResult<Vec<QuizQuestion>>;
@@ -68,8 +81,6 @@ pub struct UpdateQuizCommand {
     pub passing_score: Option<u8>,
     pub is_active: Option<bool>,
 }
-
-
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct StartQuizAttemptCommand {
@@ -136,4 +147,3 @@ pub struct QuizDetails {
     pub attempt_count: u32,
     pub average_score: Option<f32>,
 }
-

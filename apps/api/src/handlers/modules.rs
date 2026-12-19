@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::course::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Create module
@@ -34,7 +30,10 @@ pub async fn get_module(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<CourseModule>>> {
-    let module = state.module_service.get_module(id.into()).await?
+    let module = state
+        .module_service
+        .get_module(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Module not found".into()))?;
     Ok(Json(ApiResponse::success(module)))
 }
@@ -79,7 +78,10 @@ pub async fn reorder_modules(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.module_service.reorder_modules(course_id.into(), cmd.module_ids).await?;
+    state
+        .module_service
+        .reorder_modules(course_id.into(), cmd.module_ids)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -103,13 +105,16 @@ pub async fn get_course_modules(
     auth_user: AuthUser,
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<CourseModule>>>> {
-    let modules = state.module_service.get_course_modules(course_id.into()).await?;
+    let modules = state
+        .module_service
+        .get_course_modules(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(modules)))
 }
 
+use domain::value_objects::EntityId;
 /// Reorder modules command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderModulesCommand {

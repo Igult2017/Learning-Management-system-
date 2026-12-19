@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::assignment::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List assignments
@@ -38,7 +34,10 @@ pub async fn get_assignment(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let assignment = state.assignment_service.get_assignment_with_details(id.into()).await?
+    let assignment = state
+        .assignment_service
+        .get_assignment_with_details(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Assignment not found".into()))?;
     Ok(Json(ApiResponse::success(assignment)))
 }
@@ -68,7 +67,10 @@ pub async fn update_assignment(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let assignment = state.assignment_service.update_assignment(id.into(), cmd).await?;
+    let assignment = state
+        .assignment_service
+        .update_assignment(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(assignment)))
 }
 
@@ -82,7 +84,10 @@ pub async fn delete_assignment(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.assignment_service.delete_assignment(id.into()).await?;
+    state
+        .assignment_service
+        .delete_assignment(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -96,7 +101,10 @@ pub async fn publish_assignment(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let assignment = state.assignment_service.publish_assignment(id.into()).await?;
+    let assignment = state
+        .assignment_service
+        .publish_assignment(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(assignment)))
 }
 
@@ -140,7 +148,10 @@ pub async fn remove_attachment(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.assignment_service.remove_attachment(attachment_id.into()).await?;
+    state
+        .assignment_service
+        .remove_attachment(attachment_id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -171,7 +182,10 @@ pub async fn get_submissions(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let submissions = state.assignment_service.get_assignment_submissions(id.into(), params).await?;
+    let submissions = state
+        .assignment_service
+        .get_assignment_submissions(id.into(), params)
+        .await?;
     Ok(Json(ApiResponse::success(submissions)))
 }
 
@@ -182,7 +196,10 @@ pub async fn get_submission(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedPath(submission_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<AssignmentSubmission>>> {
-    let submission = state.assignment_service.get_submission(submission_id.into()).await?
+    let submission = state
+        .assignment_service
+        .get_submission(submission_id.into())
+        .await?
         .ok_or(ApiError::NotFound("Submission not found".into()))?;
     Ok(Json(ApiResponse::success(submission)))
 }
@@ -240,10 +257,15 @@ pub async fn get_student_status(
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<AssignmentStatusInfo>>> {
     // Students can only see their own status
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::AssignmentRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::AssignmentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let status = state.assignment_service.get_student_assignment_status(student_id.into(), id.into()).await?;
+    let status = state
+        .assignment_service
+        .get_student_assignment_status(student_id.into(), id.into())
+        .await?;
     Ok(Json(ApiResponse::success(status)))
 }

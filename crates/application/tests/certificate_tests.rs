@@ -1,15 +1,15 @@
 //! Certificate Tests
 
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
-use async_trait::async_trait;
-use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 /// Mock Certificate Repository
 struct MockCertificateRepo {
@@ -29,7 +29,10 @@ impl MockCertificateRepo {
 #[async_trait]
 impl application::ports::CertificateRepository for MockCertificateRepo {
     async fn create(&self, cert: &Certificate) -> DomainResult<()> {
-        self.certificates.lock().unwrap().insert(cert.id, cert.clone());
+        self.certificates
+            .lock()
+            .unwrap()
+            .insert(cert.id, cert.clone());
         Ok(())
     }
 
@@ -38,26 +41,54 @@ impl application::ports::CertificateRepository for MockCertificateRepo {
     }
 
     async fn update(&self, cert: &Certificate) -> DomainResult<()> {
-        self.certificates.lock().unwrap().insert(cert.id, cert.clone());
+        self.certificates
+            .lock()
+            .unwrap()
+            .insert(cert.id, cert.clone());
         Ok(())
     }
 
-    async fn delete(&self, _: EntityId) -> DomainResult<()> { Ok(()) }
+    async fn delete(&self, _: EntityId) -> DomainResult<()> {
+        Ok(())
+    }
 
-    async fn list(&self, _: application::common::CertificateListParams) -> DomainResult<application::common::PaginatedResult<Certificate>> {
+    async fn list(
+        &self,
+        _: application::common::CertificateListParams,
+    ) -> DomainResult<application::common::PaginatedResult<Certificate>> {
         Ok(Default::default())
     }
 
     async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Certificate>> {
-        Ok(self.certificates.lock().unwrap().values().filter(|c| c.student_id == student_id).cloned().collect())
+        Ok(self
+            .certificates
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|c| c.student_id == student_id)
+            .cloned()
+            .collect())
     }
 
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Certificate>> {
-        Ok(self.certificates.lock().unwrap().values().filter(|c| c.course_id == Some(course_id)).cloned().collect())
+        Ok(self
+            .certificates
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|c| c.course_id == Some(course_id))
+            .cloned()
+            .collect())
     }
 
     async fn get_by_number(&self, number: &str) -> DomainResult<Option<Certificate>> {
-        Ok(self.certificates.lock().unwrap().values().find(|c| c.certificate_number == number).cloned())
+        Ok(self
+            .certificates
+            .lock()
+            .unwrap()
+            .values()
+            .find(|c| c.certificate_number == number)
+            .cloned())
     }
 
     async fn get_template(&self, id: EntityId) -> DomainResult<Option<CertificateTemplate>> {
@@ -68,10 +99,10 @@ impl application::ports::CertificateRepository for MockCertificateRepo {
 #[tokio::test]
 async fn test_certificate_creation() {
     let repo = Arc::new(MockCertificateRepo::new());
-    
+
     let student_id = EntityId::new();
     let course_id = EntityId::new();
-    
+
     let cert = Certificate::new(
         student_id,
         Some(course_id),
@@ -92,7 +123,7 @@ async fn test_certificate_creation() {
 #[tokio::test]
 async fn test_certificate_verification() {
     let repo = Arc::new(MockCertificateRepo::new());
-    
+
     let student_id = EntityId::new();
     let cert = Certificate::new(
         student_id,
@@ -121,7 +152,7 @@ async fn test_certificate_verification() {
 #[tokio::test]
 async fn test_certificate_revocation() {
     let repo = Arc::new(MockCertificateRepo::new());
-    
+
     let cert = Certificate::new(
         EntityId::new(),
         None,
@@ -146,7 +177,7 @@ async fn test_certificate_revocation() {
 #[tokio::test]
 async fn test_certificate_template() {
     let repo = Arc::new(MockCertificateRepo::new());
-    
+
     let template = CertificateTemplate::new(
         "Completion Certificate".to_string(),
         "Standard completion template".to_string(),
@@ -162,7 +193,7 @@ async fn test_certificate_template() {
 #[tokio::test]
 async fn test_certificate_expiration() {
     let repo = Arc::new(MockCertificateRepo::new());
-    
+
     let mut cert = Certificate::new(
         EntityId::new(),
         None,
@@ -171,11 +202,11 @@ async fn test_certificate_expiration() {
         "Expiring Certificate".to_string(),
         "Test".to_string(),
     );
-    
+
     cert.expires_at = Some(chrono::Utc::now() - chrono::Duration::days(1));
-    
+
     assert!(cert.is_expired());
-    
+
     let mut valid_cert = Certificate::new(
         EntityId::new(),
         None,
@@ -184,8 +215,8 @@ async fn test_certificate_expiration() {
         "Valid Certificate".to_string(),
         "Test".to_string(),
     );
-    
+
     valid_cert.expires_at = Some(chrono::Utc::now() + chrono::Duration::days(365));
-    
+
     assert!(!valid_cert.is_expired());
 }

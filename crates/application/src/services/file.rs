@@ -1,24 +1,35 @@
 //! File Storage Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, FileListParams, FileFilters, PaginatedResult,
-    FileType, StoredFile, FileMetadata, UploadUrlResponse, FileUsageStats,
+    EntityId, FileFilters, FileListParams, FileMetadata, FileType, FileUsageStats, PaginatedResult,
+    Pagination, Sort, StoredFile, UploadUrlResponse,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// File Service
 #[async_trait]
 pub trait FileService: Send + Sync {
     async fn upload_file(&self, cmd: UploadFileCommand) -> DomainResult<StoredFile>;
-    async fn upload_multiple_files(&self, cmd: UploadMultipleFilesCommand) -> DomainResult<Vec<StoredFile>>;
+    async fn upload_multiple_files(
+        &self,
+        cmd: UploadMultipleFilesCommand,
+    ) -> DomainResult<Vec<StoredFile>>;
     async fn get_file(&self, id: EntityId) -> DomainResult<StoredFile>;
     async fn get_file_metadata(&self, id: EntityId) -> DomainResult<FileMetadata>;
     async fn delete_file(&self, id: EntityId) -> DomainResult<()>;
-    async fn get_file_download_url(&self, id: EntityId, expires_in: Option<u64>) -> DomainResult<String>;
-    async fn get_file_upload_url(&self, cmd: GetUploadUrlCommand) -> DomainResult<UploadUrlResponse>;
-    async fn list_files(&self, params: FileListParams) -> DomainResult<PaginatedResult<StoredFile>>;
+    async fn get_file_download_url(
+        &self,
+        id: EntityId,
+        expires_in: Option<u64>,
+    ) -> DomainResult<String>;
+    async fn get_file_upload_url(
+        &self,
+        cmd: GetUploadUrlCommand,
+    ) -> DomainResult<UploadUrlResponse>;
+    async fn list_files(&self, params: FileListParams)
+        -> DomainResult<PaginatedResult<StoredFile>>;
     async fn get_file_usage_stats(&self) -> DomainResult<FileUsageStats>;
     async fn verify_file_integrity(&self, id: EntityId) -> DomainResult<bool>;
     async fn move_file(&self, id: EntityId, new_path: String) -> DomainResult<StoredFile>;
@@ -65,15 +76,15 @@ pub fn validate_file_upload(
 ) -> DomainResult<()> {
     // Check file size limits
     let max_size = match file_type {
-        FileType::ProfileImage => 5 * 1024 * 1024,      // 5 MB
-        FileType::CourseMaterial => 100 * 1024 * 1024,  // 100 MB
-        FileType::LessonContent => 50 * 1024 * 1024,    // 50 MB
-        FileType::VideoResource => 500 * 1024 * 1024,   // 500 MB
+        FileType::ProfileImage => 5 * 1024 * 1024,          // 5 MB
+        FileType::CourseMaterial => 100 * 1024 * 1024,      // 100 MB
+        FileType::LessonContent => 50 * 1024 * 1024,        // 50 MB
+        FileType::VideoResource => 500 * 1024 * 1024,       // 500 MB
         FileType::AssignmentSubmission => 50 * 1024 * 1024, // 50 MB
         FileType::ExaminationAttachment => 20 * 1024 * 1024, // 20 MB
-        FileType::Receipt => 10 * 1024 * 1024,          // 10 MB
-        FileType::AcademicDocument => 20 * 1024 * 1024, // 20 MB
-        FileType::Other => 10 * 1024 * 1024,            // 10 MB
+        FileType::Receipt => 10 * 1024 * 1024,              // 10 MB
+        FileType::AcademicDocument => 20 * 1024 * 1024,     // 20 MB
+        FileType::Other => 10 * 1024 * 1024,                // 10 MB
     };
 
     if file_size > max_size {
@@ -110,10 +121,14 @@ pub fn validate_file_upload(
 fn get_allowed_extensions(file_type: FileType) -> Vec<&'static str> {
     match file_type {
         FileType::ProfileImage => vec!["jpg", "jpeg", "png", "webp"],
-        FileType::CourseMaterial => vec!["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip"],
+        FileType::CourseMaterial => vec![
+            "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip",
+        ],
         FileType::LessonContent => vec!["pdf", "doc", "docx", "ppt", "pptx", "html", "txt"],
         FileType::VideoResource => vec!["mp4", "webm", "mov", "avi", "mkv"],
-        FileType::AssignmentSubmission => vec!["pdf", "doc", "docx", "txt", "zip", "jpg", "jpeg", "png"],
+        FileType::AssignmentSubmission => {
+            vec!["pdf", "doc", "docx", "txt", "zip", "jpg", "jpeg", "png"]
+        }
         FileType::ExaminationAttachment => vec!["pdf", "doc", "docx", "txt", "jpg", "jpeg", "png"],
         FileType::Receipt => vec!["pdf", "jpg", "jpeg", "png"],
         FileType::AcademicDocument => vec!["pdf", "doc", "docx", "txt"],
@@ -186,4 +201,3 @@ fn get_allowed_mime_types(file_type: FileType) -> Vec<&'static str> {
         ],
     }
 }
-

@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::examination::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List quizzes
@@ -38,7 +34,10 @@ pub async fn get_quiz(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let quiz = state.quiz_service.get_quiz_with_details(id.into()).await?
+    let quiz = state
+        .quiz_service
+        .get_quiz_with_details(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Quiz not found".into()))?;
     Ok(Json(ApiResponse::success(quiz)))
 }
@@ -141,7 +140,10 @@ pub async fn update_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let question = state.quiz_service.update_question(question_id.into(), cmd).await?;
+    let question = state
+        .quiz_service
+        .update_question(question_id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(question)))
 }
 
@@ -156,7 +158,10 @@ pub async fn delete_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.quiz_service.delete_question(question_id.into()).await?;
+    state
+        .quiz_service
+        .delete_question(question_id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -171,7 +176,10 @@ pub async fn reorder_questions(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.quiz_service.reorder_questions(id.into(), cmd.question_ids).await?;
+    state
+        .quiz_service
+        .reorder_questions(id.into(), cmd.question_ids)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -226,7 +234,10 @@ pub async fn get_attempt(
     auth_user: AuthUser,
     ValidatedPath(attempt_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<QuizAttempt>>> {
-    let attempt = state.quiz_service.get_attempt(attempt_id.into()).await?
+    let attempt = state
+        .quiz_service
+        .get_attempt(attempt_id.into())
+        .await?
         .ok_or(ApiError::NotFound("Attempt not found".into()))?;
     Ok(Json(ApiResponse::success(attempt)))
 }
@@ -275,9 +286,9 @@ pub async fn publish_results(
     Ok(StatusCode::NO_CONTENT)
 }
 
+use domain::value_objects::EntityId;
 /// Reorder questions command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderQuestionsCommand {

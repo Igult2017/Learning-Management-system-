@@ -1,18 +1,19 @@
 //! Deadline and Scheduling Services
 
 use crate::common::{
-    EntityId, Percentage, Pagination, Sort, TimeRange, PaginatedResult, CalendarParams, CalendarEventType, DeadlineListParams, DeadlineFilters, ExtensionListParams, ExtensionFilters,
-    DeadlineInfo, DeadlineExtension, AcademicCalendar, AcademicEvent,
-    CreateAcademicEventCommand, UpdateAcademicEventCommand,
-    Deadline, DeadlineType, ReminderSchedule, DeadlineExtensionStatus, Assignment, Examination, Quiz, CourseEnrollment,
+    AcademicCalendar, AcademicEvent, Assignment, CalendarEventType, CalendarParams,
+    CourseEnrollment, CreateAcademicEventCommand, Deadline, DeadlineExtension,
+    DeadlineExtensionStatus, DeadlineFilters, DeadlineInfo, DeadlineListParams, DeadlineType,
+    EntityId, Examination, ExtensionFilters, ExtensionListParams, PaginatedResult, Pagination,
+    Percentage, Quiz, ReminderSchedule, Sort, TimeRange, UpdateAcademicEventCommand,
 };
-use domain::{
-    Deadline as DomainDeadline, DeadlineType, ReminderSchedule, DeadlineExtensionStatus,
-    Assignment, Examination, Quiz, CourseEnrollment,
-};
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
-use chrono::{DateTime, Duration, Utc, NaiveDate};
+use chrono::{DateTime, Duration, NaiveDate, Utc};
+use domain::errors::{DomainError, DomainResult};
+use domain::{
+    Assignment, CourseEnrollment, Deadline as DomainDeadline, DeadlineExtensionStatus,
+    DeadlineType, Examination, Quiz, ReminderSchedule,
+};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -21,30 +22,76 @@ use std::sync::Arc;
 pub trait DeadlineService: Send + Sync {
     async fn create_deadline(&self, cmd: CreateDeadlineCommand) -> DomainResult<Deadline>;
     async fn get_deadline(&self, id: EntityId) -> DomainResult<Deadline>;
-    async fn update_deadline(&self, id: EntityId, cmd: UpdateDeadlineCommand) -> DomainResult<Deadline>;
+    async fn update_deadline(
+        &self,
+        id: EntityId,
+        cmd: UpdateDeadlineCommand,
+    ) -> DomainResult<Deadline>;
     async fn delete_deadline(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_deadlines(&self, params: DeadlineListParams) -> DomainResult<PaginatedResult<Deadline>>;
-    async fn get_upcoming_deadlines(&self, student_id: EntityId, days: u32) -> DomainResult<Vec<DeadlineInfo>>;
+    async fn list_deadlines(
+        &self,
+        params: DeadlineListParams,
+    ) -> DomainResult<PaginatedResult<Deadline>>;
+    async fn get_upcoming_deadlines(
+        &self,
+        student_id: EntityId,
+        days: u32,
+    ) -> DomainResult<Vec<DeadlineInfo>>;
     async fn get_course_deadlines(&self, course_id: EntityId) -> DomainResult<Vec<DeadlineInfo>>;
-    async fn request_extension(&self, cmd: RequestExtensionCommand) -> DomainResult<DeadlineExtension>;
-    async fn approve_extension(&self, extension_id: EntityId, approved_by: EntityId) -> DomainResult<DeadlineExtension>;
-    async fn reject_extension(&self, extension_id: EntityId, rejected_by: EntityId, reason: String) -> DomainResult<DeadlineExtension>;
-    async fn get_pending_extensions(&self, course_id: Option<EntityId>) -> DomainResult<Vec<DeadlineExtension>>;
+    async fn request_extension(
+        &self,
+        cmd: RequestExtensionCommand,
+    ) -> DomainResult<DeadlineExtension>;
+    async fn approve_extension(
+        &self,
+        extension_id: EntityId,
+        approved_by: EntityId,
+    ) -> DomainResult<DeadlineExtension>;
+    async fn reject_extension(
+        &self,
+        extension_id: EntityId,
+        rejected_by: EntityId,
+        reason: String,
+    ) -> DomainResult<DeadlineExtension>;
+    async fn get_pending_extensions(
+        &self,
+        course_id: Option<EntityId>,
+    ) -> DomainResult<Vec<DeadlineExtension>>;
     async fn process_reminders(&self) -> DomainResult<u32>;
     async fn sync_deadlines_from_assignments(&self, course_id: EntityId) -> DomainResult<u32>;
     async fn sync_deadlines_from_examinations(&self, course_id: EntityId) -> DomainResult<u32>;
     async fn sync_deadlines_from_quizzes(&self, course_id: EntityId) -> DomainResult<u32>;
-    async fn get_academic_calendar(&self, params: CalendarParams) -> DomainResult<AcademicCalendar>;
+    async fn get_academic_calendar(&self, params: CalendarParams)
+        -> DomainResult<AcademicCalendar>;
 }
 
 /// Calendar Service
 #[async_trait]
 pub trait CalendarService: Send + Sync {
-    async fn get_student_calendar(&self, student_id: EntityId, params: CalendarParams) -> DomainResult<AcademicCalendar>;
-    async fn get_lecturer_calendar(&self, lecturer_id: EntityId, params: CalendarParams) -> DomainResult<AcademicCalendar>;
-    async fn get_course_calendar(&self, course_id: EntityId, params: CalendarParams) -> DomainResult<AcademicCalendar>;
-    async fn add_academic_event(&self, cmd: CreateAcademicEventCommand) -> DomainResult<AcademicEvent>;
-    async fn update_academic_event(&self, id: EntityId, cmd: UpdateAcademicEventCommand) -> DomainResult<AcademicEvent>;
+    async fn get_student_calendar(
+        &self,
+        student_id: EntityId,
+        params: CalendarParams,
+    ) -> DomainResult<AcademicCalendar>;
+    async fn get_lecturer_calendar(
+        &self,
+        lecturer_id: EntityId,
+        params: CalendarParams,
+    ) -> DomainResult<AcademicCalendar>;
+    async fn get_course_calendar(
+        &self,
+        course_id: EntityId,
+        params: CalendarParams,
+    ) -> DomainResult<AcademicCalendar>;
+    async fn add_academic_event(
+        &self,
+        cmd: CreateAcademicEventCommand,
+    ) -> DomainResult<AcademicEvent>;
+    async fn update_academic_event(
+        &self,
+        id: EntityId,
+        cmd: UpdateAcademicEventCommand,
+    ) -> DomainResult<AcademicEvent>;
     async fn delete_academic_event(&self, id: EntityId) -> DomainResult<()>;
 }
 
@@ -120,7 +167,11 @@ impl DeadlineServiceImpl {
     }
 
     /// Check if a reminder should be sent now
-    fn should_send_reminder(&self, reminder: &domain::ReminderSchedule, due_date: DateTime<Utc>) -> bool {
+    fn should_send_reminder(
+        &self,
+        reminder: &domain::ReminderSchedule,
+        due_date: DateTime<Utc>,
+    ) -> bool {
         if reminder.is_sent {
             return false;
         }
@@ -134,18 +185,28 @@ impl DeadlineServiceImpl {
             DeadlineType::Assignment => {
                 if let Some(assignment_id) = deadline.assignment_id {
                     if let Some(assignment) = self.assignment_repo.get_by_id(assignment_id).await? {
-                        if let Some(course) = self.course_repo.get_by_id(assignment.course_id).await? {
+                        if let Some(course) =
+                            self.course_repo.get_by_id(assignment.course_id).await?
+                        {
                             (assignment.title, course.name, "Assignment")
                         } else {
                             (assignment.title, "Unknown Course".to_string(), "Assignment")
                         }
                     } else {
-                        ("Unknown Assignment".to_string(), "Unknown Course".to_string(), "Assignment")
+                        (
+                            "Unknown Assignment".to_string(),
+                            "Unknown Course".to_string(),
+                            "Assignment",
+                        )
                     }
                 } else {
-                    ("Unknown Assignment".to_string(), "Unknown Course".to_string(), "Assignment")
+                    (
+                        "Unknown Assignment".to_string(),
+                        "Unknown Course".to_string(),
+                        "Assignment",
+                    )
                 }
-            },
+            }
             DeadlineType::Examination => {
                 if let Some(exam_id) = deadline.examination_id {
                     if let Some(exam) = self.examination_repo.get_by_id(exam_id).await? {
@@ -155,12 +216,20 @@ impl DeadlineServiceImpl {
                             (exam.title, "Unknown Course".to_string(), "Examination")
                         }
                     } else {
-                        ("Unknown Examination".to_string(), "Unknown Course".to_string(), "Examination")
+                        (
+                            "Unknown Examination".to_string(),
+                            "Unknown Course".to_string(),
+                            "Examination",
+                        )
                     }
                 } else {
-                    ("Unknown Examination".to_string(), "Unknown Course".to_string(), "Examination")
+                    (
+                        "Unknown Examination".to_string(),
+                        "Unknown Course".to_string(),
+                        "Examination",
+                    )
                 }
-            },
+            }
             DeadlineType::Quiz => {
                 if let Some(quiz_id) = deadline.quiz_id {
                     if let Some(quiz) = self.quiz_repo.get_by_id(quiz_id).await? {
@@ -170,12 +239,20 @@ impl DeadlineServiceImpl {
                             (quiz.title, "Unknown Course".to_string(), "Quiz")
                         }
                     } else {
-                        ("Unknown Quiz".to_string(), "Unknown Course".to_string(), "Quiz")
+                        (
+                            "Unknown Quiz".to_string(),
+                            "Unknown Course".to_string(),
+                            "Quiz",
+                        )
                     }
                 } else {
-                    ("Unknown Quiz".to_string(), "Unknown Course".to_string(), "Quiz")
+                    (
+                        "Unknown Quiz".to_string(),
+                        "Unknown Course".to_string(),
+                        "Quiz",
+                    )
                 }
-            },
+            }
             _ => (deadline.title.clone(), "General".to_string(), "Other"),
         };
 
@@ -216,11 +293,17 @@ impl DeadlineService for DeadlineServiceImpl {
     }
 
     async fn get_deadline(&self, id: EntityId) -> DomainResult<Deadline> {
-        self.deadline_repo.get_by_id(id).await?
+        self.deadline_repo
+            .get_by_id(id)
+            .await?
             .ok_or(DomainError::NotFound("Deadline not found".into()))
     }
 
-    async fn update_deadline(&self, id: EntityId, cmd: UpdateDeadlineCommand) -> DomainResult<Deadline> {
+    async fn update_deadline(
+        &self,
+        id: EntityId,
+        cmd: UpdateDeadlineCommand,
+    ) -> DomainResult<Deadline> {
         let mut deadline = self.get_deadline(id).await?;
 
         if let Some(title) = cmd.title {
@@ -252,13 +335,23 @@ impl DeadlineService for DeadlineServiceImpl {
         self.deadline_repo.delete(id).await
     }
 
-    async fn list_deadlines(&self, params: DeadlineListParams) -> DomainResult<PaginatedResult<Deadline>> {
+    async fn list_deadlines(
+        &self,
+        params: DeadlineListParams,
+    ) -> DomainResult<PaginatedResult<Deadline>> {
         self.deadline_repo.list(params).await
     }
 
-    async fn get_upcoming_deadlines(&self, student_id: EntityId, days: u32) -> DomainResult<Vec<DeadlineInfo>> {
+    async fn get_upcoming_deadlines(
+        &self,
+        student_id: EntityId,
+        days: u32,
+    ) -> DomainResult<Vec<DeadlineInfo>> {
         // Get student's enrollments
-        let enrollments = self.student_repo.get_student_enrollments(student_id, None).await?;
+        let enrollments = self
+            .student_repo
+            .get_student_enrollments(student_id, None)
+            .await?;
         let course_ids: Vec<EntityId> = enrollments.iter().map(|e| e.course_id).collect();
 
         // Get deadlines for those courses
@@ -266,7 +359,10 @@ impl DeadlineService for DeadlineServiceImpl {
         for course_id in course_ids {
             let deadlines = self.deadline_repo.get_by_course(course_id).await?;
             for deadline in deadlines {
-                if deadline.is_active && deadline.due_date > Utc::now() && deadline.due_date <= Utc::now() + chrono::Duration::days(days as i64) {
+                if deadline.is_active
+                    && deadline.due_date > Utc::now()
+                    && deadline.due_date <= Utc::now() + chrono::Duration::days(days as i64)
+                {
                     if let Ok(info) = self.build_deadline_info(&deadline).await {
                         all_deadlines.push(info);
                     }
@@ -291,9 +387,12 @@ impl DeadlineService for DeadlineServiceImpl {
         Ok(infos)
     }
 
-    async fn request_extension(&self, cmd: RequestExtensionCommand) -> DomainResult<DeadlineExtension> {
+    async fn request_extension(
+        &self,
+        cmd: RequestExtensionCommand,
+    ) -> DomainResult<DeadlineExtension> {
         let deadline = self.get_deadline(cmd.deadline_id).await?;
-        
+
         let extension = DeadlineExtension {
             id: EntityId::new(),
             deadline_id: cmd.deadline_id,
@@ -318,8 +417,15 @@ impl DeadlineService for DeadlineServiceImpl {
         Ok(extension)
     }
 
-    async fn approve_extension(&self, extension_id: EntityId, approved_by: EntityId) -> DomainResult<DeadlineExtension> {
-        let mut extension = self.deadline_extension_repo.get_by_id(extension_id).await?
+    async fn approve_extension(
+        &self,
+        extension_id: EntityId,
+        approved_by: EntityId,
+    ) -> DomainResult<DeadlineExtension> {
+        let mut extension = self
+            .deadline_extension_repo
+            .get_by_id(extension_id)
+            .await?
             .ok_or(DomainError::NotFound("Extension not found".into()))?;
 
         if extension.status != DeadlineExtensionStatus::Pending {
@@ -345,8 +451,16 @@ impl DeadlineService for DeadlineServiceImpl {
         Ok(extension)
     }
 
-    async fn reject_extension(&self, extension_id: EntityId, rejected_by: EntityId, reason: String) -> DomainResult<DeadlineExtension> {
-        let mut extension = self.deadline_extension_repo.get_by_id(extension_id).await?
+    async fn reject_extension(
+        &self,
+        extension_id: EntityId,
+        rejected_by: EntityId,
+        reason: String,
+    ) -> DomainResult<DeadlineExtension> {
+        let mut extension = self
+            .deadline_extension_repo
+            .get_by_id(extension_id)
+            .await?
             .ok_or(DomainError::NotFound("Extension not found".into()))?;
 
         if extension.status != DeadlineExtensionStatus::Pending {
@@ -366,12 +480,18 @@ impl DeadlineService for DeadlineServiceImpl {
         Ok(extension)
     }
 
-    async fn get_pending_extensions(&self, course_id: Option<EntityId>) -> DomainResult<Vec<DeadlineExtension>> {
+    async fn get_pending_extensions(
+        &self,
+        course_id: Option<EntityId>,
+    ) -> DomainResult<Vec<DeadlineExtension>> {
         self.deadline_extension_repo.get_pending(course_id).await
     }
 
     async fn process_reminders(&self) -> DomainResult<u32> {
-        let deadlines = self.deadline_repo.get_active_with_unsent_reminders().await?;
+        let deadlines = self
+            .deadline_repo
+            .get_active_with_unsent_reminders()
+            .await?;
         let mut sent_count = 0;
 
         for deadline in deadlines {
@@ -388,7 +508,8 @@ impl DeadlineService for DeadlineServiceImpl {
                     // Get students enrolled in the course
                     if let Some(course_id) = deadline.course_id {
                         let enrollments = self.student_repo.get_by_course(course_id).await?;
-                        let student_ids: Vec<EntityId> = enrollments.iter().map(|e| e.student_id).collect();
+                        let student_ids: Vec<EntityId> =
+                            enrollments.iter().map(|e| e.student_id).collect();
 
                         if !student_ids.is_empty() {
                             // Create notification
@@ -397,7 +518,11 @@ impl DeadlineService for DeadlineServiceImpl {
                                 user_id: student_ids[0], // Would send to all in real impl
                                 notification_type: reminder.notification_type,
                                 title: format!("Reminder: {} due soon", deadline.title),
-                                message: format!("{} is due on {}. {}", deadline.title, deadline.due_date.format("%Y-%m-%d %H:%M")),
+                                message: format!(
+                                    "{} is due on {}. {}",
+                                    deadline.title,
+                                    deadline.due_date.format("%Y-%m-%d %H:%M")
+                                ),
                                 reference_id: Some(deadline.id),
                                 reference_type: Some("deadline".to_string()),
                                 is_read: false,
@@ -407,7 +532,7 @@ impl DeadlineService for DeadlineServiceImpl {
 
                             // TODO: Send to all students
                             // self.notification_repo.create(&notification).await?;
-                            
+
                             // Also send email if configured
                             // self.email_service.send_template_email(...).await?;
                         }
@@ -451,9 +576,24 @@ impl DeadlineService for DeadlineServiceImpl {
                         quiz_id: None,
                         due_date: assignment.due_date,
                         reminder_schedule: vec![
-                            ReminderSchedule { before_minutes: 24 * 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 15, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
+                            ReminderSchedule {
+                                before_minutes: 24 * 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 15,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
                         ],
                         is_active: true,
                         created_at: Utc::now(),
@@ -487,9 +627,24 @@ impl DeadlineService for DeadlineServiceImpl {
                         quiz_id: None,
                         due_date: exam.available_from,
                         reminder_schedule: vec![
-                            ReminderSchedule { before_minutes: 24 * 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 15, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
+                            ReminderSchedule {
+                                before_minutes: 24 * 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 15,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
                         ],
                         is_active: true,
                         created_at: Utc::now(),
@@ -523,9 +678,24 @@ impl DeadlineService for DeadlineServiceImpl {
                         quiz_id: Some(quiz.id),
                         due_date: quiz.opens_at,
                         reminder_schedule: vec![
-                            ReminderSchedule { before_minutes: 24 * 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 60, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
-                            ReminderSchedule { before_minutes: 15, notification_type: domain::enums::NotificationType::DeadlineReminder, is_sent: false },
+                            ReminderSchedule {
+                                before_minutes: 24 * 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 60,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
+                            ReminderSchedule {
+                                before_minutes: 15,
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder,
+                                is_sent: false,
+                            },
                         ],
                         is_active: true,
                         created_at: Utc::now(),
@@ -540,10 +710,16 @@ impl DeadlineService for DeadlineServiceImpl {
         Ok(created)
     }
 
-    async fn get_academic_calendar(&self, params: CalendarParams) -> DomainResult<AcademicCalendar> {
+    async fn get_academic_calendar(
+        &self,
+        params: CalendarParams,
+    ) -> DomainResult<AcademicCalendar> {
         // Get academic events
-        let events = self.deadline_repo.get_academic_events(params.start_date, params.end_date).await?;
-        
+        let events = self
+            .deadline_repo
+            .get_academic_events(params.start_date, params.end_date)
+            .await?;
+
         // Get course deadlines for the period
         let course_ids = params.course_ids;
         let mut deadlines = Vec::new();
@@ -558,9 +734,6 @@ impl DeadlineService for DeadlineServiceImpl {
             }
         }
 
-        Ok(AcademicCalendar {
-            events,
-            deadlines,
-        })
+        Ok(AcademicCalendar { events, deadlines })
     }
 }

@@ -1,9 +1,4 @@
-use crate::{
-    enums::*,
-    errors::DomainError,
-    value_objects::*,
-    EntityId,
-};
+use crate::{enums::*, errors::DomainError, value_objects::*, EntityId};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -899,7 +894,9 @@ pub struct Examination {
 impl Examination {
     pub fn is_available(&self) -> bool {
         let now = Utc::now();
-        now >= self.available_from && now <= self.available_until && self.status == ExaminationStatus::Active
+        now >= self.available_from
+            && now <= self.available_until
+            && self.status == ExaminationStatus::Active
     }
 
     pub fn is_overdue(&self) -> bool {

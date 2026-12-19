@@ -49,7 +49,9 @@ impl AuthMiddleware {
         };
 
         // Validate token
-        let claims = state.jwt_service.validate_token(token)
+        let claims = state
+            .jwt_service
+            .validate_token(token)
             .map_err(|_| ApiError::Unauthorized("Invalid token".into()))?;
 
         // Check if token is revoked (check refresh token store)
@@ -57,7 +59,9 @@ impl AuthMiddleware {
         let _ = state.token_store.validate_refresh_token(token).await;
 
         // Extract user ID
-        let user_id = claims.sub.parse()
+        let user_id = claims
+            .sub
+            .parse()
             .map_err(|_| ApiError::Unauthorized("Invalid user ID in token".into()))?;
 
         // Add user to request extensions
@@ -99,7 +103,9 @@ pub async fn optional_auth(
 }
 
 /// Role-based authorization middleware
-pub fn require_role(allowed_roles: Vec<domain::enums::UserRole>) -> impl Fn(Request, Next) -> Result<Response, ApiError> + Clone {
+pub fn require_role(
+    allowed_roles: Vec<domain::enums::UserRole>,
+) -> impl Fn(Request, Next) -> Result<Response, ApiError> + Clone {
     move |mut request: Request, next: Next| {
         let auth_user = request.extensions().get::<AuthUser>();
 
@@ -112,24 +118,23 @@ pub fn require_role(allowed_roles: Vec<domain::enums::UserRole>) -> impl Fn(Requ
 }
 
 /// Permission-based authorization middleware
-pub fn require_permission(permission: domain::services::auth::Permission) -> impl Fn(Request, Next) -> Result<Response, ApiError> + Clone {
+pub fn require_permission(
+    permission: domain::services::auth::Permission,
+) -> impl Fn(Request, Next) -> Result<Response, ApiError> + Clone {
     move |request: Request, next: Next| {
         let auth_user = request.extensions().get::<AuthUser>();
 
         match auth_user {
             Some(user) => {
                 // Check if user has permission based on role
-                let has_perm = domain::services::auth::has_permission(
-                    &[user.role], 
-                    permission
-                );
-                
+                let has_perm = domain::services::auth::has_permission(&[user.role], permission);
+
                 if has_perm {
                     Ok(next.run(request))
                 } else {
                     Err(ApiError::Forbidden("Insufficient permissions".into()))
                 }
-            },
+            }
             None => Err(ApiError::Unauthorized("Authentication required".into())),
         }
     }
@@ -194,19 +199,16 @@ pub async fn request_logging(request: Request, next: Next) -> Response {
 /// CORS headers middleware
 pub async fn cors_headers(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
-    
-    response.headers_mut().insert(
-        "X-Content-Type-Options",
-        "nosniff".parse().unwrap(),
-    );
-    response.headers_mut().insert(
-        "X-Frame-Options",
-        "DENY".parse().unwrap(),
-    );
-    response.headers_mut().insert(
-        "X-XSS-Protection",
-        "1; mode=block".parse().unwrap(),
-    );
+
+    response
+        .headers_mut()
+        .insert("X-Content-Type-Options", "nosniff".parse().unwrap());
+    response
+        .headers_mut()
+        .insert("X-Frame-Options", "DENY".parse().unwrap());
+    response
+        .headers_mut()
+        .insert("X-XSS-Protection", "1; mode=block".parse().unwrap());
     response.headers_mut().insert(
         "Referrer-Policy",
         "strict-origin-when-cross-origin".parse().unwrap(),

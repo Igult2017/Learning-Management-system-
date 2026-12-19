@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::semester::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List semesters
@@ -47,7 +43,10 @@ pub async fn get_current(
     auth_user: AuthUser,
     ValidatedPath(academic_year_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Semester>>> {
-    let semester = state.semester_service.get_current(academic_year_id.into()).await?
+    let semester = state
+        .semester_service
+        .get_current(academic_year_id.into())
+        .await?
         .ok_or(ApiError::NotFound("No current semester".into()))?;
     Ok(Json(ApiResponse::success(semester)))
 }
@@ -58,7 +57,10 @@ pub async fn get_semester(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Semester>>> {
-    let semester = state.semester_service.get_semester(id.into()).await?
+    let semester = state
+        .semester_service
+        .get_semester(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Semester not found".into()))?;
     Ok(Json(ApiResponse::success(semester)))
 }
@@ -74,7 +76,10 @@ pub async fn update_semester(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let semester = state.semester_service.update_semester(id.into(), cmd).await?;
+    let semester = state
+        .semester_service
+        .update_semester(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(semester)))
 }
 

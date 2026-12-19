@@ -6,11 +6,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::auth::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List users
@@ -54,7 +50,10 @@ pub async fn get_user(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let user = state.user_repo.get_by_id(id.into()).await?
+    let user = state
+        .user_repo
+        .get_by_id(id.into())
+        .await?
         .ok_or(ApiError::NotFound("User not found".into()))?;
     Ok(Json(ApiResponse::success(user)))
 }
@@ -67,11 +66,15 @@ pub async fn update_user(
     ValidatedJson(cmd): ValidatedJson<UpdateUserCommand>,
 ) -> ApiResult<Json<ApiResponse<User>>> {
     // Check permission
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::UserUpdate) {
+    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::UserUpdate)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let user = state.user_repo.get_by_id(id.into()).await?
+    let user = state
+        .user_repo
+        .get_by_id(id.into())
+        .await?
         .ok_or(ApiError::NotFound("User not found".into()))?;
 
     // Update fields
@@ -131,21 +134,26 @@ pub async fn assign_role(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let mut user = state.user_repo.get_by_id(id.into()).await?
+    let mut user = state
+        .user_repo
+        .get_by_id(id.into())
+        .await?
         .ok_or(ApiError::NotFound("User not found".into()))?;
 
     user.role = cmd.role;
     state.user_repo.update(&user).await?;
 
     // Log audit
-    state.audit_log(
-        Some(auth_user.id),
-        "role_assigned",
-        "user",
-        Some(user.id),
-        None,
-        Some(serde_json::json!({"role": cmd.role.to_string()})),
-    ).await?;
+    state
+        .audit_log(
+            Some(auth_user.id),
+            "role_assigned",
+            "user",
+            Some(user.id),
+            None,
+            Some(serde_json::json!({"role": cmd.role.to_string()})),
+        )
+        .await?;
 
     Ok(Json(ApiResponse::success(user)))
 }
@@ -161,14 +169,23 @@ pub async fn revoke_role(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let mut user = state.user_repo.get_by_id(id.into()).await?
+    let mut user = state
+        .user_repo
+        .get_by_id(id.into())
+        .await?
         .ok_or(ApiError::NotFound("User not found".into()))?;
 
     // Prevent removing last admin
     if role == UserRole::SystemAdmin {
-        let admin_count = state.user_repo.get_by_role(UserRole::SystemAdmin).await?.len();
+        let admin_count = state
+            .user_repo
+            .get_by_role(UserRole::SystemAdmin)
+            .await?
+            .len();
         if admin_count <= 1 && user.role == UserRole::SystemAdmin {
-            return Err(ApiError::Forbidden("Cannot remove last system admin".into()));
+            return Err(ApiError::Forbidden(
+                "Cannot remove last system admin".into(),
+            ));
         }
     }
 
@@ -178,14 +195,16 @@ pub async fn revoke_role(
 
     state.user_repo.update(&user).await?;
 
-    state.audit_log(
-        Some(auth_user.id),
-        "role_revoked",
-        "user",
-        Some(user.id),
-        None,
-        Some(serde_json::json!({"revoked_role": role.to_string()})),
-    ).await?;
+    state
+        .audit_log(
+            Some(auth_user.id),
+            "role_revoked",
+            "user",
+            Some(user.id),
+            None,
+            Some(serde_json::json!({"revoked_role": role.to_string()})),
+        )
+        .await?;
 
     Ok(Json(ApiResponse::success(user)))
 }

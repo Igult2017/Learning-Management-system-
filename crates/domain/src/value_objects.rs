@@ -118,7 +118,9 @@ impl PhoneNumber {
     }
 
     fn is_valid(phone: &str) -> bool {
-        phone.len() >= 10 && phone.len() <= 15 && phone.chars().all(|c| c.is_ascii_digit() || c == '+')
+        phone.len() >= 10
+            && phone.len() <= 15
+            && phone.chars().all(|c| c.is_ascii_digit() || c == '+')
     }
 
     pub fn as_str(&self) -> &str {
@@ -345,7 +347,10 @@ pub struct TimeRange {
 }
 
 impl TimeRange {
-    pub fn new(start: chrono::DateTime<chrono::Utc>, end: chrono::DateTime<chrono::Utc>) -> Result<Self, DomainError> {
+    pub fn new(
+        start: chrono::DateTime<chrono::Utc>,
+        end: chrono::DateTime<chrono::Utc>,
+    ) -> Result<Self, DomainError> {
         if start >= end {
             return Err(DomainError::InvalidTimeRange);
         }
@@ -371,7 +376,12 @@ pub struct FileMetadata {
 }
 
 impl FileMetadata {
-    pub fn new(original_name: String, content_type: String, size_bytes: u64, checksum: String) -> Result<Self, DomainError> {
+    pub fn new(
+        original_name: String,
+        content_type: String,
+        size_bytes: u64,
+        checksum: String,
+    ) -> Result<Self, DomainError> {
         if size_bytes == 0 {
             return Err(DomainError::InvalidFileSize);
         }
@@ -395,14 +405,19 @@ pub struct Pagination {
 
 impl Default for Pagination {
     fn default() -> Self {
-        Self { page: 1, per_page: 20 }
+        Self {
+            page: 1,
+            per_page: 20,
+        }
     }
 }
 
 impl Pagination {
     pub fn new(page: u32, per_page: u32) -> Result<Self, DomainError> {
         let pagination = Self { page, per_page };
-        pagination.validate().map_err(|e| DomainError::Validation(e.to_string()))?;
+        pagination
+            .validate()
+            .map_err(|e| DomainError::Validation(e.to_string()))?;
         Ok(pagination)
     }
 

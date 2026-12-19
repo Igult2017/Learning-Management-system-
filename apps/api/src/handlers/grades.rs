@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::grade::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Calculate course grade
@@ -24,7 +20,10 @@ pub async fn calculate_course_grade(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let grade = state.grading_service.calculate_course_grade(enrollment_id.into()).await?;
+    let grade = state
+        .grading_service
+        .calculate_course_grade(enrollment_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(grade)))
 }
 
@@ -38,7 +37,10 @@ pub async fn publish_grades(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.grading_service.publish_grades(course_id.into(), auth_user.id).await?;
+    state
+        .grading_service
+        .publish_grades(course_id.into(), auth_user.id)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -52,7 +54,10 @@ pub async fn approve_results(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let approval = state.grading_service.approve_results(course_id.into(), auth_user.id).await?;
+    let approval = state
+        .grading_service
+        .approve_results(course_id.into(), auth_user.id)
+        .await?;
     Ok(Json(ApiResponse::success(approval)))
 }
 
@@ -67,7 +72,10 @@ pub async fn reject_results(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let approval = state.grading_service.reject_results(course_id.into(), auth_user.id, cmd.reason).await?;
+    let approval = state
+        .grading_service
+        .reject_results(course_id.into(), auth_user.id, cmd.reason)
+        .await?;
     Ok(Json(ApiResponse::success(approval)))
 }
 
@@ -78,11 +86,16 @@ pub async fn get_student_grades(
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(semester_id): ValidatedQuery<Option<uuid::Uuid>>,
 ) -> ApiResult<Json<ApiResponse<Vec<StudentGrade>>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::GradeRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::GradeRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let grades = state.grading_service.get_student_grades(student_id.into(), semester_id.0.map(|s| s.into())).await?;
+    let grades = state
+        .grading_service
+        .get_student_grades(student_id.into(), semester_id.0.map(|s| s.into()))
+        .await?;
     Ok(Json(ApiResponse::success(grades)))
 }
 
@@ -97,7 +110,10 @@ pub async fn get_course_grades(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let grades = state.grading_service.get_course_grades(course_id.into(), semester_id.into()).await?;
+    let grades = state
+        .grading_service
+        .get_course_grades(course_id.into(), semester_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(grades)))
 }
 
@@ -107,11 +123,16 @@ pub async fn generate_transcript(
     auth_user: AuthUser,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Transcript>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::GradeRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::GradeRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let transcript = state.grading_service.generate_transcript(student_id.into()).await?;
+    let transcript = state
+        .grading_service
+        .generate_transcript(student_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(transcript)))
 }
 
@@ -126,7 +147,10 @@ pub async fn update_grade(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let grade = state.grading_service.update_grade(enrollment_id.into(), cmd).await?;
+    let grade = state
+        .grading_service
+        .update_grade(enrollment_id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(grade)))
 }
 
@@ -140,7 +164,10 @@ pub async fn get_distribution(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let distribution = state.grading_service.get_grade_distribution(course_id.into()).await?;
+    let distribution = state
+        .grading_service
+        .get_grade_distribution(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(distribution)))
 }
 
@@ -155,7 +182,10 @@ pub async fn get_statistics(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let stats = state.grading_service.get_class_statistics(course_id.into(), semester_id.into()).await?;
+    let stats = state
+        .grading_service
+        .get_class_statistics(course_id.into(), semester_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(stats)))
 }
 
@@ -170,7 +200,10 @@ pub async fn export_grades(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let data = state.grading_service.export_grades(course_id.into(), format.0).await?;
+    let data = state
+        .grading_service
+        .export_grades(course_id.into(), format.0)
+        .await?;
     Ok(Json(ApiResponse::success(data)))
 }
 
@@ -185,7 +218,10 @@ pub async fn import_grades(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.grading_service.import_grades(course_id.into(), cmd.data, cmd.format).await?;
+    let count = state
+        .grading_service
+        .import_grades(course_id.into(), cmd.data, cmd.format)
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -195,13 +231,16 @@ pub async fn validate_scheme(
     auth_user: AuthUser,
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<GradingSchemeValidation>>> {
-    let validation = state.grading_service.validate_grading_scheme(course_id.into()).await?;
+    let validation = state
+        .grading_service
+        .validate_grading_scheme(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(validation)))
 }
 
+use domain::value_objects::EntityId;
 /// Reject results command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RejectResultsCommand {

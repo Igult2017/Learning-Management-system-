@@ -4,7 +4,7 @@ use crate::errors::{ApiError, ApiResult};
 use axum::{
     body::Bytes,
     extract::{FromRequest, FromRequestParts, Path, Query, State},
-    http::{Request, request::Parts, StatusCode},
+    http::{request::Parts, Request, StatusCode},
     Json,
 };
 use axum_extra::extract::{CookieJar, SignedCookieJar};
@@ -12,8 +12,8 @@ use cookie::Cookie;
 use cookie::Key;
 use serde::de::DeserializeOwned;
 use std::sync::Arc;
-use validator::Validate;
 use uuid::Uuid;
+use validator::Validate;
 
 /// Validated JSON extractor - uses FromRequest for body-consuming extractors
 pub struct ValidatedJson<T>(pub T);
@@ -26,7 +26,10 @@ where
 {
     type Rejection = ApiError;
 
-    async fn from_request(req: Request<axum::body::Body>, _state: &S) -> Result<Self, Self::Rejection> {
+    async fn from_request(
+        req: Request<axum::body::Body>,
+        _state: &S,
+    ) -> Result<Self, Self::Rejection> {
         let body = req.into_body();
         let bytes = axum::body::to_bytes(body, usize::MAX)
             .await
@@ -35,7 +38,8 @@ where
         let value: T = serde_json::from_slice(&bytes)
             .map_err(|e| ApiError::BadRequest(format!("Invalid JSON: {}", e)))?;
 
-        value.validate()
+        value
+            .validate()
             .map_err(|e| ApiError::Validation(e.to_string()))?;
 
         Ok(ValidatedJson(value))
@@ -59,7 +63,9 @@ where
             .await
             .map_err(|_| ApiError::BadRequest("Invalid query parameters".into()))?;
 
-        query.0.validate()
+        query
+            .0
+            .validate()
             .map_err(|e| ApiError::Validation(e.to_string()))?;
 
         Ok(ValidatedQuery(query.0))
@@ -83,7 +89,8 @@ where
             .await
             .map_err(|_| ApiError::BadRequest("Invalid path parameters".into()))?;
 
-        path.0.validate()
+        path.0
+            .validate()
             .map_err(|e| ApiError::Validation(e.to_string()))?;
 
         Ok(ValidatedPath(path.0))
@@ -191,7 +198,9 @@ where
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        Ok(OptionalAuthUser(parts.extensions.get::<AuthUser>().cloned()))
+        Ok(OptionalAuthUser(
+            parts.extensions.get::<AuthUser>().cloned(),
+        ))
     }
 }
 
@@ -210,16 +219,16 @@ where
         let secret = std::env::var("COOKIE_SECRET")
             .map_err(|_| ApiError::Internal("COOKIE_SECRET not configured".into()))?;
         let key = Key::derive_from(secret.as_bytes());
-        
+
         // Create signed cookie jar from headers with the key
         let jar = CookieJar::from_headers(&parts.headers);
         let mut signed_jar = SignedCookieJar::new(key);
-        
+
         // Add cookies from the original jar to the signed jar
         for cookie in jar.iter() {
             signed_jar = signed_jar.add(cookie.clone());
         }
-        
+
         Ok(SignedCookieJarExtractor(signed_jar))
     }
 }

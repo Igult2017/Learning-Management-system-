@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::file::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Upload file
@@ -56,7 +52,10 @@ pub async fn get_file(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<StoredFile>>> {
-    let file = state.file_service.get_file(id.into()).await?
+    let file = state
+        .file_service
+        .get_file(id.into())
+        .await?
         .ok_or(ApiError::NotFound("File not found".into()))?;
     Ok(Json(ApiResponse::success(file)))
 }
@@ -92,7 +91,10 @@ pub async fn get_download_url(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(expires_in): ValidatedQuery<Option<u64>>,
 ) -> ApiResult<Json<ApiResponse<String>>> {
-    let url = state.file_service.get_file_download_url(id.into(), expires_in.0).await?;
+    let url = state
+        .file_service
+        .get_file_download_url(id.into(), expires_in.0)
+        .await?;
     Ok(Json(ApiResponse::success(url)))
 }
 
@@ -158,7 +160,10 @@ pub async fn move_file(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let file = state.file_service.move_file(id.into(), cmd.new_path).await?;
+    let file = state
+        .file_service
+        .move_file(id.into(), cmd.new_path)
+        .await?;
     Ok(Json(ApiResponse::success(file)))
 }
 
@@ -173,13 +178,16 @@ pub async fn copy_file(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let file = state.file_service.copy_file(id.into(), cmd.new_path).await?;
+    let file = state
+        .file_service
+        .copy_file(id.into(), cmd.new_path)
+        .await?;
     Ok(Json(ApiResponse::success(file)))
 }
 
+use domain::value_objects::EntityId;
 /// Move file command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MoveFileCommand {

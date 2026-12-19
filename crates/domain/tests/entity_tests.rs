@@ -1,17 +1,12 @@
 //! Domain Entity Tests
 
-use domain::{
-    entities::*,
-    enums::*,
-    value_objects::*,
-    EntityId,
-};
+use domain::{entities::*, enums::*, value_objects::*, EntityId};
 
 #[test]
 fn test_user_creation() {
     let email = Email::new("test@example.com").unwrap();
     let password_hash = PasswordHash::new("hashed").unwrap();
-    
+
     let user = User::new(
         email.clone(),
         password_hash.clone(),
@@ -34,7 +29,7 @@ fn test_user_creation() {
 fn test_user_login_tracking() {
     let email = Email::new("test@example.com").unwrap();
     let password_hash = PasswordHash::new("hashed").unwrap();
-    
+
     let mut user = User::new(
         email,
         password_hash,
@@ -172,11 +167,7 @@ fn test_discussion_post_and_reaction() {
     assert!(!post.is_solution);
     assert_eq!(post.like_count, 0);
 
-    let reaction = DiscussionReaction::new(
-        post.id,
-        EntityId::new(),
-        ReactionType::Helpful,
-    );
+    let reaction = DiscussionReaction::new(post.id, EntityId::new(), ReactionType::Helpful);
 
     assert_eq!(reaction.post_id, post.id);
     assert_eq!(reaction.reaction_type, ReactionType::Helpful);

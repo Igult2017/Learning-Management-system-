@@ -2,16 +2,12 @@
 
 use api_common::{
     errors::{ApiError, ApiResult},
-    extractors::{AuthUser, ValidatedJson, ValidatedQuery, ValidatedPath},
+    extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     pagination::Pagination,
     responses::ApiResponse,
 };
 use application::services::auth::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Register a new user
@@ -83,7 +79,10 @@ pub async fn change_password(
     auth_user: AuthUser,
     ValidatedJson(cmd): ValidatedJson<ChangePasswordCommand>,
 ) -> ApiResult<Json<ApiResponse<()>>> {
-    state.auth_service.change_password(auth_user.id, cmd).await?;
+    state
+        .auth_service
+        .change_password(auth_user.id, cmd)
+        .await?;
     Ok(Json(ApiResponse::success(())))
 }
 
@@ -106,9 +105,7 @@ pub async fn update_profile(
 }
 
 /// Get current user
-pub async fn get_current_user(
-    auth_user: AuthUser,
-) -> ApiResult<Json<ApiResponse<UserResponse>>> {
+pub async fn get_current_user(auth_user: AuthUser) -> ApiResult<Json<ApiResponse<UserResponse>>> {
     Ok(Json(ApiResponse::success(UserResponse {
         id: auth_user.id.to_string(),
         email: auth_user.email,

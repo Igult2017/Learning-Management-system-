@@ -2,15 +2,12 @@
 
 use application::ports::*;
 use application::services::discussion::DiscussionService;
+use infrastructure::auth::{AuthService, JwtService, PasswordService, TokenStore};
+use infrastructure::auth::{EmailVerificationStore, PasswordResetStore, RateLimiter};
 use infrastructure::{
-    cache::RedisCache,
-    email::EmailServiceImpl,
-    file::S3Storage,
-    repositories::*,
+    cache::RedisCache, email::EmailServiceImpl, file::S3Storage, repositories::*,
     sms::SmsServiceImpl,
 };
-use infrastructure::auth::{AuthService, JwtService, PasswordService, TokenStore};
-use infrastructure::auth::{PasswordResetStore, EmailVerificationStore, RateLimiter};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -77,22 +74,35 @@ pub struct AppState {
 
 impl AppState {
     /// Helper to get user by ID
-    pub async fn get_user(&self, id: domain::value_objects::EntityId) -> Result<Option<domain::entities::User>, domain::errors::DomainError> {
+    pub async fn get_user(
+        &self,
+        id: domain::value_objects::EntityId,
+    ) -> Result<Option<domain::entities::User>, domain::errors::DomainError> {
         self.user_repo.get_by_id(id).await
     }
 
     /// Helper to get student by user ID
-    pub async fn get_student_by_user(&self, user_id: domain::value_objects::EntityId) -> Result<Option<domain::entities::Student>, domain::errors::DomainError> {
+    pub async fn get_student_by_user(
+        &self,
+        user_id: domain::value_objects::EntityId,
+    ) -> Result<Option<domain::entities::Student>, domain::errors::DomainError> {
         self.student_repo.get_by_user_id(user_id).await
     }
 
     /// Helper to get lecturer by user ID
-    pub async fn get_lecturer_by_user(&self, user_id: domain::value_objects::EntityId) -> Result<Option<domain::entities::Lecturer>, domain::errors::DomainError> {
+    pub async fn get_lecturer_by_user(
+        &self,
+        user_id: domain::value_objects::EntityId,
+    ) -> Result<Option<domain::entities::Lecturer>, domain::errors::DomainError> {
         self.lecturer_repo.get_by_user_id(user_id).await
     }
 
     /// Check if user has permission
-    pub fn has_permission(&self, user_roles: &[domain::enums::UserRole], permission: domain::services::auth::Permission) -> bool {
+    pub fn has_permission(
+        &self,
+        user_roles: &[domain::enums::UserRole],
+        permission: domain::services::auth::Permission,
+    ) -> bool {
         domain::services::auth::has_permission(user_roles, permission)
     }
 

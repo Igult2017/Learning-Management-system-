@@ -1,12 +1,12 @@
 //! Department Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, DepartmentListParams, DepartmentFilters, PaginatedResult,
-    Department, DepartmentWithHead,
+    Department, DepartmentFilters, DepartmentListParams, DepartmentWithHead, EntityId,
+    PaginatedResult, Pagination, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Department Service
 #[async_trait]
@@ -14,9 +14,16 @@ pub trait DepartmentService: Send + Sync {
     async fn create_department(&self, cmd: CreateDepartmentCommand) -> DomainResult<Department>;
     async fn get_department(&self, id: EntityId) -> DomainResult<Department>;
     async fn get_department_with_head(&self, id: EntityId) -> DomainResult<DepartmentWithHead>;
-    async fn update_department(&self, id: EntityId, cmd: UpdateDepartmentCommand) -> DomainResult<Department>;
+    async fn update_department(
+        &self,
+        id: EntityId,
+        cmd: UpdateDepartmentCommand,
+    ) -> DomainResult<Department>;
     async fn delete_department(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_departments(&self, params: DepartmentListParams) -> DomainResult<PaginatedResult<Department>>;
+    async fn list_departments(
+        &self,
+        params: DepartmentListParams,
+    ) -> DomainResult<PaginatedResult<Department>>;
     async fn get_by_faculty(&self, faculty_id: EntityId) -> DomainResult<Vec<Department>>;
 }
 

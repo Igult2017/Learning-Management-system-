@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::department::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List departments
@@ -48,7 +44,10 @@ pub async fn get_department(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Department>>> {
-    let department = state.department_service.get_department(id.into()).await?
+    let department = state
+        .department_service
+        .get_department(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Department not found".into()))?;
     Ok(Json(ApiResponse::success(department)))
 }
@@ -64,7 +63,10 @@ pub async fn update_department(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let department = state.department_service.update_department(id.into(), cmd).await?;
+    let department = state
+        .department_service
+        .update_department(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(department)))
 }
 
@@ -78,7 +80,10 @@ pub async fn delete_department(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.department_service.delete_department(id.into()).await?;
+    state
+        .department_service
+        .delete_department(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -88,7 +93,10 @@ pub async fn get_head(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<DepartmentWithHead>>> {
-    let department = state.department_service.get_department_with_head(id.into()).await?
+    let department = state
+        .department_service
+        .get_department_with_head(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Department not found".into()))?;
     Ok(Json(ApiResponse::success(department)))
 }

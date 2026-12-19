@@ -1,15 +1,15 @@
 //! Authentication Service Tests
 
 use application::services::auth::*;
+use async_trait::async_trait;
 use domain::{
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
-use async_trait::async_trait;
-use std::sync::{Arc, Mutex};
 use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 /// Mock UserRepository for testing
 struct MockUserRepo {
@@ -30,7 +30,10 @@ impl MockUserRepo {
 impl application::ports::UserRepository for MockUserRepo {
     async fn create(&self, user: &User) -> DomainResult<()> {
         self.users.lock().unwrap().insert(user.id, user.clone());
-        self.by_email.lock().unwrap().insert(user.email.to_string(), user.clone());
+        self.by_email
+            .lock()
+            .unwrap()
+            .insert(user.email.to_string(), user.clone());
         Ok(())
     }
 
@@ -44,7 +47,10 @@ impl application::ports::UserRepository for MockUserRepo {
 
     async fn update(&self, user: &User) -> DomainResult<()> {
         self.users.lock().unwrap().insert(user.id, user.clone());
-        self.by_email.lock().unwrap().insert(user.email.to_string(), user.clone());
+        self.by_email
+            .lock()
+            .unwrap()
+            .insert(user.email.to_string(), user.clone());
         Ok(())
     }
 
@@ -52,7 +58,10 @@ impl application::ports::UserRepository for MockUserRepo {
         Ok(())
     }
 
-    async fn list(&self, _params: application::common::UserListParams) -> DomainResult<application::common::PaginatedResult<User>> {
+    async fn list(
+        &self,
+        _params: application::common::UserListParams,
+    ) -> DomainResult<application::common::PaginatedResult<User>> {
         let items: Vec<User> = self.users.lock().unwrap().values().cloned().collect();
         Ok(application::common::PaginatedResult::new(
             items,
@@ -83,7 +92,10 @@ impl application::ports::JwtService for MockJwtService {
         Ok(format!("refresh_token_{}", user_id))
     }
 
-    async fn validate_token(&self, token: &str) -> DomainResult<application::services::auth::Claims> {
+    async fn validate_token(
+        &self,
+        token: &str,
+    ) -> DomainResult<application::services::auth::Claims> {
         let parts: Vec<&str> = token.split('_').collect();
         if parts.len() >= 2 {
             let user_id = parts[1];
@@ -137,14 +149,23 @@ impl MockTokenStore {
 
 #[async_trait]
 impl application::ports::TokenStore for MockTokenStore {
-    async fn store_refresh_token(&self, user_id: EntityId, token: String, expires_at: chrono::DateTime<chrono::Utc>) -> DomainResult<()> {
-        self.tokens.lock().unwrap().insert(token, (user_id, expires_at));
+    async fn store_refresh_token(
+        &self,
+        user_id: EntityId,
+        token: String,
+        expires_at: chrono::DateTime<chrono::Utc>,
+    ) -> DomainResult<()> {
+        self.tokens
+            .lock()
+            .unwrap()
+            .insert(token, (user_id, expires_at));
         Ok(())
     }
 
     async fn validate_refresh_token(&self, token: &str) -> DomainResult<EntityId> {
         let tokens = self.tokens.lock().unwrap();
-        tokens.get(token)
+        tokens
+            .get(token)
             .map(|(id, _)| *id)
             .ok_or(DomainError::TokenInvalid)
     }
@@ -174,14 +195,23 @@ impl MockEmailVerificationStore {
 
 #[async_trait]
 impl application::ports::EmailVerificationStore for MockEmailVerificationStore {
-    async fn store_token(&self, user_id: EntityId, token: String, expires_at: chrono::DateTime<chrono::Utc>) -> DomainResult<()> {
-        self.tokens.lock().unwrap().insert(token, (user_id, expires_at));
+    async fn store_token(
+        &self,
+        user_id: EntityId,
+        token: String,
+        expires_at: chrono::DateTime<chrono::Utc>,
+    ) -> DomainResult<()> {
+        self.tokens
+            .lock()
+            .unwrap()
+            .insert(token, (user_id, expires_at));
         Ok(())
     }
 
     async fn validate_token(&self, token: &str) -> DomainResult<EntityId> {
         let tokens = self.tokens.lock().unwrap();
-        tokens.get(token)
+        tokens
+            .get(token)
             .map(|(id, _)| *id)
             .ok_or(DomainError::TokenInvalid)
     }
@@ -207,14 +237,23 @@ impl MockPasswordResetStore {
 
 #[async_trait]
 impl application::ports::PasswordResetStore for MockPasswordResetStore {
-    async fn store_token(&self, user_id: EntityId, token: String, expires_at: chrono::DateTime<chrono::Utc>) -> DomainResult<()> {
-        self.tokens.lock().unwrap().insert(token, (user_id, expires_at));
+    async fn store_token(
+        &self,
+        user_id: EntityId,
+        token: String,
+        expires_at: chrono::DateTime<chrono::Utc>,
+    ) -> DomainResult<()> {
+        self.tokens
+            .lock()
+            .unwrap()
+            .insert(token, (user_id, expires_at));
         Ok(())
     }
 
     async fn validate_token(&self, token: &str) -> DomainResult<EntityId> {
         let tokens = self.tokens.lock().unwrap();
-        tokens.get(token)
+        tokens
+            .get(token)
             .map(|(id, _)| *id)
             .ok_or(DomainError::TokenInvalid)
     }
@@ -230,7 +269,12 @@ struct MockRateLimiter;
 
 #[async_trait]
 impl application::ports::RateLimiter for MockRateLimiter {
-    async fn check_rate_limit(&self, _key: &str, _limit: u32, _window_seconds: u64) -> DomainResult<bool> {
+    async fn check_rate_limit(
+        &self,
+        _key: &str,
+        _limit: u32,
+        _window_seconds: u64,
+    ) -> DomainResult<bool> {
         Ok(true)
     }
 
@@ -260,7 +304,12 @@ impl application::ports::EmailService for MockEmailService {
         Ok(())
     }
 
-    async fn send_bulk_email(&self, _recipients: &[Email], _subject: &str, _body: &str) -> DomainResult<()> {
+    async fn send_bulk_email(
+        &self,
+        _recipients: &[Email],
+        _subject: &str,
+        _body: &str,
+    ) -> DomainResult<()> {
         Ok(())
     }
 }
@@ -268,7 +317,13 @@ impl application::ports::EmailService for MockEmailService {
 fn create_test_user() -> User {
     let email = Email::new("test@example.com").unwrap();
     let password_hash = PasswordHash::new("hashed_password").unwrap();
-    User::new(email, password_hash, "Test".to_string(), "User".to_string(), UserRole::Student)
+    User::new(
+        email,
+        password_hash,
+        "Test".to_string(),
+        "User".to_string(),
+        UserRole::Student,
+    )
 }
 
 #[tokio::test]
@@ -478,8 +533,14 @@ async fn test_update_user_profile() {
     assert_eq!(updated_user.first_name, "Updated");
     assert_eq!(updated_user.last_name, "Name");
     assert_eq!(updated_user.email.as_str(), "updated@example.com");
-    assert_eq!(updated_user.phone, Some(PhoneNumber::new("+2348012345678").unwrap()));
-    assert_eq!(updated_user.profile_image, Some("https://example.com/avatar.png".to_string()));
+    assert_eq!(
+        updated_user.phone,
+        Some(PhoneNumber::new("+2348012345678").unwrap())
+    );
+    assert_eq!(
+        updated_user.profile_image,
+        Some("https://example.com/avatar.png".to_string())
+    );
 }
 
 #[tokio::test]

@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::notification::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List notifications
@@ -20,11 +16,16 @@ pub async fn list_notifications(
     auth_user: AuthUser,
     ValidatedQuery(params): ValidatedQuery<NotificationListParams>,
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<Notification>>>> {
-    if auth_user.id != params.filters.user_id.unwrap_or_default() && !state.has_permission(&[auth_user.role], Permission::NotificationRead) {
+    if auth_user.id != params.filters.user_id.unwrap_or_default()
+        && !state.has_permission(&[auth_user.role], Permission::NotificationRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let notifications = state.notification_service.list_notifications(params).await?;
+    let notifications = state
+        .notification_service
+        .list_notifications(params)
+        .await?;
     Ok(Json(ApiResponse::success(notifications)))
 }
 
@@ -39,7 +40,10 @@ pub async fn create_notification(
     }
 
     let notification = state.notification_service.create_notification(cmd).await?;
-    Ok((StatusCode::CREATED, Json(ApiResponse::success(notification))))
+    Ok((
+        StatusCode::CREATED,
+        Json(ApiResponse::success(notification)),
+    ))
 }
 
 /// Bulk create notifications
@@ -52,7 +56,10 @@ pub async fn bulk_create_notifications(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let notifications = state.notification_service.bulk_create_notifications(cmd).await?;
+    let notifications = state
+        .notification_service
+        .bulk_create_notifications(cmd)
+        .await?;
     Ok(Json(ApiResponse::success(notifications)))
 }
 
@@ -62,7 +69,10 @@ pub async fn get_notification(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Notification>>> {
-    let notification = state.notification_service.get_notification(id.into()).await?
+    let notification = state
+        .notification_service
+        .get_notification(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Notification not found".into()))?;
     Ok(Json(ApiResponse::success(notification)))
 }
@@ -82,7 +92,10 @@ pub async fn mark_all_as_read(
     State(state): State<crate::state::AppState>,
     auth_user: AuthUser,
 ) -> ApiResult<Json<ApiResponse<u32>>> {
-    let count = state.notification_service.mark_all_as_read(auth_user.id).await?;
+    let count = state
+        .notification_service
+        .mark_all_as_read(auth_user.id)
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -92,7 +105,10 @@ pub async fn delete_notification(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<StatusCode> {
-    state.notification_service.delete_notification(id.into()).await?;
+    state
+        .notification_service
+        .delete_notification(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -102,11 +118,16 @@ pub async fn get_unread_count(
     auth_user: AuthUser,
     ValidatedPath(user_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<u32>>> {
-    if auth_user.id != user_id.into() && !state.has_permission(&[auth_user.role], Permission::NotificationRead) {
+    if auth_user.id != user_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::NotificationRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.notification_service.get_unread_count(user_id.into()).await?;
+    let count = state
+        .notification_service
+        .get_unread_count(user_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -132,7 +153,10 @@ pub async fn send_exam_reminders(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.notification_service.send_examination_reminders().await?;
+    let count = state
+        .notification_service
+        .send_examination_reminders()
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -146,7 +170,10 @@ pub async fn send_grade_notifications(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.notification_service.send_grade_notifications(course_id.into()).await?;
+    let count = state
+        .notification_service
+        .send_grade_notifications(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -160,7 +187,10 @@ pub async fn send_announcement_notification(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.notification_service.send_announcement_notification(announcement_id.into()).await?;
+    let count = state
+        .notification_service
+        .send_announcement_notification(announcement_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }
 
@@ -174,6 +204,9 @@ pub async fn send_custom_notification(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let count = state.notification_service.send_custom_notification(cmd).await?;
+    let count = state
+        .notification_service
+        .send_custom_notification(cmd)
+        .await?;
     Ok(Json(ApiResponse::success(count)))
 }

@@ -2,7 +2,7 @@
 
 use api_common::{
     errors::{ApiError, ApiResult},
-    extractors::{AuthUser, ValidatedJson, ValidatedQuery, ValidatedPath},
+    extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     pagination::Pagination,
     responses::ApiResponse,
 };
@@ -28,7 +28,10 @@ pub async fn get_course(
     State(state): State<crate::state::AppState>,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Course>>> {
-    let course = state.course_service.get_course(id.into()).await?
+    let course = state
+        .course_service
+        .get_course(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Course not found".into()))?;
     Ok(Json(ApiResponse::success(course)))
 }
@@ -38,7 +41,10 @@ pub async fn get_course_details(
     State(state): State<crate::state::AppState>,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<CourseDetails>>> {
-    let details = state.course_service.get_course_with_details(id.into()).await?
+    let details = state
+        .course_service
+        .get_course_with_details(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Course not found".into()))?;
     Ok(Json(ApiResponse::success(details)))
 }
@@ -106,7 +112,10 @@ pub async fn unassign_lecturer(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedPath(assignment_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<StatusCode> {
-    state.course_service.unassign_lecturer(assignment_id.into()).await?;
+    state
+        .course_service
+        .unassign_lecturer(assignment_id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

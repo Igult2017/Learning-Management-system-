@@ -1,15 +1,15 @@
 //! Course Repository Implementation
 
 use crate::database::Pagination;
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
 use sqlx::PgPool;
-use async_trait::async_trait;
 
 /// Course Repository Implementation
 pub struct CourseRepositoryImpl {
@@ -114,7 +114,10 @@ impl super::CourseRepository for CourseRepositoryImpl {
         Ok(())
     }
 
-    async fn list(&self, params: super::CourseListParams) -> DomainResult<domain::PaginatedResult<Course>> {
+    async fn list(
+        &self,
+        params: super::CourseListParams,
+    ) -> DomainResult<domain::PaginatedResult<Course>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -122,7 +125,7 @@ impl super::CourseRepository for CourseRepositoryImpl {
             r#"
             SELECT id, program_id, code, name, description, credits, course_type, level, prerequisites, objectives, learning_outcomes, syllabus, status, is_active, created_at, updated_at
             FROM courses
-            "#
+            "#,
         );
 
         let mut conditions = Vec::new();
@@ -130,7 +133,10 @@ impl super::CourseRepository for CourseRepositoryImpl {
 
         if let Some(search) = &params.filters.search {
             param_count += 1;
-            conditions.push(format!("(name ILIKE ${} OR code ILIKE ${} OR description ILIKE ${})", param_count, param_count, param_count));
+            conditions.push(format!(
+                "(name ILIKE ${} OR code ILIKE ${} OR description ILIKE ${})",
+                param_count, param_count, param_count
+            ));
         }
         if let Some(program_id) = &params.filters.program_id {
             param_count += 1;
@@ -138,7 +144,10 @@ impl super::CourseRepository for CourseRepositoryImpl {
         }
         if let Some(department_id) = &params.filters.department_id {
             param_count += 1;
-            conditions.push(format!("program_id IN (SELECT id FROM programs WHERE department_id = ${})", param_count));
+            conditions.push(format!(
+                "program_id IN (SELECT id FROM programs WHERE department_id = ${})",
+                param_count
+            ));
         }
         if let Some(status) = &params.filters.status {
             param_count += 1;
@@ -165,19 +174,26 @@ impl super::CourseRepository for CourseRepositoryImpl {
         query.push_str(" ORDER BY created_at DESC");
         query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
 
-        let rows = sqlx::query(&query)
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = sqlx::query(&query).fetch_all(&self.pool).await?;
 
         let items: Vec<Course> = rows.into_iter().map(map_row_to_course).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(
-            &format!("SELECT COUNT(*) FROM courses {}", if conditions.is_empty() { "" } else { &format!("WHERE {}", conditions.join(" AND ")) })
-        )
+        let total = sqlx::query_scalar::<_, i64>(&format!(
+            "SELECT COUNT(*) FROM courses {}",
+            if conditions.is_empty() {
+                ""
+            } else {
+                &format!("WHERE {}", conditions.join(" AND "))
+            }
+        ))
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(domain::PaginatedResult::new(items, total as u64, params.pagination))
+        Ok(domain::PaginatedResult::new(
+            items,
+            total as u64,
+            params.pagination,
+        ))
     }
 
     async fn get_with_details(&self, id: EntityId) -> DomainResult<Option<domain::CourseDetails>> {
@@ -241,7 +257,10 @@ impl CourseRepositoryImpl {
         Ok(rows.into_iter().map(map_row_to_module).collect())
     }
 
-    async fn get_prerequisites(&self, course_id: EntityId) -> DomainResult<Vec<CoursePrerequisite>> {
+    async fn get_prerequisites(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<CoursePrerequisite>> {
         let rows = sqlx::query!(
             r#"
             SELECT course_id, prerequisite_id, is_mandatory, minimum_grade
@@ -252,15 +271,28 @@ impl CourseRepositoryImpl {
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(rows.into_iter().map(|row| CoursePrerequisite {
-            course_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("course_id").into_bytes())),
-            prerequisite_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("prerequisite_id").into_bytes())),
-            is_mandatory: row.get("is_mandatory"),
-            minimum_grade: row.get::<Option<String>, _>("minimum_grade").and_then(|g| GradeLetter::from_str(&g).ok()).map(|l| Grade::new(l, 0)),
-        }).collect())
+        Ok(rows
+            .into_iter()
+            .map(|row| CoursePrerequisite {
+                course_id: EntityId::from(uuid::Uuid::from_bytes(
+                    row.get::<uuid::Uuid, _>("course_id").into_bytes(),
+                )),
+                prerequisite_id: EntityId::from(uuid::Uuid::from_bytes(
+                    row.get::<uuid::Uuid, _>("prerequisite_id").into_bytes(),
+                )),
+                is_mandatory: row.get("is_mandatory"),
+                minimum_grade: row
+                    .get::<Option<String>, _>("minimum_grade")
+                    .and_then(|g| GradeLetter::from_str(&g).ok())
+                    .map(|l| Grade::new(l, 0)),
+            })
+            .collect())
     }
 
-    async fn get_assignments(&self, course_id: EntityId) -> DomainResult<Vec<LecturerCourseAssignment>> {
+    async fn get_assignments(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<LecturerCourseAssignment>> {
         let rows = sqlx::query!(
             r#"
             SELECT id, lecturer_id, course_id, semester_id, role, assigned_at, created_at, updated_at
@@ -271,21 +303,32 @@ impl CourseRepositoryImpl {
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(rows.into_iter().map(map_row_to_lecturer_course_assignment).collect())
+        Ok(rows
+            .into_iter()
+            .map(map_row_to_lecturer_course_assignment)
+            .collect())
     }
 }
 
 fn map_row_to_course(row: sqlx::postgres::PgRow) -> Course {
     Course {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        program_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("program_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        program_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("program_id").into_bytes(),
+        )),
         code: CourseCode::new(row.get("code")).unwrap(),
         name: row.get("name"),
         description: row.get("description"),
         credits: CreditHours::new(row.get::<i16, _>("credits") as u8).unwrap(),
         course_type: row.get("course_type"),
         level: row.get("level"),
-        prerequisites: row.get::<Vec<uuid::Uuid>, _>("prerequisites").into_iter().map(EntityId::from).collect(),
+        prerequisites: row
+            .get::<Vec<uuid::Uuid>, _>("prerequisites")
+            .into_iter()
+            .map(EntityId::from)
+            .collect(),
         objectives: row.get("objectives"),
         learning_outcomes: row.get("learning_outcomes"),
         syllabus: row.get("syllabus"),
@@ -298,8 +341,12 @@ fn map_row_to_course(row: sqlx::postgres::PgRow) -> Course {
 
 fn map_row_to_module(row: sqlx::postgres::PgRow) -> CourseModule {
     CourseModule {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("course_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        course_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("course_id").into_bytes(),
+        )),
         title: row.get("title"),
         description: row.get("description"),
         order: row.get::<i16, _>("order_index") as u16,
@@ -312,10 +359,18 @@ fn map_row_to_module(row: sqlx::postgres::PgRow) -> CourseModule {
 
 fn map_row_to_lecturer_course_assignment(row: sqlx::postgres::PgRow) -> LecturerCourseAssignment {
     LecturerCourseAssignment {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("lecturer_id").into_bytes())),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("course_id").into_bytes())),
-        semester_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("semester_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
+        )),
+        course_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("course_id").into_bytes(),
+        )),
+        semester_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("semester_id").into_bytes(),
+        )),
         role: row.get("role"),
         assigned_at: row.get("assigned_at"),
         created_at: row.get("created_at"),

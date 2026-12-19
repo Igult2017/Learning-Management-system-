@@ -1,35 +1,56 @@
 //! Finance and Payment Services
 
 use crate::common::{
-    EntityId, Money, Percentage, Pagination, Sort, PaginatedResult, FeeStructureListParams, FeeStructureFilters, InvoiceListParams, InvoiceFilters, PaymentListParams, PaymentFilters, AccountListParams, AccountFilters, ReceiptListParams, ReceiptFilters,
-    ExportFormat,
-    FeeStructure, Invoice, StudentAccount, AccountStatus, FeeType, PaymentStatus, PaymentMethod, Payment, Receipt,
+    AccountFilters, AccountListParams, AccountStatus, EntityId, ExportFormat, FeeStructure,
+    FeeStructureFilters, FeeStructureListParams, FeeType, Invoice, InvoiceFilters,
+    InvoiceListParams, Money, PaginatedResult, Pagination, Payment, PaymentFilters,
+    PaymentListParams, PaymentMethod, PaymentStatus, Percentage, Receipt, ReceiptFilters,
+    ReceiptListParams, Sort, StudentAccount,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Finance Service
 #[async_trait]
 pub trait FinanceService: Send + Sync {
-    async fn create_fee_structure(&self, cmd: CreateFeeStructureCommand) -> DomainResult<FeeStructure>;
+    async fn create_fee_structure(
+        &self,
+        cmd: CreateFeeStructureCommand,
+    ) -> DomainResult<FeeStructure>;
     async fn get_fee_structure(&self, id: EntityId) -> DomainResult<FeeStructure>;
-    async fn update_fee_structure(&self, id: EntityId, cmd: UpdateFeeStructureCommand) -> DomainResult<FeeStructure>;
+    async fn update_fee_structure(
+        &self,
+        id: EntityId,
+        cmd: UpdateFeeStructureCommand,
+    ) -> DomainResult<FeeStructure>;
     async fn delete_fee_structure(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_fee_structures(&self, params: FeeStructureListParams) -> DomainResult<PaginatedResult<FeeStructure>>;
+    async fn list_fee_structures(
+        &self,
+        params: FeeStructureListParams,
+    ) -> DomainResult<PaginatedResult<FeeStructure>>;
     async fn generate_invoices(&self, cmd: GenerateInvoicesCommand) -> DomainResult<Vec<Invoice>>;
     async fn get_invoice(&self, id: EntityId) -> DomainResult<Invoice>;
-    async fn list_invoices(&self, params: InvoiceListParams) -> DomainResult<PaginatedResult<Invoice>>;
+    async fn list_invoices(
+        &self,
+        params: InvoiceListParams,
+    ) -> DomainResult<PaginatedResult<Invoice>>;
     async fn record_payment(&self, cmd: RecordPaymentCommand) -> DomainResult<Payment>;
     async fn get_payment(&self, id: EntityId) -> DomainResult<Payment>;
-    async fn list_payments(&self, params: PaymentListParams) -> DomainResult<PaginatedResult<Payment>>;
+    async fn list_payments(
+        &self,
+        params: PaymentListParams,
+    ) -> DomainResult<PaginatedResult<Payment>>;
     async fn get_student_account(&self, student_id: EntityId) -> DomainResult<StudentAccount>;
     async fn get_student_balance(&self, student_id: EntityId) -> DomainResult<Money>;
     async fn get_outstanding_invoices(&self, student_id: EntityId) -> DomainResult<Vec<Invoice>>;
     async fn generate_receipt(&self, payment_id: EntityId) -> DomainResult<Receipt>;
     async fn get_receipt(&self, id: EntityId) -> DomainResult<Receipt>;
     async fn apply_fee_waiver(&self, cmd: ApplyFeeWaiverCommand) -> DomainResult<()>;
-    async fn get_financial_report(&self, params: FinancialReportParams) -> DomainResult<FinancialReport>;
+    async fn get_financial_report(
+        &self,
+        params: FinancialReportParams,
+    ) -> DomainResult<FinancialReport>;
     async fn export_financial_data(&self, params: FinancialExportParams) -> DomainResult<Vec<u8>>;
     async fn process_refund(&self, cmd: ProcessRefundCommand) -> DomainResult<Payment>;
 }
@@ -166,4 +187,3 @@ pub struct PaymentMethodBreakdown {
     pub total_amount: Money,
     pub percentage: f32,
 }
-

@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::examination::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List examinations
@@ -38,7 +34,10 @@ pub async fn get_examination(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let exam = state.examination_service.get_examination_with_details(id.into()).await?
+    let exam = state
+        .examination_service
+        .get_examination_with_details(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Examination not found".into()))?;
     Ok(Json(ApiResponse::success(exam)))
 }
@@ -68,7 +67,10 @@ pub async fn update_examination(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let exam = state.examination_service.update_examination(id.into(), cmd).await?;
+    let exam = state
+        .examination_service
+        .update_examination(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(exam)))
 }
 
@@ -82,7 +84,10 @@ pub async fn delete_examination(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.examination_service.delete_examination(id.into()).await?;
+    state
+        .examination_service
+        .delete_examination(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -96,7 +101,10 @@ pub async fn publish_examination(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let exam = state.examination_service.publish_examination(id.into()).await?;
+    let exam = state
+        .examination_service
+        .publish_examination(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(exam)))
 }
 
@@ -110,7 +118,10 @@ pub async fn cancel_examination(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let exam = state.examination_service.cancel_examination(id.into()).await?;
+    let exam = state
+        .examination_service
+        .cancel_examination(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(exam)))
 }
 
@@ -141,7 +152,10 @@ pub async fn update_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let question = state.examination_service.update_question(question_id.into(), cmd).await?;
+    let question = state
+        .examination_service
+        .update_question(question_id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(question)))
 }
 
@@ -156,7 +170,10 @@ pub async fn delete_question(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.examination_service.delete_question(question_id.into()).await?;
+    state
+        .examination_service
+        .delete_question(question_id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -171,7 +188,10 @@ pub async fn reorder_questions(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.examination_service.reorder_questions(id.into(), cmd.question_ids).await?;
+    state
+        .examination_service
+        .reorder_questions(id.into(), cmd.question_ids)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -227,7 +247,10 @@ pub async fn auto_submit(
     ValidatedPath(attempt_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<ExaminationAttempt>>> {
     // System auto-submit
-    let attempt = state.examination_service.auto_submit_attempt(attempt_id.into()).await?;
+    let attempt = state
+        .examination_service
+        .auto_submit_attempt(attempt_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(attempt)))
 }
 
@@ -237,7 +260,10 @@ pub async fn get_attempt(
     auth_user: AuthUser,
     ValidatedPath(attempt_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<ExaminationAttempt>>> {
-    let attempt = state.examination_service.get_attempt(attempt_id.into()).await?
+    let attempt = state
+        .examination_service
+        .get_attempt(attempt_id.into())
+        .await?
         .ok_or(ApiError::NotFound("Attempt not found".into()))?;
     Ok(Json(ApiResponse::success(attempt)))
 }
@@ -249,9 +275,16 @@ pub async fn get_student_attempts(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(params): ValidatedQuery<AttemptListParams>,
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<ExaminationAttempt>>>> {
-    let attempts = state.examination_service.get_student_attempts(auth_user.id, id.into()).await?;
+    let attempts = state
+        .examination_service
+        .get_student_attempts(auth_user.id, id.into())
+        .await?;
     // Convert to paginated
-    Ok(Json(ApiResponse::success(PaginatedResult::new(attempts, 0, Pagination::default()))))
+    Ok(Json(ApiResponse::success(PaginatedResult::new(
+        attempts,
+        0,
+        Pagination::default(),
+    ))))
 }
 
 /// Get examination attempts
@@ -265,7 +298,10 @@ pub async fn get_examination_attempts(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let attempts = state.examination_service.get_examination_attempts(id.into(), params).await?;
+    let attempts = state
+        .examination_service
+        .get_examination_attempts(id.into(), params)
+        .await?;
     Ok(Json(ApiResponse::success(attempts)))
 }
 
@@ -309,7 +345,10 @@ pub async fn get_statistics(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let stats = state.examination_service.get_examination_statistics(id.into()).await?;
+    let stats = state
+        .examination_service
+        .get_examination_statistics(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(stats)))
 }
 
@@ -325,7 +364,10 @@ pub async fn extend_time(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let attempt = state.examination_service.extend_attempt_time(attempt_id.into(), cmd.additional_minutes).await?;
+    let attempt = state
+        .examination_service
+        .extend_attempt_time(attempt_id.into(), cmd.additional_minutes)
+        .await?;
     Ok(Json(ApiResponse::success(attempt)))
 }
 
@@ -336,13 +378,16 @@ pub async fn get_availability(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<AvailabilityInfo>>> {
-    let info = state.examination_service.is_examination_available(id.into(), student_id.into()).await?;
+    let info = state
+        .examination_service
+        .is_examination_available(id.into(), student_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(info)))
 }
 
+use domain::value_objects::EntityId;
 /// Reorder questions command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderQuestionsCommand {

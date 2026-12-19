@@ -1,25 +1,22 @@
 //! Application Queries - Read operations
 
 use crate::common::{
-    EntityId, CourseListParams, AssignmentListParams, ExaminationListParams, StudentListParams,
-    CalendarParams, AttendanceDateRangeParams, NotificationListParams, FileListParams,
-    FeeStructureListParams, InvoiceListParams, PaymentListParams, AccountListParams,
-    ReceiptListParams, AuditLogListParams, UserListParams, StudentFilters, LecturerFilters,
-    FacultyFilters, DepartmentFilters, ProgramFilters, CourseFilters, EnrollmentFilters,
-    QuizFilters, QuizAttemptFilters, QuestionBankFilters, DeadlineFilters, ExtensionFilters,
-    AttendanceFilters, NotificationFilters, InvoiceFilters, PaymentFilters, AccountFilters,
-    ReceiptFilters, AuditLogFilters, FileFilters, UserFilters, Pagination, Sort,
-    PaginatedResult, Transcript, StudentProgress, StudentGrade, DeadlineInfo, AcademicCalendar,
-    StudentAccount,
-    Student, Course, Assignment, Examination, Quiz,
-    AttendanceRecord, Invoice, Notification, StoredFile,
-    CourseEnrollment, Lecturer, Department, Faculty,
-    AcademicEvent, Deadline, FeeStructure, Payment, Receipt,
-    NotificationChannel, NotificationType, FileType,
-    AcademicYear, Semester, User,
+    AcademicCalendar, AcademicEvent, AcademicYear, AccountFilters, AccountListParams, Assignment,
+    AssignmentListParams, AttendanceDateRangeParams, AttendanceFilters, AttendanceRecord,
+    AuditLogFilters, AuditLogListParams, CalendarParams, Course, CourseEnrollment, CourseFilters,
+    CourseListParams, Deadline, DeadlineFilters, DeadlineInfo, Department, DepartmentFilters,
+    EnrollmentFilters, EntityId, Examination, ExaminationListParams, ExtensionFilters, Faculty,
+    FacultyFilters, FeeStructure, FeeStructureListParams, FileFilters, FileListParams, FileType,
+    Invoice, InvoiceFilters, InvoiceListParams, Lecturer, LecturerFilters, Notification,
+    NotificationChannel, NotificationFilters, NotificationListParams, NotificationType,
+    PaginatedResult, Pagination, Payment, PaymentFilters, PaymentListParams, ProgramFilters,
+    QuestionBankFilters, Quiz, QuizAttemptFilters, QuizFilters, Receipt, ReceiptFilters,
+    ReceiptListParams, Semester, Sort, StoredFile, Student, StudentAccount, StudentFilters,
+    StudentGrade, StudentListParams, StudentProgress, Transcript, User, UserFilters,
+    UserListParams,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
+use domain::errors::{DomainError, DomainResult};
 use serde::{Deserialize, Serialize};
 
 /// Query trait

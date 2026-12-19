@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::faculty::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List faculties
@@ -48,7 +44,10 @@ pub async fn get_faculty(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Faculty>>> {
-    let faculty = state.faculty_service.get_faculty(id.into()).await?
+    let faculty = state
+        .faculty_service
+        .get_faculty(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Faculty not found".into()))?;
     Ok(Json(ApiResponse::success(faculty)))
 }
@@ -88,7 +87,10 @@ pub async fn get_departments(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<FacultyWithDepartments>>> {
-    let faculty = state.faculty_service.get_faculty_with_departments(id.into()).await?
+    let faculty = state
+        .faculty_service
+        .get_faculty_with_departments(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Faculty not found".into()))?;
     Ok(Json(ApiResponse::success(faculty)))
 }

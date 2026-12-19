@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::course::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// Create lesson
@@ -34,7 +30,10 @@ pub async fn get_lesson(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Lesson>>> {
-    let lesson = state.lesson_service.get_lesson(id.into()).await?
+    let lesson = state
+        .lesson_service
+        .get_lesson(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Lesson not found".into()))?;
     Ok(Json(ApiResponse::success(lesson)))
 }
@@ -45,7 +44,10 @@ pub async fn get_lesson_content(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<LessonContent>>> {
-    let content = state.lesson_service.get_lesson_with_content(id.into()).await?
+    let content = state
+        .lesson_service
+        .get_lesson_with_content(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Lesson not found".into()))?;
     Ok(Json(ApiResponse::success(content)))
 }
@@ -90,7 +92,10 @@ pub async fn reorder_lessons(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.lesson_service.reorder_lessons(module_id.into(), cmd.lesson_ids).await?;
+    state
+        .lesson_service
+        .reorder_lessons(module_id.into(), cmd.lesson_ids)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -114,7 +119,10 @@ pub async fn get_module_lessons(
     auth_user: AuthUser,
     ValidatedPath(module_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<Lesson>>>> {
-    let lessons = state.lesson_service.get_module_lessons(module_id.into()).await?;
+    let lessons = state
+        .lesson_service
+        .get_module_lessons(module_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(lessons)))
 }
 
@@ -129,7 +137,10 @@ pub async fn complete_lesson(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let progress = state.lesson_service.complete_lesson(auth_user.id, id.into()).await?;
+    let progress = state
+        .lesson_service
+        .complete_lesson(auth_user.id, id.into())
+        .await?;
     Ok(Json(ApiResponse::success(progress)))
 }
 
@@ -140,17 +151,22 @@ pub async fn get_student_progress(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<LessonProgress>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::LessonRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::LessonRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let progress = state.lesson_service.get_student_progress(student_id.into(), id.into()).await?;
+    let progress = state
+        .lesson_service
+        .get_student_progress(student_id.into(), id.into())
+        .await?;
     Ok(Json(ApiResponse::success(progress)))
 }
 
+use domain::value_objects::EntityId;
 /// Reorder lessons command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderLessonsCommand {

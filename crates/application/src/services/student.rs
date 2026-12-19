@@ -1,13 +1,13 @@
 //! Student Management Services
 
 use crate::common::{
-    RegistrationNumber, EntityId, Grade, GradeLetter, Percentage, Pagination, Sort, TimeRange, PaginatedResult, EnrollmentStatus,
-    Transcript,
-    Student, CourseEnrollment, StudentStatus, Gender, EmergencyContact,
+    CourseEnrollment, EmergencyContact, EnrollmentStatus, EntityId, Gender, Grade, GradeLetter,
+    PaginatedResult, Pagination, Percentage, RegistrationNumber, Sort, Student, StudentStatus,
+    TimeRange, Transcript,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Student list params
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -62,16 +62,42 @@ pub trait StudentService: Send + Sync {
     async fn create_student(&self, cmd: CreateStudentCommand) -> DomainResult<Student>;
     async fn get_student(&self, id: EntityId) -> DomainResult<Student>;
     async fn get_student_by_user_id(&self, user_id: EntityId) -> DomainResult<Student>;
-    async fn get_student_by_registration(&self, reg_number: &RegistrationNumber) -> DomainResult<Student>;
-    async fn update_student(&self, id: EntityId, cmd: UpdateStudentCommand) -> DomainResult<Student>;
+    async fn get_student_by_registration(
+        &self,
+        reg_number: &RegistrationNumber,
+    ) -> DomainResult<Student>;
+    async fn update_student(
+        &self,
+        id: EntityId,
+        cmd: UpdateStudentCommand,
+    ) -> DomainResult<Student>;
     async fn delete_student(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_students(&self, params: StudentListParams) -> DomainResult<PaginatedResult<Student>>;
+    async fn list_students(
+        &self,
+        params: StudentListParams,
+    ) -> DomainResult<PaginatedResult<Student>>;
     async fn enroll_student(&self, cmd: EnrollStudentCommand) -> DomainResult<CourseEnrollment>;
-    async fn drop_student(&self, enrollment_id: EntityId, reason: String) -> DomainResult<CourseEnrollment>;
-    async fn get_student_enrollments(&self, student_id: EntityId, semester_id: Option<EntityId>) -> DomainResult<Vec<CourseEnrollment>>;
+    async fn drop_student(
+        &self,
+        enrollment_id: EntityId,
+        reason: String,
+    ) -> DomainResult<CourseEnrollment>;
+    async fn get_student_enrollments(
+        &self,
+        student_id: EntityId,
+        semester_id: Option<EntityId>,
+    ) -> DomainResult<Vec<CourseEnrollment>>;
     async fn get_student_transcript(&self, student_id: EntityId) -> DomainResult<Transcript>;
-    async fn get_student_progress(&self, student_id: EntityId, course_id: EntityId) -> DomainResult<StudentProgress>;
-    async fn update_student_status(&self, id: EntityId, status: StudentStatus) -> DomainResult<Student>;
+    async fn get_student_progress(
+        &self,
+        student_id: EntityId,
+        course_id: EntityId,
+    ) -> DomainResult<StudentProgress>;
+    async fn update_student_status(
+        &self,
+        id: EntityId,
+        status: StudentStatus,
+    ) -> DomainResult<Student>;
 }
 
 /// Student commands
@@ -109,6 +135,3 @@ pub struct EnrollStudentCommand {
     pub course_id: EntityId,
     pub semester_id: EntityId,
 }
-
-
-

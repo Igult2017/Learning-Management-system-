@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::course::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List announcements
@@ -24,7 +20,10 @@ pub async fn list_announcements(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let announcements = state.announcement_service.list_announcements(params).await?;
+    let announcements = state
+        .announcement_service
+        .list_announcements(params)
+        .await?;
     Ok(Json(ApiResponse::success(announcements)))
 }
 
@@ -34,7 +33,10 @@ pub async fn get_announcement(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<CourseAnnouncement>>> {
-    let announcement = state.announcement_service.get_announcement(id.into()).await?
+    let announcement = state
+        .announcement_service
+        .get_announcement(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Announcement not found".into()))?;
     Ok(Json(ApiResponse::success(announcement)))
 }
@@ -50,7 +52,10 @@ pub async fn create_announcement(
     }
 
     let announcement = state.announcement_service.create_announcement(cmd).await?;
-    Ok((StatusCode::CREATED, Json(ApiResponse::success(announcement))))
+    Ok((
+        StatusCode::CREATED,
+        Json(ApiResponse::success(announcement)),
+    ))
 }
 
 /// Update announcement
@@ -64,7 +69,10 @@ pub async fn update_announcement(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let announcement = state.announcement_service.update_announcement(id.into(), cmd).await?;
+    let announcement = state
+        .announcement_service
+        .update_announcement(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(announcement)))
 }
 
@@ -78,7 +86,10 @@ pub async fn delete_announcement(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.announcement_service.delete_announcement(id.into()).await?;
+    state
+        .announcement_service
+        .delete_announcement(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -92,7 +103,10 @@ pub async fn publish_announcement(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let announcement = state.announcement_service.publish_announcement(id.into()).await?;
+    let announcement = state
+        .announcement_service
+        .publish_announcement(id.into())
+        .await?;
     Ok(Json(ApiResponse::success(announcement)))
 }
 
@@ -103,18 +117,25 @@ pub async fn get_course_announcements(
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(params): ValidatedQuery<Pagination>,
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<CourseAnnouncement>>>> {
-    let announcements = state.announcement_service.get_course_announcements(course_id.into()).await?;
+    let announcements = state
+        .announcement_service
+        .get_course_announcements(course_id.into())
+        .await?;
     // Convert to paginated
-    Ok(Json(ApiResponse::success(PaginatedResult::new(announcements, 0, Pagination::default()))))
+    Ok(Json(ApiResponse::success(PaginatedResult::new(
+        announcements,
+        0,
+        Pagination::default(),
+    ))))
 }
 
 // Announcement list params
 use api_common::pagination::Pagination;
 use api_common::responses::ApiResponse;
 use application::services::course::*;
-use serde::{Deserialize, Serialize};
 use domain::errors::{DomainError, DomainResult};
 use domain::value_objects::EntityId;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AnnouncementListParams {

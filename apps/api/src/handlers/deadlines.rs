@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::deadline::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List deadlines
@@ -34,7 +30,10 @@ pub async fn get_deadline(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Deadline>>> {
-    let deadline = state.deadline_service.get_deadline(id.into()).await?
+    let deadline = state
+        .deadline_service
+        .get_deadline(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Deadline not found".into()))?;
     Ok(Json(ApiResponse::success(deadline)))
 }
@@ -64,7 +63,10 @@ pub async fn update_deadline(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let deadline = state.deadline_service.update_deadline(id.into(), cmd).await?;
+    let deadline = state
+        .deadline_service
+        .update_deadline(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(deadline)))
 }
 
@@ -89,11 +91,16 @@ pub async fn get_upcoming(
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(days): ValidatedQuery<u32>,
 ) -> ApiResult<Json<ApiResponse<Vec<DeadlineInfo>>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::DeadlineRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::DeadlineRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let deadlines = state.deadline_service.get_upcoming_deadlines(student_id.into(), days.0).await?;
+    let deadlines = state
+        .deadline_service
+        .get_upcoming_deadlines(student_id.into(), days.0)
+        .await?;
     Ok(Json(ApiResponse::success(deadlines)))
 }
 
@@ -103,7 +110,10 @@ pub async fn get_course_deadlines(
     auth_user: AuthUser,
     ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<DeadlineInfo>>>> {
-    let deadlines = state.deadline_service.get_course_deadlines(course_id.into()).await?;
+    let deadlines = state
+        .deadline_service
+        .get_course_deadlines(course_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(deadlines)))
 }
 
@@ -128,7 +138,10 @@ pub async fn approve_extension(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let extension = state.deadline_service.approve_extension(extension_id.into(), auth_user.id).await?;
+    let extension = state
+        .deadline_service
+        .approve_extension(extension_id.into(), auth_user.id)
+        .await?;
     Ok(Json(ApiResponse::success(extension)))
 }
 
@@ -143,7 +156,10 @@ pub async fn reject_extension(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let extension = state.deadline_service.reject_extension(extension_id.into(), auth_user.id, cmd.reason).await?;
+    let extension = state
+        .deadline_service
+        .reject_extension(extension_id.into(), auth_user.id, cmd.reason)
+        .await?;
     Ok(Json(ApiResponse::success(extension)))
 }
 
@@ -159,12 +175,16 @@ pub async fn get_pending_extensions(
 
     let extensions = state.deadline_service.get_pending_extensions(None).await?;
     // Convert to paginated
-    Ok(Json(ApiResponse::success(PaginatedResult::new(extensions, 0, Pagination::default()))))
+    Ok(Json(ApiResponse::success(PaginatedResult::new(
+        extensions,
+        0,
+        Pagination::default(),
+    ))))
 }
 
+use domain::value_objects::EntityId;
 /// Reject extension command
 use serde::{Deserialize, Serialize};
-use domain::value_objects::EntityId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RejectExtensionCommand {

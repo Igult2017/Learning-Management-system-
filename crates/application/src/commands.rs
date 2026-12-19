@@ -1,38 +1,34 @@
 //! Application Commands - Command pattern for write operations
 
-use crate::services::*;
 use crate::common::{
-    EntityId,
-    Percentage, Money, CourseCode, CreditHours, RegistrationNumber, EmployeeNumber,
-    Email, PasswordHash, PhoneNumber,
-    UserRole, UserStatus, EnrollmentStatus, AcademicYearStatus, SemesterType,
-    CourseStatus, CourseType, CourseLevel, AssignmentStatus, SubmissionStatus,
-    ExaminationStatus, AttemptStatus, QuizStatus, QuestionType, AttendanceStatus,
-    FeeType, PaymentStatus, PaymentMethod, DeadlineType, NotificationType,
-    FileType, QuizType, AssignmentType, DegreeType,
-    AcademicTitle, ResultApprovalStatus, GradeLetter, Grade,
-    CalendarEventType, DeadlineExtensionStatus, QuestionDifficulty, MaterialType,
-    LessonProgressStatus, AccountStatus, FacultyStatus, ProgramType,
-    DomainEmploymentStatus,
+    AcademicTitle, AcademicYearStatus, AccountStatus, AssignmentStatus, AssignmentType,
+    AttemptStatus, AttendanceStatus, CalendarEventType, CourseCode, CourseLevel, CourseStatus,
+    CourseType, CreditHours, DeadlineExtensionStatus, DeadlineType, DegreeType,
+    DomainEmploymentStatus, Email, EmployeeNumber, EnrollmentStatus, EntityId, ExaminationStatus,
+    FacultyStatus, FeeType, FileType, Grade, GradeLetter, LessonProgressStatus, MaterialType,
+    Money, NotificationType, PasswordHash, PaymentMethod, PaymentStatus, Percentage, PhoneNumber,
+    ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, RegistrationNumber,
+    ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
 };
-use domain::errors::{DomainError, DomainResult};
+use crate::services::*;
 use async_trait::async_trait;
+use domain::errors::{DomainError, DomainResult};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 // Re-export command types from services
-pub use crate::services::auth::*;
-pub use crate::services::student::*;
-pub use crate::services::lecturer::*;
-pub use crate::services::course::*;
 pub use crate::services::assignment::*;
-pub use crate::services::examination::*;
-pub use crate::services::deadline::*;
-pub use crate::services::grade::*;
 pub use crate::services::attendance::*;
-pub use crate::services::finance::*;
-pub use crate::services::notification::*;
+pub use crate::services::auth::*;
+pub use crate::services::course::*;
+pub use crate::services::deadline::*;
+pub use crate::services::examination::*;
 pub use crate::services::file::*;
+pub use crate::services::finance::*;
+pub use crate::services::grade::*;
+pub use crate::services::lecturer::*;
+pub use crate::services::notification::*;
+pub use crate::services::student::*;
 
 /// Command bus for dispatching commands
 #[async_trait]
@@ -71,7 +67,7 @@ pub mod handlers {
 
     // Auth command handlers would be implemented here
     // Each handler would implement CommandHandler<C, R>
-    
+
     #[async_trait]
     pub trait CommandHandler<C, R>: Send + Sync
     where

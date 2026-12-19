@@ -1,6 +1,9 @@
 //! Application Settings
 
-use figment::{Figment, providers::{Env, Format, Yaml}};
+use figment::{
+    providers::{Env, Format, Yaml},
+    Figment,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -112,8 +115,8 @@ impl Default for AuthConfig {
     fn default() -> Self {
         Self {
             jwt_secret: "change-me-in-production-use-strong-random-secret".to_string(),
-            jwt_expiration: 86400,        // 24 hours
-            refresh_expiration: 604800,   // 7 days
+            jwt_expiration: 86400,      // 24 hours
+            refresh_expiration: 604800, // 7 days
             max_failed_attempts: 5,
             lockout_duration_minutes: 15,
             password_min_length: 8,
@@ -127,12 +130,24 @@ impl AuthConfig {
     pub fn from_env() -> anyhow::Result<Self> {
         Ok(Self {
             jwt_secret: std::env::var("JWT_SECRET").unwrap_or_else(|_| "change-me".into()),
-            jwt_expiration: std::env::var("JWT_EXPIRATION").unwrap_or("86400".to_string()).parse()?,
-            refresh_expiration: std::env::var("REFRESH_EXPIRATION").unwrap_or("604800".to_string()).parse()?,
-            max_failed_attempts: std::env::var("MAX_FAILED_ATTEMPTS").unwrap_or("5".to_string()).parse()?,
-            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION").unwrap_or("15".to_string()).parse()?,
-            password_min_length: std::env::var("PASSWORD_MIN_LENGTH").unwrap_or("8".to_string()).parse()?,
-            require_email_verification: std::env::var("REQUIRE_EMAIL_VERIFICATION").unwrap_or("true".to_string()).parse()?,
+            jwt_expiration: std::env::var("JWT_EXPIRATION")
+                .unwrap_or("86400".to_string())
+                .parse()?,
+            refresh_expiration: std::env::var("REFRESH_EXPIRATION")
+                .unwrap_or("604800".to_string())
+                .parse()?,
+            max_failed_attempts: std::env::var("MAX_FAILED_ATTEMPTS")
+                .unwrap_or("5".to_string())
+                .parse()?,
+            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION")
+                .unwrap_or("15".to_string())
+                .parse()?,
+            password_min_length: std::env::var("PASSWORD_MIN_LENGTH")
+                .unwrap_or("8".to_string())
+                .parse()?,
+            require_email_verification: std::env::var("REQUIRE_EMAIL_VERIFICATION")
+                .unwrap_or("true".to_string())
+                .parse()?,
             cookie_secret: std::env::var("COOKIE_SECRET").unwrap_or_else(|_| "secret".into()),
         })
     }

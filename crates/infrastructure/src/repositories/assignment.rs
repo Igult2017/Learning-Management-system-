@@ -1,15 +1,15 @@
 //! Assignment Repository Implementation
 
 use crate::database::Pagination;
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
 use sqlx::PgPool;
-use async_trait::async_trait;
 
 /// Assignment Repository Implementation
 pub struct AssignmentRepositoryImpl {
@@ -75,7 +75,10 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
         Ok(row.map(map_row_to_assignment))
     }
 
-    async fn get_with_details(&self, id: EntityId) -> DomainResult<Option<domain::AssignmentDetails>> {
+    async fn get_with_details(
+        &self,
+        id: EntityId,
+    ) -> DomainResult<Option<domain::AssignmentDetails>> {
         let assignment = self.get_by_id(id).await?;
         if let Some(assignment) = assignment {
             let attachments = self.get_attachments(id).await?;
@@ -138,7 +141,10 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
         Ok(())
     }
 
-    async fn list(&self, params: super::AssignmentListParams) -> DomainResult<domain::PaginatedResult<Assignment>> {
+    async fn list(
+        &self,
+        params: super::AssignmentListParams,
+    ) -> DomainResult<domain::PaginatedResult<Assignment>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -146,7 +152,7 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
             r#"
             SELECT id, course_id, lecturer_id, title, description, instructions, max_score, weight, status, release_date, due_date, late_deadline, grace_period_minutes, late_penalty_per_day, allowed_file_types, max_file_size_mb, max_submission_attempts, allow_resubmission, resubmission_deadline, plagiarism_check, grade_publish_date, is_group_assignment, max_group_size, created_at, updated_at
             FROM assignments
-            "#
+            "#,
         );
 
         let mut conditions = Vec::new();
@@ -154,7 +160,10 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
 
         if let Some(search) = &params.filters.search {
             param_count += 1;
-            conditions.push(format!("(title ILIKE ${} OR description ILIKE ${})", param_count, param_count));
+            conditions.push(format!(
+                "(title ILIKE ${} OR description ILIKE ${})",
+                param_count, param_count
+            ));
         }
         if let Some(course_id) = &params.filters.course_id {
             param_count += 1;
@@ -185,19 +194,26 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
         query.push_str(" ORDER BY created_at DESC");
         query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
 
-        let rows = sqlx::query(&query)
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = sqlx::query(&query).fetch_all(&self.pool).await?;
 
         let items: Vec<Assignment> = rows.into_iter().map(map_row_to_assignment).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(
-            &format!("SELECT COUNT(*) FROM assignments {}", if conditions.is_empty() { "" } else { &format!("WHERE {}", conditions.join(" AND ")) })
-        )
+        let total = sqlx::query_scalar::<_, i64>(&format!(
+            "SELECT COUNT(*) FROM assignments {}",
+            if conditions.is_empty() {
+                ""
+            } else {
+                &format!("WHERE {}", conditions.join(" AND "))
+            }
+        ))
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(domain::PaginatedResult::new(items, total as u64, params.pagination))
+        Ok(domain::PaginatedResult::new(
+            items,
+            total as u64,
+            params.pagination,
+        ))
     }
 
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Assignment>> {
@@ -230,7 +246,10 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
 }
 
 impl AssignmentRepositoryImpl {
-    async fn get_attachments(&self, assignment_id: EntityId) -> DomainResult<Vec<AssignmentAttachment>> {
+    async fn get_attachments(
+        &self,
+        assignment_id: EntityId,
+    ) -> DomainResult<Vec<AssignmentAttachment>> {
         let rows = sqlx::query!(
             r#"
             SELECT id, assignment_id, file_name, file_url, file_size, mime_type, uploaded_by, created_at
@@ -247,7 +266,7 @@ impl AssignmentRepositoryImpl {
     async fn get_submission_count(&self, assignment_id: EntityId) -> DomainResult<u32> {
         let count = sqlx::query_scalar::<_, i64>(
             "SELECT COUNT(*) FROM assignment_submissions WHERE assignment_id = $1",
-            assignment_id.0 as uuid::Uuid
+            assignment_id.0 as uuid::Uuid,
         )
         .fetch_one(&self.pool)
         .await?;
@@ -277,9 +296,15 @@ impl AssignmentRepositoryImpl {
 
 fn map_row_to_assignment(row: sqlx::postgres::PgRow) -> Assignment {
     Assignment {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("course_id").into_bytes())),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("lecturer_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        course_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("course_id").into_bytes(),
+        )),
+        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
+        )),
         title: row.get("title"),
         description: row.get("description"),
         instructions: row.get("instructions"),
@@ -290,7 +315,8 @@ fn map_row_to_assignment(row: sqlx::postgres::PgRow) -> Assignment {
         due_date: row.get("due_date"),
         late_deadline: row.get("late_deadline"),
         grace_period_minutes: row.get::<i32, _>("grace_period_minutes") as u32,
-        late_penalty_per_day: Percentage::new(row.get::<i16, _>("late_penalty_per_day") as u8).unwrap(),
+        late_penalty_per_day: Percentage::new(row.get::<i16, _>("late_penalty_per_day") as u8)
+            .unwrap(),
         allowed_file_types: row.get("allowed_file_types"),
         max_file_size_mb: row.get::<i32, _>("max_file_size_mb") as u32,
         max_submission_attempts: row.get::<i16, _>("max_submission_attempts") as u8,
@@ -307,13 +333,19 @@ fn map_row_to_assignment(row: sqlx::postgres::PgRow) -> Assignment {
 
 fn map_row_to_attachment(row: sqlx::postgres::PgRow) -> AssignmentAttachment {
     AssignmentAttachment {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        assignment_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("assignment_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        assignment_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("assignment_id").into_bytes(),
+        )),
         file_name: row.get("file_name"),
         file_url: row.get("file_url"),
         file_size: row.get::<i64, _>("file_size") as u64,
         mime_type: row.get("mime_type"),
-        uploaded_by: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("uploaded_by").into_bytes())),
+        uploaded_by: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("uploaded_by").into_bytes(),
+        )),
         created_at: row.get("created_at"),
     }
 }

@@ -1,15 +1,16 @@
 //! Assignment Management Services
 
 use crate::common::{
-    EntityId, Percentage, Pagination, Sort, AssignmentListParams, AssignmentFilters, SubmissionListParams, SubmissionFilters, PaginatedResult,
-    DeadlineExtension,
+    AssignmentFilters, AssignmentListParams, DeadlineExtension, EntityId, PaginatedResult,
+    Pagination, Percentage, Sort, SubmissionFilters, SubmissionListParams,
 };
-use domain::{
-    Assignment, AssignmentAttachment, AssignmentSubmission, SubmissionStatus, SubmissionFile, AssignmentType, AssignmentStatus,
-};
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
+use domain::{
+    Assignment, AssignmentAttachment, AssignmentStatus, AssignmentSubmission, AssignmentType,
+    SubmissionFile, SubmissionStatus,
+};
 
 /// Assignment Service
 #[async_trait]
@@ -17,27 +18,56 @@ pub trait AssignmentService: Send + Sync {
     async fn create_assignment(&self, cmd: CreateAssignmentCommand) -> DomainResult<Assignment>;
     async fn get_assignment(&self, id: EntityId) -> DomainResult<Assignment>;
     async fn get_assignment_with_details(&self, id: EntityId) -> DomainResult<AssignmentDetails>;
-    async fn update_assignment(&self, id: EntityId, cmd: UpdateAssignmentCommand) -> DomainResult<Assignment>;
+    async fn update_assignment(
+        &self,
+        id: EntityId,
+        cmd: UpdateAssignmentCommand,
+    ) -> DomainResult<Assignment>;
     async fn delete_assignment(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_assignments(&self, params: AssignmentListParams) -> DomainResult<PaginatedResult<Assignment>>;
+    async fn list_assignments(
+        &self,
+        params: AssignmentListParams,
+    ) -> DomainResult<PaginatedResult<Assignment>>;
     async fn publish_assignment(&self, id: EntityId) -> DomainResult<Assignment>;
     async fn close_assignment(&self, id: EntityId) -> DomainResult<Assignment>;
-    async fn add_attachment(&self, cmd: AddAttachmentCommand) -> DomainResult<AssignmentAttachment>;
+    async fn add_attachment(&self, cmd: AddAttachmentCommand)
+        -> DomainResult<AssignmentAttachment>;
     async fn remove_attachment(&self, attachment_id: EntityId) -> DomainResult<()>;
-    async fn submit_assignment(&self, cmd: SubmitAssignmentCommand) -> DomainResult<AssignmentSubmission>;
+    async fn submit_assignment(
+        &self,
+        cmd: SubmitAssignmentCommand,
+    ) -> DomainResult<AssignmentSubmission>;
     async fn get_submission(&self, id: EntityId) -> DomainResult<AssignmentSubmission>;
-    async fn get_student_submissions(&self, student_id: EntityId, assignment_id: EntityId) -> DomainResult<Vec<AssignmentSubmission>>;
-    async fn get_assignment_submissions(&self, assignment_id: EntityId, params: SubmissionListParams) -> DomainResult<PaginatedResult<AssignmentSubmission>>;
-    async fn grade_submission(&self, cmd: GradeSubmissionCommand) -> DomainResult<AssignmentSubmission>;
+    async fn get_student_submissions(
+        &self,
+        student_id: EntityId,
+        assignment_id: EntityId,
+    ) -> DomainResult<Vec<AssignmentSubmission>>;
+    async fn get_assignment_submissions(
+        &self,
+        assignment_id: EntityId,
+        params: SubmissionListParams,
+    ) -> DomainResult<PaginatedResult<AssignmentSubmission>>;
+    async fn grade_submission(
+        &self,
+        cmd: GradeSubmissionCommand,
+    ) -> DomainResult<AssignmentSubmission>;
     async fn publish_grades(&self, assignment_id: EntityId) -> DomainResult<()>;
     async fn extend_deadline(&self, cmd: ExtendDeadlineCommand) -> DomainResult<DeadlineExtension>;
-    async fn get_student_assignment_status(&self, student_id: EntityId, assignment_id: EntityId) -> DomainResult<AssignmentStatusInfo>;
+    async fn get_student_assignment_status(
+        &self,
+        student_id: EntityId,
+        assignment_id: EntityId,
+    ) -> DomainResult<AssignmentStatusInfo>;
 }
 
 /// Assignment Attachment Service
 #[async_trait]
 pub trait AssignmentAttachmentService: Send + Sync {
-    async fn upload_attachment(&self, cmd: UploadAttachmentCommand) -> DomainResult<AssignmentAttachment>;
+    async fn upload_attachment(
+        &self,
+        cmd: UploadAttachmentCommand,
+    ) -> DomainResult<AssignmentAttachment>;
     async fn get_attachment(&self, id: EntityId) -> DomainResult<AssignmentAttachment>;
     async fn delete_attachment(&self, id: EntityId) -> DomainResult<()>;
 }
@@ -90,8 +120,6 @@ pub struct UpdateAssignmentCommand {
     pub status: Option<AssignmentStatus>,
 }
 
-
-
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddAttachmentCommand {
     pub assignment_id: EntityId,
@@ -119,10 +147,16 @@ pub struct SubmissionFileInfo {
     pub mime_type: String,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    serde::Serialize,
+    serde::Deserialize,
+    Debug,
+    Clone,
+    serde::Serialize,
+    serde::Deserialize,
+)]
 pub struct GradeSubmissionCommand {
     pub submission_id: EntityId,
     pub graded_by: EntityId,
@@ -177,4 +211,3 @@ pub struct AssignmentStatusInfo {
     pub max_attempts: u8,
     pub latest_submission: Option<AssignmentSubmission>,
 }
-

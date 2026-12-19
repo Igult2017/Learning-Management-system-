@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::lecturer::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List lecturers
@@ -48,11 +44,16 @@ pub async fn get_lecturer(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Lecturer>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::LecturerRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::LecturerRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let lecturer = state.lecturer_service.get_lecturer(id.into()).await?
+    let lecturer = state
+        .lecturer_service
+        .get_lecturer(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Lecturer not found".into()))?;
     Ok(Json(ApiResponse::success(lecturer)))
 }
@@ -64,11 +65,16 @@ pub async fn update_lecturer(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedJson(cmd): ValidatedJson<UpdateLecturerCommand>,
 ) -> ApiResult<Json<ApiResponse<Lecturer>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::LecturerUpdate) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::LecturerUpdate)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let lecturer = state.lecturer_service.update_lecturer(id.into(), cmd).await?;
+    let lecturer = state
+        .lecturer_service
+        .update_lecturer(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(lecturer)))
 }
 
@@ -93,11 +99,17 @@ pub async fn get_assignments(
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
     ValidatedQuery(params): ValidatedQuery<AssignmentListParams>,
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<LecturerCourseAssignment>>>> {
-    if auth_user.id != id.into() && !state.has_permission(&[auth_user.role], Permission::LecturerRead) {
+    if auth_user.id != id.into()
+        && !state.has_permission(&[auth_user.role], Permission::LecturerRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
     // This would use the course service or assignment service
     // For now return empty
-    Ok(Json(ApiResponse::success(PaginatedResult::new(vec![], 0, params.pagination))))
+    Ok(Json(ApiResponse::success(PaginatedResult::new(
+        vec![],
+        0,
+        params.pagination,
+    ))))
 }

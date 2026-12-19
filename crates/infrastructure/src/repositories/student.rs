@@ -1,15 +1,15 @@
 //! Student Repository Implementation
 
 use crate::database::Pagination;
+use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
-    value_objects::*,
     errors::{DomainError, DomainResult},
+    value_objects::*,
     EntityId,
 };
 use sqlx::PgPool;
-use async_trait::async_trait;
 
 /// Student Repository Implementation
 pub struct StudentRepositoryImpl {
@@ -82,7 +82,10 @@ impl super::StudentRepository for StudentRepositoryImpl {
         Ok(row.map(map_row_to_student))
     }
 
-    async fn get_by_registration(&self, reg_number: &RegistrationNumber) -> DomainResult<Option<Student>> {
+    async fn get_by_registration(
+        &self,
+        reg_number: &RegistrationNumber,
+    ) -> DomainResult<Option<Student>> {
         let row = sqlx::query!(
             r#"
             SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
@@ -130,7 +133,10 @@ impl super::StudentRepository for StudentRepositoryImpl {
         Ok(())
     }
 
-    async fn list(&self, params: super::StudentListParams) -> DomainResult<domain::PaginatedResult<Student>> {
+    async fn list(
+        &self,
+        params: super::StudentListParams,
+    ) -> DomainResult<domain::PaginatedResult<Student>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -138,7 +144,7 @@ impl super::StudentRepository for StudentRepositoryImpl {
             r#"
             SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
             FROM students
-            "#
+            "#,
         );
 
         let mut conditions = Vec::new();
@@ -162,7 +168,10 @@ impl super::StudentRepository for StudentRepositoryImpl {
         }
         if let Some(academic_year_id) = &params.filters.academic_year_id {
             param_count += 1;
-            conditions.push(format!("program_id IN (SELECT id FROM programs WHERE academic_year_id = ${})", param_count));
+            conditions.push(format!(
+                "program_id IN (SELECT id FROM programs WHERE academic_year_id = ${})",
+                param_count
+            ));
         }
         if let Some(semester_type) = &params.filters.semester_type {
             param_count += 1;
@@ -177,19 +186,26 @@ impl super::StudentRepository for StudentRepositoryImpl {
         query.push_str(" ORDER BY registration_number");
         query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
 
-        let rows = sqlx::query(&query)
-            .fetch_all(&self.pool)
-            .await?;
+        let rows = sqlx::query(&query).fetch_all(&self.pool).await?;
 
         let items: Vec<Student> = rows.into_iter().map(map_row_to_student).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(
-            &format!("SELECT COUNT(*) FROM students {}", if conditions.is_empty() { "" } else { &format!("WHERE {}", conditions.join(" AND ")) })
-        )
+        let total = sqlx::query_scalar::<_, i64>(&format!(
+            "SELECT COUNT(*) FROM students {}",
+            if conditions.is_empty() {
+                ""
+            } else {
+                &format!("WHERE {}", conditions.join(" AND "))
+            }
+        ))
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(domain::PaginatedResult::new(items, total as u64, params.pagination))
+        Ok(domain::PaginatedResult::new(
+            items,
+            total as u64,
+            params.pagination,
+        ))
     }
 
     async fn get_by_program(&self, program_id: EntityId) -> DomainResult<Vec<Student>> {
@@ -223,24 +239,44 @@ impl super::StudentRepository for StudentRepositoryImpl {
 
 fn map_row_to_student(row: sqlx::postgres::PgRow) -> Student {
     Student {
-        id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
-        user_id: EntityId::from(uuid::Uuid::from_bytes(row.get::<uuid::Uuid, _>("user_id").into_bytes())),
+        id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("id").into_bytes(),
+        )),
+        user_id: EntityId::from(uuid::Uuid::from_bytes(
+            row.get::<uuid::Uuid, _>("user_id").into_bytes(),
+        )),
         registration_number: RegistrationNumber::new(row.get("registration_number")).unwrap(),
         date_of_birth: row.get("date_of_birth"),
         gender: row.get("gender"),
         nationality: row.get("nationality"),
         address: row.get("address"),
-        emergency_contact: row.get::<Option<String>, _>("emergency_contact_name").map(|name| EmergencyContact {
-            name,
-            relationship: row.get::<Option<String>, _>("emergency_contact_relationship").unwrap_or_default(),
-            phone: PhoneNumber::new(row.get::<Option<String>, _>("emergency_contact_phone").unwrap_or_default()).unwrap(),
-            email: row.get::<Option<String>, _>("emergency_contact_email").and_then(|e| Email::new(e).ok()),
-        }),
+        emergency_contact: row
+            .get::<Option<String>, _>("emergency_contact_name")
+            .map(|name| EmergencyContact {
+                name,
+                relationship: row
+                    .get::<Option<String>, _>("emergency_contact_relationship")
+                    .unwrap_or_default(),
+                phone: PhoneNumber::new(
+                    row.get::<Option<String>, _>("emergency_contact_phone")
+                        .unwrap_or_default(),
+                )
+                .unwrap(),
+                email: row
+                    .get::<Option<String>, _>("emergency_contact_email")
+                    .and_then(|e| Email::new(e).ok()),
+            }),
         admission_date: row.get("admission_date"),
         current_status: row.get("current_status"),
-        program_id: row.get::<Option<uuid::Uuid>, _>("program_id").map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
-        department_id: row.get::<Option<uuid::Uuid>, _>("department_id").map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
-        academic_advisor_id: row.get::<Option<uuid::Uuid>, _>("academic_advisor_id").map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
+        program_id: row
+            .get::<Option<uuid::Uuid>, _>("program_id")
+            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
+        department_id: row
+            .get::<Option<uuid::Uuid>, _>("department_id")
+            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
+        academic_advisor_id: row
+            .get::<Option<uuid::Uuid>, _>("academic_advisor_id")
+            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
     }

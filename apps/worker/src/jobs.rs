@@ -1,16 +1,14 @@
 //! Background Job Definitions
 
 use application::services::{
-    deadline::DeadlineService,
+    announcement::AnnouncementService, deadline::DeadlineService, grade::GradingService,
     notification::NotificationService,
-    grade::GradingService,
-    announcement::AnnouncementService,
 };
+use chrono::{Duration as ChronoDuration, Utc};
 use domain::errors::{DomainError, DomainResult};
 use std::sync::Arc;
 use tokio::time::{interval, Duration, Instant};
-use tracing::{info, error, warn, debug};
-use chrono::{Utc, Duration as ChronoDuration};
+use tracing::{debug, error, info, warn};
 
 /// Trait for background jobs
 #[async_trait::async_trait]
@@ -20,21 +18,30 @@ pub trait BackgroundJob: Send + Sync {
     async fn run_once(&self) -> DomainResult<u32>;
     async fn run(&self) {
         let mut interval = interval(self.interval());
-        info!("Starting job: {} (interval: {:?})", self.name(), self.interval());
-        
+        info!(
+            "Starting job: {} (interval: {:?})",
+            self.name(),
+            self.interval()
+        );
+
         // Run immediately on startup
         match self.run_once().await {
             Ok(count) => info!("{} initial run: {} items processed", self.name(), count),
             Err(e) => error!("{} initial run failed: {}", self.name(), e),
         }
-        
+
         loop {
             interval.tick().await;
             let start = Instant::now();
             match self.run_once().await {
                 Ok(count) => {
                     let elapsed = start.elapsed();
-                    debug!("{} completed in {:?}: {} items processed", self.name(), elapsed, count);
+                    debug!(
+                        "{} completed in {:?}: {} items processed",
+                        self.name(),
+                        elapsed,
+                        count
+                    );
                 }
                 Err(e) => {
                     error!("{} failed: {}", self.name(), e);
@@ -76,13 +83,16 @@ impl BackgroundJob for DeadlineReminderJob {
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
         info!("Processing deadline reminders...");
-        
+
         // Process reminders - returns count of reminders sent
         let count = self.deadline_service.process_reminders().await?;
-        
+
         let elapsed = start.elapsed();
-        info!("Deadline reminders processed in {:?}: {} sent", elapsed, count);
-        
+        info!(
+            "Deadline reminders processed in {:?}: {} sent",
+            elapsed, count
+        );
+
         Ok(count)
     }
 }
@@ -118,12 +128,18 @@ impl BackgroundJob for ExaminationReminderJob {
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
         info!("Processing examination reminders...");
-        
-        let count = self.notification_service.send_examination_reminders().await?;
-        
+
+        let count = self
+            .notification_service
+            .send_examination_reminders()
+            .await?;
+
         let elapsed = start.elapsed();
-        info!("Examination reminders processed in {:?}: {} sent", elapsed, count);
-        
+        info!(
+            "Examination reminders processed in {:?}: {} sent",
+            elapsed, count
+        );
+
         Ok(count)
     }
 }
@@ -158,15 +174,21 @@ impl BackgroundJob for GradeNotificationJob {
 
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
-        info!("Processing grade notifications...")
-        
+        info!("Processing grade notifications...");
+
         // Get all courses that need grade notifications
         // This would typically query for recently graded assignments/exams
-        let count = self.notification_service.send_grade_notifications(domain::value_objects::EntityId::new()).await?;
-        
+        let count = self
+            .notification_service
+            .send_grade_notifications(domain::value_objects::EntityId::new())
+            .await?;
+
         let elapsed = start.elapsed();
-        info!("Grade notifications processed in {:?}: {} sent", elapsed, count);
-        
+        info!(
+            "Grade notifications processed in {:?}: {} sent",
+            elapsed, count
+        );
+
         Ok(count)
     }
 }
@@ -201,14 +223,20 @@ impl BackgroundJob for AnnouncementNotificationJob {
 
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
-        info!("Processing announcement notifications...")
-        
+        info!("Processing announcement notifications...");
+
         // Get recent announcements and send notifications
-        let count = self.notification_service.send_announcement_notification(domain::value_objects::EntityId::new()).await?;
-        
+        let count = self
+            .notification_service
+            .send_announcement_notification(domain::value_objects::EntityId::new())
+            .await?;
+
         let elapsed = start.elapsed();
-        info!("Announcement notifications processed in {:?}: {} sent", elapsed, count);
-        
+        info!(
+            "Announcement notifications processed in {:?}: {} sent",
+            elapsed, count
+        );
+
         Ok(count)
     }
 }
@@ -243,24 +271,29 @@ impl BackgroundJob for ExtensionExpiryJob {
 
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
-        info!("Checking for expired deadline extensions...")
-        
+        info!("Checking for expired deadline extensions...");
+
         // Get pending extensions that have expired
         let expired_extensions = self.deadline_service.get_pending_extensions(None).await?;
         let mut count = 0;
-        
+
         for extension in expired_extensions {
-            if extension.new_due_date < Utc::now() && extension.status == domain::enums::DeadlineExtensionStatus::Pending {
+            if extension.new_due_date < Utc::now()
+                && extension.status == domain::enums::DeadlineExtensionStatus::Pending
+            {
                 // Mark as expired
                 // This would require an update method on the service
                 count += 1;
                 debug!("Extension {} expired", extension.id);
             }
         }
-        
+
         let elapsed = start.elapsed();
-        info!("Extension expiry check completed in {:?}: {} expired", elapsed, count);
-        
+        info!(
+            "Extension expiry check completed in {:?}: {} expired",
+            elapsed, count
+        );
+
         Ok(count)
     }
 }
@@ -271,12 +304,8 @@ pub struct NotificationCleanupJob {
 }
 
 impl NotificationCleanupJob {
-    pub fn new(
-        notification_repo: Arc<dyn application::ports::NotificationRepository>,
-    ) -> Self {
-        Self {
-            notification_repo,
-        }
+    pub fn new(notification_repo: Arc<dyn application::ports::NotificationRepository>) -> Self {
+        Self { notification_repo }
     }
 }
 
@@ -292,15 +321,18 @@ impl BackgroundJob for NotificationCleanupJob {
 
     async fn run_once(&self) -> DomainResult<u32> {
         let start = Instant::now();
-        info!("Cleaning up old notifications...")
-        
+        info!("Cleaning up old notifications...");
+
         // Delete notifications older than 90 days that are read
         // This would require a custom query on the repository
         let deleted_count = 0; // Placeholder - would implement actual cleanup
-        
+
         let elapsed = start.elapsed();
-        info!("Notification cleanup completed in {:?}: {} deleted", elapsed, deleted_count);
-        
+        info!(
+            "Notification cleanup completed in {:?}: {} deleted",
+            elapsed, deleted_count
+        );
+
         Ok(deleted_count)
     }
 }

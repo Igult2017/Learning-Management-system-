@@ -1,12 +1,12 @@
 //! Program Services
 
 use crate::common::{
-    EntityId, Pagination, Sort, ProgramListParams, ProgramFilters, PaginatedResult,
-    Program, DegreeType, ProgramWithDetails,
+    DegreeType, EntityId, PaginatedResult, Pagination, Program, ProgramFilters, ProgramListParams,
+    ProgramWithDetails, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Program Service
 #[async_trait]
@@ -14,9 +14,16 @@ pub trait ProgramService: Send + Sync {
     async fn create_program(&self, cmd: CreateProgramCommand) -> DomainResult<Program>;
     async fn get_program(&self, id: EntityId) -> DomainResult<Program>;
     async fn get_program_with_details(&self, id: EntityId) -> DomainResult<ProgramWithDetails>;
-    async fn update_program(&self, id: EntityId, cmd: UpdateProgramCommand) -> DomainResult<Program>;
+    async fn update_program(
+        &self,
+        id: EntityId,
+        cmd: UpdateProgramCommand,
+    ) -> DomainResult<Program>;
     async fn delete_program(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_programs(&self, params: ProgramListParams) -> DomainResult<PaginatedResult<Program>>;
+    async fn list_programs(
+        &self,
+        params: ProgramListParams,
+    ) -> DomainResult<PaginatedResult<Program>>;
     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Program>>;
 }
 

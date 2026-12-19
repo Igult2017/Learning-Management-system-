@@ -1,17 +1,18 @@
 //! Examination and Quiz Management Services
 
 use crate::common::{
-    EntityId, Percentage, Pagination, Sort, ExaminationListParams, ExaminationFilters, AttemptListParams, AttemptFilters, QuizListParams, QuizFilters, QuestionBankListParams, QuestionBankFilters, PaginatedResult, BankQuestion, QuestionDifficulty,
-    QuizStatusInfo,
-    QuestionType, Quiz, QuizType, QuizQuestion, QuizAttempt, QuizAnswer, QuestionOption,
+    AttemptFilters, AttemptListParams, BankQuestion, EntityId, ExaminationFilters,
+    ExaminationListParams, PaginatedResult, Pagination, Percentage, QuestionBankFilters,
+    QuestionBankListParams, QuestionDifficulty, QuestionOption, QuestionType, Quiz, QuizAnswer,
+    QuizAttempt, QuizFilters, QuizListParams, QuizQuestion, QuizStatusInfo, QuizType, Sort,
 };
-use domain::{
-    Examination, ExaminationQuestion, StudentAnswer, ExaminationAttempt, AttemptStatus,
-    ExaminationStatus,
-};
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
+use domain::{
+    AttemptStatus, Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus,
+    StudentAnswer,
+};
 use std::collections::HashMap;
 
 /// Examination Service
@@ -20,27 +21,73 @@ pub trait ExaminationService: Send + Sync {
     async fn create_examination(&self, cmd: CreateExaminationCommand) -> DomainResult<Examination>;
     async fn get_examination(&self, id: EntityId) -> DomainResult<Examination>;
     async fn get_examination_with_details(&self, id: EntityId) -> DomainResult<ExaminationDetails>;
-    async fn update_examination(&self, id: EntityId, cmd: UpdateExaminationCommand) -> DomainResult<Examination>;
+    async fn update_examination(
+        &self,
+        id: EntityId,
+        cmd: UpdateExaminationCommand,
+    ) -> DomainResult<Examination>;
     async fn delete_examination(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_examinations(&self, params: ExaminationListParams) -> DomainResult<PaginatedResult<Examination>>;
+    async fn list_examinations(
+        &self,
+        params: ExaminationListParams,
+    ) -> DomainResult<PaginatedResult<Examination>>;
     async fn publish_examination(&self, id: EntityId) -> DomainResult<Examination>;
     async fn cancel_examination(&self, id: EntityId) -> DomainResult<Examination>;
-    async fn add_question(&self, cmd: AddExaminationQuestionCommand) -> DomainResult<ExaminationQuestion>;
-    async fn update_question(&self, question_id: EntityId, cmd: UpdateExaminationQuestionCommand) -> DomainResult<ExaminationQuestion>;
+    async fn add_question(
+        &self,
+        cmd: AddExaminationQuestionCommand,
+    ) -> DomainResult<ExaminationQuestion>;
+    async fn update_question(
+        &self,
+        question_id: EntityId,
+        cmd: UpdateExaminationQuestionCommand,
+    ) -> DomainResult<ExaminationQuestion>;
     async fn delete_question(&self, question_id: EntityId) -> DomainResult<()>;
-    async fn reorder_questions(&self, examination_id: EntityId, question_ids: Vec<EntityId>) -> DomainResult<()>;
-    async fn start_attempt(&self, cmd: StartExaminationAttemptCommand) -> DomainResult<ExaminationAttempt>;
+    async fn reorder_questions(
+        &self,
+        examination_id: EntityId,
+        question_ids: Vec<EntityId>,
+    ) -> DomainResult<()>;
+    async fn start_attempt(
+        &self,
+        cmd: StartExaminationAttemptCommand,
+    ) -> DomainResult<ExaminationAttempt>;
     async fn save_answer(&self, cmd: SaveAnswerCommand) -> DomainResult<StudentAnswer>;
-    async fn submit_attempt(&self, cmd: SubmitExaminationAttemptCommand) -> DomainResult<ExaminationAttempt>;
+    async fn submit_attempt(
+        &self,
+        cmd: SubmitExaminationAttemptCommand,
+    ) -> DomainResult<ExaminationAttempt>;
     async fn auto_submit_attempt(&self, attempt_id: EntityId) -> DomainResult<ExaminationAttempt>;
     async fn get_attempt(&self, id: EntityId) -> DomainResult<ExaminationAttempt>;
-    async fn get_student_attempts(&self, student_id: EntityId, examination_id: EntityId) -> DomainResult<Vec<ExaminationAttempt>>;
-    async fn get_examination_attempts(&self, examination_id: EntityId, params: AttemptListParams) -> DomainResult<PaginatedResult<ExaminationAttempt>>;
-    async fn grade_attempt(&self, cmd: GradeExaminationAttemptCommand) -> DomainResult<ExaminationAttempt>;
+    async fn get_student_attempts(
+        &self,
+        student_id: EntityId,
+        examination_id: EntityId,
+    ) -> DomainResult<Vec<ExaminationAttempt>>;
+    async fn get_examination_attempts(
+        &self,
+        examination_id: EntityId,
+        params: AttemptListParams,
+    ) -> DomainResult<PaginatedResult<ExaminationAttempt>>;
+    async fn grade_attempt(
+        &self,
+        cmd: GradeExaminationAttemptCommand,
+    ) -> DomainResult<ExaminationAttempt>;
     async fn publish_results(&self, examination_id: EntityId) -> DomainResult<()>;
-    async fn get_examination_statistics(&self, examination_id: EntityId) -> DomainResult<ExaminationStatistics>;
-    async fn extend_attempt_time(&self, attempt_id: EntityId, additional_minutes: u16) -> DomainResult<ExaminationAttempt>;
-    async fn is_examination_available(&self, examination_id: EntityId, student_id: EntityId) -> DomainResult<AvailabilityInfo>;
+    async fn get_examination_statistics(
+        &self,
+        examination_id: EntityId,
+    ) -> DomainResult<ExaminationStatistics>;
+    async fn extend_attempt_time(
+        &self,
+        attempt_id: EntityId,
+        additional_minutes: u16,
+    ) -> DomainResult<ExaminationAttempt>;
+    async fn is_examination_available(
+        &self,
+        examination_id: EntityId,
+        student_id: EntityId,
+    ) -> DomainResult<AvailabilityInfo>;
 }
 
 /// Quiz Service
@@ -55,14 +102,26 @@ pub trait QuizService: Send + Sync {
     async fn publish_quiz(&self, id: EntityId) -> DomainResult<Quiz>;
     async fn close_quiz(&self, id: EntityId) -> DomainResult<Quiz>;
     async fn add_question(&self, cmd: AddQuizQuestionCommand) -> DomainResult<QuizQuestion>;
-    async fn update_question(&self, question_id: EntityId, cmd: UpdateQuizQuestionCommand) -> DomainResult<QuizQuestion>;
+    async fn update_question(
+        &self,
+        question_id: EntityId,
+        cmd: UpdateQuizQuestionCommand,
+    ) -> DomainResult<QuizQuestion>;
     async fn delete_question(&self, question_id: EntityId) -> DomainResult<()>;
-    async fn reorder_questions(&self, quiz_id: EntityId, question_ids: Vec<EntityId>) -> DomainResult<()>;
+    async fn reorder_questions(
+        &self,
+        quiz_id: EntityId,
+        question_ids: Vec<EntityId>,
+    ) -> DomainResult<()>;
     async fn start_attempt(&self, cmd: StartQuizAttemptCommand) -> DomainResult<QuizAttempt>;
     async fn save_answer(&self, cmd: SaveQuizAnswerCommand) -> DomainResult<QuizAnswer>;
     async fn submit_attempt(&self, cmd: SubmitQuizAttemptCommand) -> DomainResult<QuizAttempt>;
     async fn get_attempt(&self, id: EntityId) -> DomainResult<QuizAttempt>;
-    async fn get_student_attempts(&self, student_id: EntityId, quiz_id: EntityId) -> DomainResult<Vec<QuizAttempt>>;
+    async fn get_student_attempts(
+        &self,
+        student_id: EntityId,
+        quiz_id: EntityId,
+    ) -> DomainResult<Vec<QuizAttempt>>;
     async fn grade_attempt(&self, attempt_id: EntityId) -> DomainResult<QuizAttempt>;
     async fn publish_results(&self, quiz_id: EntityId) -> DomainResult<()>;
 }
@@ -72,10 +131,21 @@ pub trait QuizService: Send + Sync {
 pub trait QuestionBankService: Send + Sync {
     async fn create_question(&self, cmd: CreateBankQuestionCommand) -> DomainResult<BankQuestion>;
     async fn get_question(&self, id: EntityId) -> DomainResult<BankQuestion>;
-    async fn update_question(&self, id: EntityId, cmd: UpdateBankQuestionCommand) -> DomainResult<BankQuestion>;
+    async fn update_question(
+        &self,
+        id: EntityId,
+        cmd: UpdateBankQuestionCommand,
+    ) -> DomainResult<BankQuestion>;
     async fn delete_question(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_questions(&self, params: QuestionBankListParams) -> DomainResult<PaginatedResult<BankQuestion>>;
-    async fn import_questions(&self, examination_id: EntityId, question_ids: Vec<EntityId>) -> DomainResult<Vec<ExaminationQuestion>>;
+    async fn list_questions(
+        &self,
+        params: QuestionBankListParams,
+    ) -> DomainResult<PaginatedResult<BankQuestion>>;
+    async fn import_questions(
+        &self,
+        examination_id: EntityId,
+        question_ids: Vec<EntityId>,
+    ) -> DomainResult<Vec<ExaminationQuestion>>;
     async fn export_questions(&self, examination_id: EntityId) -> DomainResult<Vec<BankQuestion>>;
 }
 
@@ -124,8 +194,6 @@ pub struct UpdateExaminationCommand {
     pub additional_time_per_student: Option<HashMap<EntityId, u16>>,
     pub status: Option<ExaminationStatus>,
 }
-
-
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddExaminationQuestionCommand {
@@ -186,8 +254,6 @@ pub struct SubmitExaminationAttemptCommand {
     pub student_id: EntityId,
 }
 
-
-
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GradeExaminationAttemptCommand {
     pub attempt_id: EntityId,
@@ -239,8 +305,6 @@ pub struct UpdateQuizCommand {
     pub pass_mark: Option<Percentage>,
     pub status: Option<QuizStatusInfo>,
 }
-
-
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddQuizQuestionCommand {
@@ -367,4 +431,3 @@ pub struct AvailabilityInfo {
     pub max_attempts: u8,
     pub additional_time_minutes: u16,
 }
-

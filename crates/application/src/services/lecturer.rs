@@ -1,12 +1,12 @@
 //! Lecturer Management Services
 
 use crate::common::{
-    EntityId, EmployeeNumber, Pagination, Sort, LecturerListParams, LecturerFilters, PaginatedResult,
-    Lecturer, AcademicTitle, DomainEmploymentStatus, OfficeHours,
+    AcademicTitle, DomainEmploymentStatus, EmployeeNumber, EntityId, Lecturer, LecturerFilters,
+    LecturerListParams, OfficeHours, PaginatedResult, Pagination, Sort,
 };
-use domain::errors::{DomainError, DomainResult};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
+use domain::errors::{DomainError, DomainResult};
 
 /// Lecturer Service
 #[async_trait]
@@ -14,10 +14,20 @@ pub trait LecturerService: Send + Sync {
     async fn create_lecturer(&self, cmd: CreateLecturerCommand) -> DomainResult<Lecturer>;
     async fn get_lecturer(&self, id: EntityId) -> DomainResult<Lecturer>;
     async fn get_lecturer_by_user_id(&self, user_id: EntityId) -> DomainResult<Lecturer>;
-    async fn get_lecturer_by_employee_number(&self, emp_number: &EmployeeNumber) -> DomainResult<Lecturer>;
-    async fn update_lecturer(&self, id: EntityId, cmd: UpdateLecturerCommand) -> DomainResult<Lecturer>;
+    async fn get_lecturer_by_employee_number(
+        &self,
+        emp_number: &EmployeeNumber,
+    ) -> DomainResult<Lecturer>;
+    async fn update_lecturer(
+        &self,
+        id: EntityId,
+        cmd: UpdateLecturerCommand,
+    ) -> DomainResult<Lecturer>;
     async fn delete_lecturer(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_lecturers(&self, params: LecturerListParams) -> DomainResult<PaginatedResult<Lecturer>>;
+    async fn list_lecturers(
+        &self,
+        params: LecturerListParams,
+    ) -> DomainResult<PaginatedResult<Lecturer>>;
     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Lecturer>>;
 }
 
@@ -48,7 +58,3 @@ pub struct UpdateLecturerCommand {
     pub office_hours: Option<OfficeHours>,
     pub max_course_load: Option<u8>,
 }
-
-
-
-

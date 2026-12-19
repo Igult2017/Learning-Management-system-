@@ -1,7 +1,7 @@
 //! Database connection and migration management
 
 use crate::config::DatabaseConfig;
-use sqlx::{postgres::PgPoolOptions, PgPool, Row, Transaction, Postgres};
+use sqlx::{postgres::PgPoolOptions, PgPool, Postgres, Row, Transaction};
 use std::time::Duration;
 use tracing::{info, warn};
 
@@ -44,7 +44,9 @@ pub async fn create_pool(config: &DatabaseConfig) -> Result<PgPool, sqlx::Error>
 /// Run database migrations
 pub async fn run_migrations(pool: &PgPool) -> Result<(), sqlx::Error> {
     info!("Running database migrations...");
-    sqlx::migrate!("./crates/infrastructure/migrations").run(pool).await?;
+    sqlx::migrate!("./crates/infrastructure/migrations")
+        .run(pool)
+        .await?;
     info!("Database migrations completed successfully");
     Ok(())
 }
@@ -86,7 +88,9 @@ pub struct DatabaseStats {
 /// Transaction helper
 pub async fn with_transaction<F, T, E>(pool: &PgPool, f: F) -> Result<T, sqlx::Error>
 where
-    F: FnOnce(&mut sqlx::Transaction<'_, sqlx::Postgres>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send>>,
+    F: FnOnce(
+        &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send>>,
     E: Into<sqlx::Error>,
 {
     let mut tx = pool.begin().await?;
@@ -102,13 +106,18 @@ pub async fn with_transaction_isolated<F, T, E>(
     f: F,
 ) -> Result<T, sqlx::Error>
 where
-    F: FnOnce(&mut Transaction<'_, Postgres>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send>>,
+    F: FnOnce(
+        &mut Transaction<'_, Postgres>,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send>>,
     E: Into<sqlx::Error>,
 {
     let mut tx = pool.begin().await?;
-    sqlx::query(&format!("SET TRANSACTION ISOLATION LEVEL {}", isolation.as_sql()))
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(&format!(
+        "SET TRANSACTION ISOLATION LEVEL {}",
+        isolation.as_sql()
+    ))
+    .execute(&mut *tx)
+    .await?;
     let result = f(&mut tx).await.map_err(Into::into)?;
     tx.commit().await?;
     Ok(result)
@@ -122,7 +131,11 @@ pub async fn with_transaction_retry<F, T>(
     f: F,
 ) -> Result<T, sqlx::Error>
 where
-    F: FnOnce(&mut Transaction<'_, Postgres>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, sqlx::Error>> + Send>>,
+    F: FnOnce(
+        &mut Transaction<'_, Postgres>,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = Result<T, sqlx::Error>> + Send>,
+    >,
 {
     let mut retries = 0;
     loop {
@@ -135,7 +148,10 @@ where
                         if retries < max_retries {
                             retries += 1;
                             // Exponential backoff
-                            tokio::time::sleep(tokio::time::Duration::from_millis(50 * 2_u64.pow(retries - 1))).await;
+                            tokio::time::sleep(tokio::time::Duration::from_millis(
+                                50 * 2_u64.pow(retries - 1),
+                            ))
+                            .await;
                             continue;
                         }
                     }

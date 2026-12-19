@@ -7,11 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::finance::*;
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::Json,
-};
+use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 
 /// List fee structures
@@ -48,7 +44,10 @@ pub async fn get_fee_structure(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<FeeStructure>>> {
-    let fee = state.finance_service.get_fee_structure(id.into()).await?
+    let fee = state
+        .finance_service
+        .get_fee_structure(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Fee structure not found".into()))?;
     Ok(Json(ApiResponse::success(fee)))
 }
@@ -64,7 +63,10 @@ pub async fn update_fee_structure(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let fee = state.finance_service.update_fee_structure(id.into(), cmd).await?;
+    let fee = state
+        .finance_service
+        .update_fee_structure(id.into(), cmd)
+        .await?;
     Ok(Json(ApiResponse::success(fee)))
 }
 
@@ -78,7 +80,10 @@ pub async fn delete_fee_structure(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    state.finance_service.delete_fee_structure(id.into()).await?;
+    state
+        .finance_service
+        .delete_fee_structure(id.into())
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -116,7 +121,10 @@ pub async fn get_invoice(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Invoice>>> {
-    let invoice = state.finance_service.get_invoice(id.into()).await?
+    let invoice = state
+        .finance_service
+        .get_invoice(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Invoice not found".into()))?;
     Ok(Json(ApiResponse::success(invoice)))
 }
@@ -155,7 +163,10 @@ pub async fn get_payment(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Payment>>> {
-    let payment = state.finance_service.get_payment(id.into()).await?
+    let payment = state
+        .finance_service
+        .get_payment(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Payment not found".into()))?;
     Ok(Json(ApiResponse::success(payment)))
 }
@@ -166,11 +177,16 @@ pub async fn get_student_account(
     auth_user: AuthUser,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<StudentAccount>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::StudentRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let account = state.finance_service.get_student_account(student_id.into()).await?;
+    let account = state
+        .finance_service
+        .get_student_account(student_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(account)))
 }
 
@@ -180,11 +196,16 @@ pub async fn get_student_balance(
     auth_user: AuthUser,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<domain::value_objects::Money>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::StudentRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::StudentRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let balance = state.finance_service.get_student_balance(student_id.into()).await?;
+    let balance = state
+        .finance_service
+        .get_student_balance(student_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(balance)))
 }
 
@@ -194,11 +215,16 @@ pub async fn get_outstanding_invoices(
     auth_user: AuthUser,
     ValidatedPath(student_id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Vec<Invoice>>>> {
-    if auth_user.id != student_id.into() && !state.has_permission(&[auth_user.role], Permission::InvoiceRead) {
+    if auth_user.id != student_id.into()
+        && !state.has_permission(&[auth_user.role], Permission::InvoiceRead)
+    {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let invoices = state.finance_service.get_outstanding_invoices(student_id.into()).await?;
+    let invoices = state
+        .finance_service
+        .get_outstanding_invoices(student_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(invoices)))
 }
 
@@ -212,7 +238,10 @@ pub async fn generate_receipt(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let receipt = state.finance_service.generate_receipt(payment_id.into()).await?;
+    let receipt = state
+        .finance_service
+        .generate_receipt(payment_id.into())
+        .await?;
     Ok(Json(ApiResponse::success(receipt)))
 }
 
@@ -222,7 +251,10 @@ pub async fn get_receipt(
     auth_user: AuthUser,
     ValidatedPath(id): ValidatedPath<uuid::Uuid>,
 ) -> ApiResult<Json<ApiResponse<Receipt>>> {
-    let receipt = state.finance_service.get_receipt(id.into()).await?
+    let receipt = state
+        .finance_service
+        .get_receipt(id.into())
+        .await?
         .ok_or(ApiError::NotFound("Receipt not found".into()))?;
     Ok(Json(ApiResponse::success(receipt)))
 }

@@ -1,8 +1,8 @@
 //! Health Check Implementation
 
-use application::ports::*;
 use crate::cache::RedisCache;
 use crate::database::DatabaseStats;
+use application::ports::*;
 use sqlx::PgPool;
 use std::sync::Arc;
 use std::time::Instant;
@@ -21,37 +21,65 @@ impl HealthCheck {
 
     pub async fn check(&self) -> HealthStatus {
         let start = Instant::now();
-        
+
         let db_healthy = self.check_database().await;
         let redis_healthy = self.check_redis().await;
-        
+
         // Get connection pool stats
         let db_stats = self.get_database_stats().await;
         let pool_stats = self.get_pool_stats().await;
-        
+
         let overall_healthy = db_healthy && redis_healthy;
-        
+
         let duration = start.elapsed();
-        
+
         HealthStatus {
-            status: if overall_healthy { "healthy" } else { "unhealthy" }.to_string(),
+            status: if overall_healthy {
+                "healthy"
+            } else {
+                "unhealthy"
+            }
+            .to_string(),
             timestamp: chrono::Utc::now().to_rfc3339(),
             duration_ms: duration.as_millis() as u64,
             checks: vec![
                 HealthCheckItem {
                     name: "database".to_string(),
                     status: if db_healthy { "healthy" } else { "unhealthy" }.to_string(),
-                    message: if db_healthy { "Database connection OK" } else { "Database connection failed" }.to_string(),
+                    message: if db_healthy {
+                        "Database connection OK"
+                    } else {
+                        "Database connection failed"
+                    }
+                    .to_string(),
                 },
                 HealthCheckItem {
                     name: "redis".to_string(),
-                    status: if redis_healthy { "healthy" } else { "unhealthy" }.to_string(),
-                    message: if redis_healthy { "Redis connection OK" } else { "Redis connection failed" }.to_string(),
+                    status: if redis_healthy {
+                        "healthy"
+                    } else {
+                        "unhealthy"
+                    }
+                    .to_string(),
+                    message: if redis_healthy {
+                        "Redis connection OK"
+                    } else {
+                        "Redis connection failed"
+                    }
+                    .to_string(),
                 },
                 HealthCheckItem {
                     name: "connection_pool".to_string(),
-                    status: if pool_stats.active_connections < pool_stats.max_connections { "healthy" } else { "warning" }.to_string(),
-                    message: format!("{} / {} connections active", pool_stats.active_connections, pool_stats.max_connections),
+                    status: if pool_stats.active_connections < pool_stats.max_connections {
+                        "healthy"
+                    } else {
+                        "warning"
+                    }
+                    .to_string(),
+                    message: format!(
+                        "{} / {} connections active",
+                        pool_stats.active_connections, pool_stats.max_connections
+                    ),
                 },
             ],
             metrics: Some(HealthMetrics {
@@ -92,11 +120,13 @@ impl HealthCheck {
     }
 
     async fn get_database_stats(&self) -> DatabaseStats {
-        crate::database::get_stats(&self.pool).await.unwrap_or(DatabaseStats {
-            active_connections: 0,
-            max_connections: 0,
-            database_size_bytes: 0,
-        })
+        crate::database::get_stats(&self.pool)
+            .await
+            .unwrap_or(DatabaseStats {
+                active_connections: 0,
+                max_connections: 0,
+                database_size_bytes: 0,
+            })
     }
 
     async fn get_pool_stats(&self) -> PoolStats {

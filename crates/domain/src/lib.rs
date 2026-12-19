@@ -2,33 +2,27 @@
 //! This crate contains no external dependencies on frameworks or infrastructure
 
 pub mod entities;
-pub mod value_objects;
 pub mod enums;
 pub mod errors;
 pub mod events;
+pub mod value_objects;
 
 // Explicitly re-export all entity types to ensure visibility
 pub use entities::{
-    User, Student, Gender, EmergencyContact, StudentStatus,
-    Lecturer, AcademicTitle, EmploymentStatus, OfficeHours, OfficeHourEntry, WeekDay,
-    Faculty, Department, Program, DegreeType,
-    AcademicYear, Semester,
-    Course, CourseType, CourseLevel, CoursePrerequisite, CourseEnrollment, LecturerCourseAssignment, AssignmentRole,
-    CourseModule, Lesson, LearningMaterial, MaterialType, LessonProgress, CourseAnnouncement,
-    Assignment, AssignmentAttachment, AssignmentSubmission, SubmissionFile,
-    Examination, ExaminationQuestion, QuestionOption, ExaminationAttempt, StudentAnswer, MatchedPair,
-    Quiz, QuizQuestion, QuizAttempt, QuizAnswer,
-    Deadline, DeadlineType, ReminderSchedule, DeadlineExtension,
-    AttendanceRecord,
-    Notification,
-    FeeStructure, StudentAccount, Invoice, Payment, PaymentMethod, Receipt,
-    AuditLog,
-    AcademicEvent,
-    BankQuestion, QuestionDifficulty,
-    DiscussionThread, DiscussionPost, DiscussionReaction, ReactionType,
+    AcademicEvent, AcademicTitle, AcademicYear, Assignment, AssignmentAttachment, AssignmentRole,
+    AssignmentSubmission, AttendanceRecord, AuditLog, BankQuestion, Course, CourseAnnouncement,
+    CourseEnrollment, CourseLevel, CourseModule, CoursePrerequisite, CourseType, Deadline,
+    DeadlineExtension, DeadlineType, DegreeType, Department, DiscussionPost, DiscussionReaction,
+    DiscussionThread, EmergencyContact, EmploymentStatus, Examination, ExaminationAttempt,
+    ExaminationQuestion, Faculty, FeeStructure, Gender, Invoice, LearningMaterial, Lecturer,
+    LecturerCourseAssignment, Lesson, LessonProgress, MatchedPair, MaterialType, Notification,
+    OfficeHourEntry, OfficeHours, Payment, PaymentMethod, Program, QuestionDifficulty,
+    QuestionOption, Quiz, QuizAnswer, QuizAttempt, QuizQuestion, ReactionType, Receipt,
+    ReminderSchedule, Semester, Student, StudentAccount, StudentAnswer, StudentStatus,
+    SubmissionFile, User, WeekDay,
 };
 
-pub use value_objects::*;
 pub use enums::*;
 pub use errors::*;
 pub use events::*;
+pub use value_objects::*;

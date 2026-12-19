@@ -1,35 +1,35 @@
 //! API Request Handlers
 
-pub mod auth;
-pub mod users;
-pub mod students;
-pub mod lecturers;
-pub mod faculties;
-pub mod departments;
-pub mod programs;
 pub mod academic_years;
-pub mod semesters;
-pub mod courses;
-pub mod modules;
-pub mod lessons;
-pub mod materials;
 pub mod announcements;
 pub mod assignments;
-pub mod examinations;
-pub mod quizzes;
-pub mod question_bank;
-pub mod deadlines;
-pub mod calendar;
-pub mod grades;
 pub mod attendance;
-pub mod finance;
-pub mod notifications;
-pub mod files;
+pub mod auth;
+pub mod calendar;
+pub mod courses;
+pub mod deadlines;
+pub mod departments;
 pub mod discussion;
+pub mod examinations;
+pub mod faculties;
+pub mod files;
+pub mod finance;
+pub mod grades;
+pub mod lecturers;
+pub mod lessons;
+pub mod materials;
+pub mod modules;
+pub mod notifications;
+pub mod programs;
+pub mod question_bank;
+pub mod quizzes;
+pub mod semesters;
+pub mod students;
+pub mod users;
 
 use api_common::{
     errors::ApiResult,
-    extractors::{AuthUser, ValidatedJson, ValidatedQuery, ValidatedPath},
+    extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     pagination::Pagination,
     responses::ApiResponse,
 };
@@ -42,32 +42,32 @@ use axum::{
 use std::sync::Arc;
 
 // Re-export all handler modules
-pub use auth::*;
-pub use users::*;
-pub use students::*;
-pub use lecturers::*;
-pub use faculties::*;
-pub use departments::*;
-pub use programs::*;
 pub use academic_years::*;
-pub use semesters::*;
-pub use courses::*;
-pub use modules::*;
-pub use lessons::*;
-pub use materials::*;
 pub use announcements::*;
 pub use assignments::*;
-pub use examinations::*;
-pub use quizzes::*;
-pub use question_bank::*;
-pub use deadlines::*;
-pub use calendar::*;
-pub use grades::*;
 pub use attendance::*;
-pub use finance::*;
-pub use notifications::*;
-pub use files::*;
+pub use auth::*;
+pub use calendar::*;
+pub use courses::*;
+pub use deadlines::*;
+pub use departments::*;
 pub use discussion::*;
+pub use examinations::*;
+pub use faculties::*;
+pub use files::*;
+pub use finance::*;
+pub use grades::*;
+pub use lecturers::*;
+pub use lessons::*;
+pub use materials::*;
+pub use modules::*;
+pub use notifications::*;
+pub use programs::*;
+pub use question_bank::*;
+pub use quizzes::*;
+pub use semesters::*;
+pub use students::*;
+pub use users::*;
 
 /// Common handler response wrapper
 pub fn success<T>(data: T) -> ApiResult<Json<ApiResponse<T>>> {
