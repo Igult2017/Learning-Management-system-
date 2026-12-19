@@ -26,15 +26,15 @@ services:
     maxmemoryPolicy: allkeys-lru
 
   # ============================================
-  # API Service (Rust/Axum)
+  # API Service (Rust/Axum) - Docker
   # ============================================
   - type: web
     name: lms-api
-    env: rust
+    env: docker
     region: oregon
     plan: starter
-    buildCommand: cd apps/api && cargo build --release
-    startCommand: ./target/release/api
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -115,15 +115,15 @@ services:
         sync: false
 
   # ============================================
-  # Web Frontend (Next.js)
+  # Web Frontend (Next.js) - Docker
   # ============================================
   - type: web
     name: lms-web
-    env: node
+    env: docker
     region: oregon
     plan: starter
-    buildCommand: cd apps/web && npm ci && npm run build
-    startCommand: npm start
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
     healthCheckPath: /
     autoDeploy: true
     envVars:
@@ -145,15 +145,15 @@ services:
           property: hostport
 
   # ============================================
-  # Background Worker (Rust)
+  # Background Worker (Rust) - Docker
   # ============================================
   - type: worker
     name: lms-worker
-    env: rust
+    env: docker
     region: oregon
     plan: starter
-    buildCommand: cd apps/worker && cargo build --release
-    startCommand: ./target/release/worker
+    dockerfilePath: ./apps/worker/Dockerfile
+    dockerContext: .
     autoDeploy: true
     envVars:
       - key: APP_ENV
