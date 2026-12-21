@@ -7,7 +7,7 @@ interface Assignment {
   id: string;
   title: string;
   description: string;
-  courseId: string;
+  courseId: EntityId;
   courseName: string;
   courseCode: string;
   lecturerName: string;
@@ -21,6 +21,13 @@ interface Assignment {
   fileUrl?: string;
 }
 
+interface SubmissionHistory {
+  id: string;
+  submittedAt: string;
+  score?: number;
+  feedback?: string;
+}
+
 export default function AssignmentPage() {
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -29,6 +36,7 @@ export default function AssignmentPage() {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
+  // Mock data - in production, this comes from API
   const mockAssignment: Assignment = {
     id: 'assignment-1',
     title: 'Assignment 1: Introduction to HTML',
@@ -62,6 +70,7 @@ export default function AssignmentPage() {
     setLoading(true);
     
     try {
+      // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       setSuccess(true);
@@ -92,15 +101,13 @@ export default function AssignmentPage() {
   return (
     <div className="assignment-page">
       <div className="assignment-header">
-        <div className="header-content">
-          <div className="assignment-info">
-            <h1>{assignment.title}</h1>
-            <div className="course-info">
-              <span>{assignment.courseCode}</span>
-              <span>{assignment.courseName}</span>
-            </div>
-            <p>{assignment.description}</p>
+        <div className="assignment-info">
+          <h1>{assignment.title}</h1>
+          <div className="course-info">
+            <span>{assignment.courseCode}</span>
+            <span>{assignment.courseName}</span>
           </div>
+          <p>{assignment.description}</p>
           <div className="assignment-meta">
             <div className="meta-item">
               <span className="meta-label">Instructor</span>
@@ -129,8 +136,8 @@ export default function AssignmentPage() {
               <p>Submitted: {new Date(assignment.submittedAt!).toLocaleString()}</p>
               {assignment.status === 'graded' && (
                 <div className="grade-info">
-                  <span className="grade-badge">Grade: {submission.score}</span>
-                  <p>{submission.feedback}</p>
+                  <span className="grade-badge">Grade: {assignment.score}</span>
+                  <p>{assignment.feedback}</p>
                 </div>
               )}
               <button className="btn btn-primary" onClick={() => setLoading(true)}>
@@ -144,11 +151,7 @@ export default function AssignmentPage() {
                 <input
                   type="file"
                   accept=".pdf,.doc,.docx,.html,.css,.js,.txt,.zip"
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files[0]) {
-                      setFile(e.target.files[0]);
-                    }
-                  }}
+                  onChange={(e) => setFile(e.target.files?.[0])}
                 />
                 {file && (
                   <span className="selected-file">
@@ -177,6 +180,30 @@ export default function AssignmentPage() {
               </div>
             </form>
           )}
+          
+          {assignment.status === 'submitted' && assignment.submittedAt && (
+            <div className="submission-status">
+              <h3>Submission History</h3>
+              <div className="history-item">
+                <div className="history-header">
+                  <span className="submission-id">Submission #{submission.id}</span>
+                  <span className="submitted-date">
+                    {new Date(submission.submittedAt!).toLocaleString()}
+                  </span>
+                </div>
+                <div className="submission-content">
+                  <p>File: {assignment.fileUrl ? submission.fileUrl.split('/').pop() : 'file'} ({submission.file_size || '0'} KB)</p>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {submission.status === 'graded' && (
+            <div className="graded-summary">
+              <h3>Grade: {submission.score} / {submission.maxScore}</h3>
+              <p>{submission.feedback}</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -186,4 +213,21 @@ export default function AssignmentPage() {
 function formatDate(dateString: string) {
   const d = new Date(dateString);
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+interface AssignmentSubmissionSummary {
+  id: string;
+  assignmentId: EntityId;
+  assignmentTitle: string;
+  courseId: EntityId;
+  courseName: string;
+  studentId: EntityId;
+  studentName: string;
+  studentEmail: string;
+  status: 'submitted' | 'graded' | 'pending';
+  submittedAt?: Date;
+  gradedAt?: Date;
+  score?: number;
+  maxScore?: number;
+  submissionId: EntityId;
 }

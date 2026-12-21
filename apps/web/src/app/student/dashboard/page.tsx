@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-interface CourseOverviewType {
+interface CourseOverview {
   id: string;
   title: string;
   code: string;
@@ -246,24 +246,30 @@ export default function StudentDashboardPage() {
             </div>
             
             <div className="courses-grid">
-              {courses.map((course) => (
-                <div key={course.id} className="course-card">
-                  <div className="course-info">
-                    <h3>{course.title}</h3>
-                    <p>{course.code}</p>
-                  </div>
-                  <div className="course-stats">
-                    <span>{course.studentCount} students</span>
-                    <span>{course.assignmentCount} assignments</p>
-                    <span>{course.discussionCount} discussions</p>
-                  </div>
-                  <div className="course-actions">
-                    <Link href={`/student/courses/${course.id}`} className="btn btn-primary">
-                      View Course
-                    </button>
-                  </div>
+              {courses.length === 0 ? (
+                <div className="empty-state">
+                  <p>No courses assigned yet.</p>
                 </div>
-              ))}
+              ) : (
+                courses.map((course) => (
+                  <div key={course.id} className="course-card">
+                    <div className="course-info">
+                      <h3>{course.title}</h3>
+                      <p>{course.code}</p>
+                    </div>
+                    <div className="course-stats">
+                      <span>{course.studentCount} students</span>
+                      <span>{course.assignmentCount} assignments</p>
+                      <span>{course.discussionCount} discussions</p>
+                    </div>
+                    <div className="course-actions">
+                      <Link href={`/student/courses/${course.id}`} className="btn btn-primary">
+                        View Course
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </section>
 
@@ -301,17 +307,48 @@ export default function StudentDashboardPage() {
   );
 }
 
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+function formatDate(dateString: string) {
+  const d = new Date(dateString);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function getGradeColor(grade: string): string {
-  switch (grade) {
+  switch (grade.charAt(0)) {
     case 'A': return 'grade-a';
     case 'B': return 'grade-b';
     case 'C': return 'grade-c';
     case 'D': return 'grade-d';
     default: return 'grade-f';
   }
+}
+
+interface CourseOverviewType {
+  id: string;
+  title: string;
+  code: string;
+  instructorName: string;
+  studentCount: number;
+  assignmentCount: number;
+  discussionCount: number;
+}
+
+interface DeadlineItem {
+  id: string;
+  title: string;
+  courseName: string;
+  courseCode: string;
+  type: string;
+  dueDate: string;
+  status: 'pending' | 'submitted' | 'graded' | 'overdue';
+}
+
+interface GradeItem {
+  id: string;
+  courseName: string;
+  courseCode: string;
+  assignmentTitle: string;
+  grade: string;
+  score: number;
+  maxScore: number;
+  gradedAt: string;
 }
