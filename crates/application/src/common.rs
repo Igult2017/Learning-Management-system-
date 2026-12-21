@@ -77,7 +77,7 @@ use domain::{
     ReactionType,
 };
 
-/// Paginated result (application-specific generic wrapper)
+// Paginated result (application-specific generic wrapper)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaginatedResult<T> {
     pub items: Vec<T>,
