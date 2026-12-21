@@ -18,7 +18,7 @@ ulid = { workspace = true }
 sqlx = { workspace = true, features = ["postgres", "uuid", "chrono", "json"] }
 anyhow = { workspace = true }
 axum = { workspace = true, features = ["macros", "default"] }
-axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
+axum-extra = { version = "0.12", features = ["cookie", "cookie-signed"] }
 tracing = { workspace = true }
 http = { workspace = true }
 cookie = { workspace = true }
