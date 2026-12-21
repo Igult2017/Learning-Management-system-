@@ -10,10 +10,10 @@ pub mod value_objects;
 
 // Explicitly re-export all entity types to ensure visibility
 pub use entities::{
-    AcademicEvent, AcademicTitle, AcademicYear, Assignment, AssignmentAttachment, AssignmentRole,
-    AssignmentSubmission, AttendanceRecord, AuditLog, BankQuestion, Course, CourseAnnouncement,
+    AcademicEvent, AcademicTitle, AcademicYear,\n    AcademicStanding,\n    AcademicStanding,\n    AcademicStanding,\n    AcademicStanding, Assignment, AssignmentAttachment, AssignmentRole,
+    AssignmentSubmission, AttendanceRecord,\n    StoredFile,\n    StoredFile,\n    StoredFile, AuditLog, BankQuestion, Course, CourseAnnouncement,
     CourseEnrollment, CourseLevel, CourseModule, CoursePrerequisite, CourseType, Deadline,
-    DeadlineExtension, DeadlineType, DegreeType, Department, DiscussionPost, DiscussionReaction,
+    DeadlineExtension,\n    Book, BookCopy, BookLoan, DeadlineType, DegreeType, Department, DiscussionPost, DiscussionReaction,
     DiscussionThread, Email, EmploymentStatus, Examination, ExaminationAttempt,
     ExaminationQuestion, Faculty, FeeStructure, Gender, Invoice, LearningMaterial, Lecturer,
     LecturerCourseAssignment, Lesson, LessonProgress, MatchedPair, MaterialType, Notification,
@@ -27,3 +27,20 @@ pub use enums::*;
 pub use errors::*;
 pub use events::*;
 pub use value_objects::*;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
