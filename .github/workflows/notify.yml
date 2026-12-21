@@ -1,0 +1,115 @@
+name: Failure Notification
+
+on:
+  workflow_run:
+    workflows: ["CI/CD Pipeline"]
+    types:
+      - completed
+
+jobs:
+  notify:
+    name: Notify on Failure
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get workflow run details
+        id: run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            return {
+              conclusion: run.conclusion,
+              html_url: run.html_url,
+              name: run.name,
+              branch: run.head_branch,
+              commit: run.head_sha,
+              author: run.head_commit?.author?.name || 'Unknown',
+              message: run.head_commit?.message || 'No message'
+            };
+
+      - name: Send Slack notification
+        if: ${{ env.SLACK_WEBHOOK_URL != '' }}
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "❌ *CI/CD Pipeline Failed*",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "❌ CI/CD Pipeline Failed",
+                    "emoji": true
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Workflow:* ${{ steps.run.outputs.name }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Branch:* ${{ steps.run.outputs.branch }}"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Commit:* `${{ steps.run.outputs.commit }}`"
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": "*Author:* ${{ steps.run.outputs.author }}"
+                    }
+                  ]
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Message:* ${{ steps.run.outputs.message }}"
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Run",
+                        "emoji": true
+                      },
+                      "url": "${{ steps.run.outputs.html_url }}",
+                      "style": "danger"
+                    }
+                  ]
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Send Email notification
+        if: ${{ env.EMAIL_TO != '' }}
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: "❌ CI/CD Pipeline Failed: ${{ steps.run.outputs.name }}"
+          to: ${{ secrets.EMAIL_TO }}
+          from: CI/CD Bot
+          body: |
+            The CI/CD Pipeline has failed.
+
+            Workflow: ${{ steps.run.outputs.name }}
+            Branch: ${{ steps.run.outputs.branch }}
+            Commit: ${{ steps.run.outputs.commit }}
+            Author: ${{ steps.run.outputs.author }}
+            Message: ${{ steps.run.outputs.message }}
+
+            View the run: ${{ steps.run.outputs.html_url }}
