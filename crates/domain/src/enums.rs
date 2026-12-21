@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use strum::{Display, EnumIter, EnumString, AsRefStr};
+use strum_macros::{Display, EnumIter, EnumString, AsRefStr};
 
 /// User role in the system
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
@@ -11,7 +12,6 @@ pub enum UserRole {
     Lecturer,
     Faculty,
     Admin,
-    SuperAdmin,
 }
 
 /// User account status
@@ -42,14 +42,16 @@ pub enum ProgramType {
     Graduate,
     Diploma,
     Certificate,
+    Professional,
 }
 
-/// Account status for student accounts
+/// Account status
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
 pub enum AccountStatus {
     Active,
-    Frozen,
+    Inactive,
+    Suspended,
     Closed,
 }
 
@@ -177,10 +179,10 @@ pub enum AttendanceStatus {
 #[strum(serialize_all = "snake_case")]
 pub enum FeeType {
     Tuition,
-    Registration,
-    Lab,
-    Library,
-    Other,
+    Diploma,
+    Certificate,
+    Professional,
+    ShortCourse,
 }
 
 /// Payment status
@@ -189,8 +191,19 @@ pub enum FeeType {
 pub enum PaymentStatus {
     Pending,
     Paid,
-    Failed,
     Refunded,
+    Expired,
+}
+
+/// Payment method
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum PaymentMethod {
+    CreditCard,
+    DebitCard,
+    BankTransfer,
+    Cash,
+    Check,
 }
 
 /// Notification type
@@ -199,7 +212,7 @@ pub enum PaymentStatus {
 pub enum NotificationType {
     Assignment,
     Examination,
-    Grade,
+    Quiz,
     Announcement,
     Reminder,
 }
@@ -208,18 +221,13 @@ pub enum NotificationType {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
 pub enum FileType {
-    Pdf,
-    Doc,
-    Docx,
-    Xls,
-    Xlsx,
-    Ppt,
-    Pptx,
-    Jpg,
-    Jpeg,
-    Png,
-    Gif,
-    Pdf,
+    Document,
+    Image,
+    Video,
+    Audio,
+    Spreadsheet,
+    Presentation,
+    PDF,
     Zip,
     Other,
 }
@@ -230,6 +238,7 @@ pub enum FileType {
 pub enum CalendarEventType {
     Exam,
     Assignment,
+    Quiz,
     Holiday,
     Break,
     Other,
@@ -244,104 +253,35 @@ pub enum DeadlineExtensionStatus {
     Rejected,
 }
 
-/// Result approval status
+/// Question difficulty level
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
-pub enum ResultApprovalStatus {
-    Pending,
-    Approved,
-    Rejected,
+pub enum QuestionDifficulty {
+    Easy,
+    Medium,
+    Hard,
+    Expert,
 }
 
-/// Export format
+/// Material type for learning materials
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
-pub enum ExportFormat {
-    Csv,
-    Excel,
-    Pdf,
-}
-
-/// Assignment type
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
-#[strum(serialize_all = "snake_case")]
-pub enum AssignmentType {
-    Homework,
-    Quiz,
-    Exam,
-    Project,
+pub enum MaterialType {
+    Book,
+    Article,
+    Video,
+    Audio,
+    Website,
     Other,
 }
 
-/// Discussion status
+/// Reaction type for discussion posts
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
-pub enum DiscussionStatus {
-    Open,
-    Locked,
-    Archived,
-    Resolved,
-}
-
-/// Discussion thread sort options
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    Display,
-    EnumIter,
-    EnumString,
-    AsRefStr,
-)]
-#[strum(serialize_all = "snake_case")]
-pub enum DiscussionSortBy {
-    Recent,
-    Popular,
-    Unanswered,
-    MostReplies,
-    MostViews,
-}
-
-/// Sort order for lists
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    Display,
-    EnumIter,
-    EnumString,
-    AsRefStr,
-)]
-#[strum(serialize_all = "snake_case")]
-pub enum Sort {
-    Asc,
-    Desc,
-}
-
-/// Sort direction (ascending/descending)
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    Display,
-    EnumIter,
-    EnumString,
-    AsRefStr,
-)]
-#[strum(serialize_all = "snake_case")]
-pub enum SortDirection {
-    Ascending,
-    Descending,
+pub enum ReactionType {
+    Like,
+    Helpful,
+    Insightful,
+    Confused,
+    Disagree,
 }
