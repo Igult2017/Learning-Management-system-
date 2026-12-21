@@ -87,7 +87,7 @@ wiremock = { version = "0.5", features = ["actix", "tokio"] }
 httptest = "0.14"
 
 # Utilities
-ulid = "1.0"
+ulid = "3.0"
 base64 = "0.22"
 hex = "0.4"
 sha2 = "0.10"
