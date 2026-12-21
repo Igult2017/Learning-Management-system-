@@ -48,7 +48,7 @@ pin-project = "1.1"
 
 # Redis
 redis = { version = "0.24", features = ["tokio-comp", "connection-manager", "streams"] }
-deadpool-redis = { version = "0.14" }
+deadpool-redis = { version = "0.23" }
 
 # S3 Storage
 aws-sdk-s3 = { version = "1.4" }
