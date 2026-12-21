@@ -5,7 +5,9 @@ edition = "2021"
 license = "MIT"
 publish = false
 
-
+[[bin]]
+name = "api"
+path = "../apps/api/src/main.rs"
 
 [dependencies]
 domain = { path = "../domain" }
