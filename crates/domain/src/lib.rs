@@ -8,13 +8,13 @@ pub mod errors;
 pub mod events;
 pub mod value_objects;
 
-// Explicitly re-export all entity types to ensure visibility
+// Explicitly re-export entity types
 pub use entities::{
-    AcademicEvent, AcademicTitle, AcademicYear,\n    AcademicStanding,\n    AcademicStanding,\n    AcademicStanding,\n    AcademicStanding, Assignment, AssignmentAttachment, AssignmentRole,
-    AssignmentSubmission, AttendanceRecord,\n    StoredFile,\n    StoredFile,\n    StoredFile, AuditLog, BankQuestion, Course, CourseAnnouncement,
+    AcademicEvent, AcademicTitle, AcademicYear, Assignment, AssignmentAttachment, AssignmentRole,
+    AssignmentSubmission, AttendanceRecord, AuditLog, BankQuestion, Course, CourseAnnouncement,
     CourseEnrollment, CourseLevel, CourseModule, CoursePrerequisite, CourseType, Deadline,
-    DeadlineExtension,\n    Book, BookCopy, BookLoan, DeadlineType, DegreeType, Department, DiscussionPost, DiscussionReaction,
-    DiscussionThread, Email, EmploymentStatus, Examination, ExaminationAttempt,
+    DeadlineExtension, DeadlineType, DegreeType, Department, DiscussionPost, DiscussionReaction,
+    DiscussionThread, EmergencyContact, EmploymentStatus, Examination, ExaminationAttempt,
     ExaminationQuestion, Faculty, FeeStructure, Gender, Invoice, LearningMaterial, Lecturer,
     LecturerCourseAssignment, Lesson, LessonProgress, MatchedPair, MaterialType, Notification,
     OfficeHourEntry, OfficeHours, Payment, PaymentMethod, Program, QuestionDifficulty,
@@ -23,24 +23,21 @@ pub use entities::{
     SubmissionFile, User, WeekDay,
 };
 
-pub use enums::*;
+// Explicitly re-export enums (Sort/SortDirection come from value_objects)
+pub use enums::{
+    AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, AcademicYearStatus,
+    CalendarEventType, CourseStatus, DeadlineExtensionStatus, DiscussionSortBy, EnrollmentStatus,
+    ExportFormat, FacultyStatus, FileType, NotificationType, PaymentStatus, ProgramType,
+    QuestionType, QuizStatus, QuizType, ResultApprovalStatus, SemesterType, SubmissionStatus,
+    UserRole, UserStatus,
+};
+
 pub use errors::*;
 pub use events::*;
-pub use value_objects::*;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Explicitly re-export value objects (Sort/SortDirection live here, not in enums)
+pub use value_objects::{
+    CreditHours, Email, EntityId, FileMetadata, Filters, Grade, GradeLetter, Money, Pagination,
+    PasswordHash, Percentage, PhoneNumber, RegistrationNumber, SemesterId, Sort, SortDirection,
+    TimeRange,
+};

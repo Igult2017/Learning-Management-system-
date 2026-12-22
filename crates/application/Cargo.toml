@@ -7,7 +7,7 @@ publish = false
 
 [[bin]]
 name = "api"
-path = "../apps/api/src/main.rs"
+path = "../../apps/web/src/app/api/src/main.rs"
 
 [dependencies]
 domain = { path = "../domain" }
