@@ -23,21 +23,23 @@ pub use entities::{
     SubmissionFile, User, WeekDay,
 };
 
-// Explicitly re-export enums (Sort/SortDirection come from value_objects)
+// Explicitly re-export enums
 pub use enums::{
-    AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, AcademicYearStatus,
-    CalendarEventType, CourseStatus, DeadlineExtensionStatus, DiscussionSortBy, EnrollmentStatus,
-    ExportFormat, FacultyStatus, FileType, NotificationType, PaymentStatus, ProgramType,
-    QuestionType, QuizStatus, QuizType, ResultApprovalStatus, SemesterType, SubmissionStatus,
-    UserRole, UserStatus,
+    AcademicStanding, AccountStatus, AssignmentStatus, AssignmentType, AttemptStatus,
+    AttendanceStatus, CalendarEventType, CourseStatus, DeadlineExtensionStatus, DiscussionSortBy,
+    EnrollmentStatus, ExportFormat, FacultyStatus, FileType, NotificationType, PaymentStatus,
+    ProgramType, QuestionType, QuizStatus, QuizType, ResultApprovalStatus, SemesterType,
+    SubmissionStatus, UserRole, UserStatus, MaterialType, QuestionDifficulty,
 };
 
 pub use errors::*;
 pub use events::*;
+pub use value_objects::*;
 
-// Explicitly re-export value objects (Sort/SortDirection live here, not in enums)
+// Explicitly re-export value objects (Pagination, Sort, SortDirection are defined in common.rs)
 pub use value_objects::{
-    CreditHours, Email, EntityId, FileMetadata, Filters, Grade, GradeLetter, Money, Pagination,
-    PasswordHash, Percentage, PhoneNumber, RegistrationNumber, SemesterId, Sort, SortDirection,
+    Email,
+    Percentage,
     TimeRange,
+    EntityId,
 };
