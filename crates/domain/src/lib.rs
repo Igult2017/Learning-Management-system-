@@ -26,20 +26,25 @@ pub use entities::{
 // Explicitly re-export enums
 pub use enums::{
     AcademicStanding, AccountStatus, AssignmentStatus, AssignmentType, AttemptStatus,
-    AttendanceStatus, CalendarEventType, CourseStatus, DeadlineExtensionStatus, DiscussionSortBy,
-    EnrollmentStatus, ExportFormat, FacultyStatus, FileType, NotificationType, PaymentStatus,
-    ProgramType, QuestionType, QuizStatus, QuizType, ResultApprovalStatus, SemesterType,
-    SubmissionStatus, UserRole, UserStatus, MaterialType, QuestionDifficulty,
+    AttendanceStatus, CalendarEventType, CourseStatus, DeadlineExtensionStatus,
+    DiscussionSortBy, EnrollmentStatus, ExportFormat, FacultyStatus, FileType,
+    NotificationType, PaymentStatus, ProgramType, QuestionType, QuizStatus, QuizType,
+    ReactionType, MaterialType, QuestionDifficulty,
+    UserRole, UserStatus,
+    Email,
 };
 
+// Explicitly re-export errors
 pub use errors::*;
+
+// Explicitly re-export events
 pub use events::*;
-pub use value_objects::*;
 
 // Explicitly re-export value objects (Pagination, Sort, SortDirection are defined in common.rs)
 pub use value_objects::{
-    Email,
-    Percentage,
-    TimeRange,
     EntityId,
+    PasswordHash, PhoneNumber,
+    UserRole, UserStatus,
+    MaterialType,
+    QuestionDifficulty,
 };
