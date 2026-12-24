@@ -77,7 +77,6 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/college_lms_test
       REDIS_URL: redis://localhost:6379
