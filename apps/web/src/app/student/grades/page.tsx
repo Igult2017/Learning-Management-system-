@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 interface GradeItem {
   id: string;
   courseName: string;
@@ -77,11 +79,9 @@ export default function GradesPage() {
     <div className="grades-page">
       <div className="dashboard-header">
         <div className="header-content">
-          <div className="header-content">
-            <div className="user-info">
-              <h1>My Grades</h2>
-              <p>View your grades across all courses.</p>
-            </div>
+          <div className="user-info">
+            <h1>My Grades</h1>
+            <p>View your grades across all courses.</p>
           </div>
           <div className="grade-summary">
             <div className="summary-card">
@@ -93,7 +93,7 @@ export default function GradesPage() {
               <p>Assignments Graded</p>
             </div>
             <div className="summary-card">
-              <h3>${grades.filter(g => g.grade.charAt(0) === 'A').length}</h3>
+              <h3>{grades.filter(g => g.grade.charAt(0) === 'A').length}</h3>
               <p>A Grades</p>
             </div>
           </div>
@@ -129,10 +129,10 @@ export default function GradesPage() {
                     {g.feedback && <span className="feedback-badge">💬 Feedback</span>}
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
-        </div>
+              ))
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

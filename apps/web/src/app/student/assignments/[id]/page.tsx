@@ -7,7 +7,7 @@ interface Assignment {
   id: string;
   title: string;
   description: string;
-  courseId: EntityId;
+  courseId: string;
   courseName: string;
   courseCode: string;
   lecturerName: string;
@@ -68,11 +68,11 @@ export default function AssignmentPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       setSuccess(true);
       setLoading(false);
     } catch (err) {
@@ -95,8 +95,8 @@ export default function AssignmentPage() {
       <div className="assignment-page">
         <div className="loading">Loading assignment...</div>
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
     <div className="assignment-page">
@@ -128,7 +128,7 @@ export default function AssignmentPage() {
       <div className="assignment-content">
         <div className="submission-section">
           <h2>Submit Assignment</h2>
-          
+
           {assignment.status === 'submitted' || assignment.status === 'graded' ? (
             <div className="submission-status">
               <h3>Already Submitted</h3>
@@ -159,7 +159,7 @@ export default function AssignmentPage() {
                   </span>
                 )}
               </div>
-              
+
               <div className="form-group">
                 <label>Additional Notes</label>
                 <textarea
@@ -169,7 +169,7 @@ export default function AssignmentPage() {
                   placeholder="Add any notes for your instructor..."
                 />
               </div>
-              
+
               <div className="form-actions">
                 <button className="btn btn-primary" type="submit" disabled={loading}>
                   {loading ? 'Submitting...' : 'Submit Assignment'}
@@ -180,28 +180,28 @@ export default function AssignmentPage() {
               </div>
             </form>
           )}
-          
+
           {assignment.status === 'submitted' && assignment.submittedAt && (
             <div className="submission-status">
               <h3>Submission History</h3>
               <div className="history-item">
                 <div className="history-header">
-                  <span className="submission-id">Submission #{submission.id}</span>
+                  <span className="submission-id">Submission #1</span>
                   <span className="submitted-date">
-                    {new Date(submission.submittedAt!).toLocaleString()}
+                    {new Date(assignment.submittedAt).toLocaleString()}
                   </span>
                 </div>
                 <div className="submission-content">
-                  <p>File: {assignment.fileUrl ? submission.fileUrl.split('/').pop() : 'file'} ({submission.file_size || '0'} KB)</p>
+                  <p>File: {assignment.fileUrl ? assignment.fileUrl.split('/').pop() : 'file'} ({Math.round((assignment.fileUrl ? 1024 : 0))} KB)</p>
                 </div>
               </div>
             </div>
           )}
-          
-          {submission.status === 'graded' && (
+
+          {assignment.status === 'graded' && (
             <div className="graded-summary">
-              <h3>Grade: {submission.score} / {submission.maxScore}</h3>
-              <p>{submission.feedback}</p>
+              <h3>Grade: {assignment.score} / {assignment.maxScore}</h3>
+              <p>{assignment.feedback}</p>
             </div>
           )}
         </div>
@@ -217,11 +217,11 @@ function formatDate(dateString: string) {
 
 interface AssignmentSubmissionSummary {
   id: string;
-  assignmentId: EntityId;
+  assignmentId: string;
   assignmentTitle: string;
-  courseId: EntityId;
+  courseId: string;
   courseName: string;
-  studentId: EntityId;
+  studentId: string;
   studentName: string;
   studentEmail: string;
   status: 'submitted' | 'graded' | 'pending';
@@ -229,5 +229,5 @@ interface AssignmentSubmissionSummary {
   gradedAt?: Date;
   score?: number;
   maxScore?: number;
-  submissionId: EntityId;
+  submissionId: string;
 }

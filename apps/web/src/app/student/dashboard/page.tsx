@@ -35,13 +35,13 @@ interface GradeItem {
 }
 
 export default function StudentDashboardPage() {
-  const [courses, setCourses] = useState<CourseOverviewType[]>([]);
+  const [courses, setCourses] = useState<CourseOverview[]>([]);
   const [deadlines, setDeadlines] = useState<DeadlineItem[]>([]);
   const [grades, setGrades] = useState<GradeItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Mock data - in production, these come from API
-  const mockCourses: CourseOverviewType[] = [
+  const mockCourses: CourseOverview[] = [
     {
       id: 'course-1',
       title: 'Introduction to Computer Science',
@@ -153,6 +153,16 @@ export default function StudentDashboardPage() {
   const upcomingDeadlines = deadlines.filter(d => new Date(d.dueDate) > new Date()).slice(0, 5);
   const overdueDeadlines = deadlines.filter(d => new Date(d.dueDate) < new Date() && d.status !== 'graded');
 
+  const getGradeColor = (grade: string): string => {
+    switch (grade.charAt(0)) {
+      case 'A': return 'grade-a';
+      case 'B': return 'grade-b';
+      case 'C': return 'grade-c';
+      case 'D': return 'grade-d';
+      default: return 'grade-f';
+    }
+  };
+
   return (
     <div className="student-dashboard">
       <div className="dashboard-header">
@@ -170,7 +180,7 @@ export default function StudentDashboardPage() {
             </div>
           </div>
         </div>
-        
+
         <div className="main-nav">
           <button className="nav-btn active">
             <span>📊</span> Dashboard
@@ -217,7 +227,7 @@ export default function StudentDashboardPage() {
             <h2>Upcoming Deadlines</h2>
             <p>Stay on top of your upcoming assignments and exams.</p>
           </div>
-          
+
           <div className="deadlines-list">
             {upcomingDeadlines.length === 0 ? (
               <div className="empty-state">
@@ -235,73 +245,73 @@ export default function StudentDashboardPage() {
                     <span>{new Date(d.dueDate).toLocaleDateString()}</span>
                   </div>
                 </div>
-              ))}
-            </div>
-          </section>
+              ))
+            )}
+          </div>
+        </section>
 
-          {/* Courses */}
-          <section className="courses-section">
-            <div className="section-header">
-              <h2>My Courses</h2>
-            </div>
-            
-            <div className="courses-grid">
-              {courses.length === 0 ? (
-                <div className="empty-state">
-                  <p>No courses assigned yet.</p>
-                </div>
-              ) : (
-                courses.map((course) => (
-                  <div key={course.id} className="course-card">
-                    <div className="course-info">
-                      <h3>{course.title}</h3>
-                      <p>{course.code}</p>
-                    </div>
-                    <div className="course-stats">
-                      <span>{course.studentCount} students</span>
-                      <span>{course.assignmentCount} assignments</p>
-                      <span>{course.discussionCount} discussions</p>
-                    </div>
-                    <div className="course-actions">
-                      <Link href={`/student/courses/${course.id}`} className="btn btn-primary">
-                        View Course
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
+        {/* Courses */}
+        <section className="courses-section">
+          <div className="section-header">
+            <h2>My Courses</h2>
+          </div>
 
-          {/* Grades Overview */}
-          <section className="grades-section">
-            <div className="section-header">
-              <h2>Recent Grades</h2>
-            </div>
-            
-            <div className="grades-list">
-              {grades.length === 0 ? (
-                <div className="empty-state">
-                  <p>No grades yet.</p>
-                </div>
-              ) : (
-                grades.map((g) => (
-                  <div key={g.id} className="grade-card">
-                    <div className="grade-info">
-                      <h3>{g.courseName}</h3>
-                      <p>{g.assignmentTitle}</p>
-                      <p>{g.courseCode}</p>
-                    </div>
-                    <div className="grade-detail">
-                      <span className={`grade-badge ${getGradeColor(g.grade)}`}>{g.grade}</span>
-                      <span>{g.score} / {g.maxScore}</span>
-                    </div>
+          <div className="courses-grid">
+            {courses.length === 0 ? (
+              <div className="empty-state">
+                <p>No courses assigned yet.</p>
+              </div>
+            ) : (
+              courses.map((course) => (
+                <div key={course.id} className="course-card">
+                  <div className="course-info">
+                    <h3>{course.title}</h3>
+                    <p>{course.code}</p>
                   </div>
-                ))
-              )}
-            </div>
-          </section>
-        )}
+                  <div className="course-stats">
+                    <span>{course.studentCount} students</span>
+                    <span>{course.assignmentCount} assignments</span>
+                    <span>{course.discussionCount} discussions</span>
+                  </div>
+                  <div className="course-actions">
+                    <Link href={`/student/courses/${course.id}`} className="btn btn-primary">
+                      View Course
+                    </Link>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* Grades Overview */}
+        <section className="grades-section">
+          <div className="section-header">
+            <h2>Recent Grades</h2>
+          </div>
+
+          <div className="grades-list">
+            {grades.length === 0 ? (
+              <div className="empty-state">
+                <p>No grades yet.</p>
+              </div>
+            ) : (
+              grades.map((g) => (
+                <div key={g.id} className="grade-card">
+                  <div className="grade-info">
+                    <h3>{g.courseName}</h3>
+                    <p>{g.assignmentTitle}</p>
+                    <p>{g.courseCode}</p>
+                  </div>
+                  <div className="grade-detail">
+                    <span className={`grade-badge ${getGradeColor(g.grade)}`}>{g.grade}</span>
+                    <span>{g.score} / {g.maxScore}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
@@ -310,45 +320,4 @@ export default function StudentDashboardPage() {
 function formatDate(dateString: string) {
   const d = new Date(dateString);
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function getGradeColor(grade: string): string {
-  switch (grade.charAt(0)) {
-    case 'A': return 'grade-a';
-    case 'B': return 'grade-b';
-    case 'C': return 'grade-c';
-    case 'D': return 'grade-d';
-    default: return 'grade-f';
-  }
-}
-
-interface CourseOverviewType {
-  id: string;
-  title: string;
-  code: string;
-  instructorName: string;
-  studentCount: number;
-  assignmentCount: number;
-  discussionCount: number;
-}
-
-interface DeadlineItem {
-  id: string;
-  title: string;
-  courseName: string;
-  courseCode: string;
-  type: string;
-  dueDate: string;
-  status: 'pending' | 'submitted' | 'graded' | 'overdue';
-}
-
-interface GradeItem {
-  id: string;
-  courseName: string;
-  courseCode: string;
-  assignmentTitle: string;
-  grade: string;
-  score: number;
-  maxScore: number;
-  gradedAt: string;
 }

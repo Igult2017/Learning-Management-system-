@@ -134,11 +134,11 @@ export default function CoursePage() {
           <span>Instructor: {course.instructorName}</span>
           <span>{course.studentCount} students</span>
         </div>
-      </div>
+      </nav>
 
       <div className="course-content">
         {/* Left Navigation */}
-        <nav className="course-nav">
+        <nav className="course-sidebar">
           <div className="nav-section">
             <h3>Course Content</h3>
             <div className="nav-item active">
@@ -148,9 +148,9 @@ export default function CoursePage() {
               <span>📝</span> Assignments
             </div>
           </div>
-          
+
           <div className="nav-section">
-            <h3>Resources</h2>
+            <h3>Resources</h3>
             <div className="nav-item">
               <span>📧</span> Contact Instructor
             </div>
@@ -166,7 +166,7 @@ export default function CoursePage() {
               <h2>Course Materials</h2>
               <span className="material-count">{materials.length} items</span>
             </div>
-            
+
             <div className="materials-list">
               {materials.length === 0 ? (
                 <div className="empty-state">
@@ -177,15 +177,15 @@ export default function CoursePage() {
                   <div key={material.id} className="material-card">
                     <div className="material-info">
                       <div className="material-type">
-                        {material.fileType === 'video/mp4' ? '🎥' : 
-                         material.file_type === 'application/pdf' ? '📄' :
-                         material.file_type === 'application/zip' ? '📦' : '📄'}
+                        {material.fileType === 'video/mp4' ? '🎥' :
+                         material.fileType === 'application/pdf' ? '📄' :
+                         material.fileType === 'application/zip' ? '📦' : '📄'}
                       </div>
                       <div className="material-details">
                         <h4>{material.title}</h4>
                         <p>{material.description}</p>
                         <span className="file-info">
-                          {material.file_name} • {Math.round(material.file_size / 1024 / 1024)} MB
+                          {material.fileName} • {Math.round(material.file_size / 1024 / 1024)} MB
                         </span>
                       </div>
                       <div className="material-actions">
@@ -195,10 +195,10 @@ export default function CoursePage() {
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
+                ))
+              )}
             </div>
-            
+
             <div className="assignments-section">
               <h3>Assignments</h3>
               <div className="assignments-list">
@@ -221,7 +221,7 @@ export default function CoursePage() {
                         )}
                       </div>
                     </div>
-                  ))}
+                  ))
                 )}
               </div>
             </div>
@@ -233,5 +233,6 @@ export default function CoursePage() {
 }
 
 function formatDate(date: Date) {
+  const d = new Date(date);
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }

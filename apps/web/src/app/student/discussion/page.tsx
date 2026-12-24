@@ -30,17 +30,20 @@ interface DiscussionPost {
 }
 
 export default function DiscussionPage() {
-  const [threads, setDiscussionThreads] = useState<DiscussionThread[]>([]);
+  const [threads, setThreads] = useState<DiscussionThread[]>([]);
   const [currentThread, setCurrentThread] = useState<DiscussionThread | null>(null);
   const [posts, setPosts] = useState<DiscussionPost[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
+  // View mode: 'threads' | 'thread'
+  const [view, setView] = useState<'threads' | 'thread'>('threads');
+
   // Create thread state
   const [showCreateThread, setShowCreateThread] = useState(false);
   const [threadTitle, setThreadTitle] = useState('');
   const [threadContent, setThreadContent] = useState('');
-  
+
   // Create post state
   const [showCreatePost, setShowCreatePost] = useState(false);
   const [postContent, setPostContent] = useState('');
@@ -62,7 +65,7 @@ export default function DiscussionPage() {
           authorName: 'Alice Johnson',
           authorRole: 'student',
           replyCount: 5,
-          lastReplyAt: new Date(Date.now() - 3600000),
+          lastReplyAt: new Date(Date.now() - 3600000).toISOString(),
           createdAt: new Date(Date.now() - 86400000 * 2),
           isLocked: false,
         },
@@ -75,10 +78,9 @@ export default function DiscussionPage() {
           authorName: 'Current Student',
           authorRole: 'student',
           replyCount: 2,
-          lastReplyAt: new Date(Date.now() - 7200000),
+          lastReplyAt: new Date(Date.now() - 7200000).toISOString(),
           createdAt: new Date(Date.now() - 86400000),
-          discussionId: 'discussion-2',
-          lastActivity: new Date(Date.now() - 7200000),
+          isLocked: false,
         },
         {
           id: 'thread-3',
@@ -89,13 +91,12 @@ export default function DiscussionPage() {
           authorName: 'Dr. Sarah Martinez',
           authorRole: 'lecturer',
           replyCount: 12,
-          lastReplyAt: new Date(Date.now() - 1800000),
+          lastReplyAt: new Date(Date.now() - 1800000).toISOString(),
           createdAt: new Date(Date.now() - 86400000 * 3),
-          discussionId: 'discussion-3',
-          lastActivity: new Date(Date.now() - 1800000),
+          isLocked: false,
         },
       ];
-      setDiscussionThreads(mockThreads);
+      setThreads(mockThreads);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load threads');
     } finally {
@@ -106,12 +107,11 @@ export default function DiscussionPage() {
   const handleCreateThread = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!threadTitle.trim() || !threadContent.trim()) return;
-    
+
     setLoading(true);
     try {
-      setLoading(true);
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       const newThread: DiscussionThread = {
         id: `thread-${Date.now()}`,
         title: threadTitle,
@@ -122,14 +122,12 @@ export default function DiscussionPage() {
         authorName: 'Current Student',
         authorRole: 'student',
         replyCount: 0,
-        lastReplyAt: new Date(),
+        lastReplyAt: new Date().toISOString(),
         createdAt: new Date(),
-        discussionId: `discussion-${Date.now()}`,
-        lastActivity: new Date(),
         isLocked: false,
       };
-      
-      setDiscussionThreads([newThread, ...discussionThreads]);
+
+      setThreads([newThread, ...threads]);
       setThreadTitle('');
       setThreadContent('');
       setShowCreateThread(false);
@@ -144,12 +142,11 @@ export default function DiscussionPage() {
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!postContent.trim() || !currentThread) return;
-    
+
     setLoading(true);
     try {
-      setLoading(true);
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       const newPost: DiscussionPost = {
         id: `post-${Date.now()}`,
         threadId: currentThread.id,
@@ -160,7 +157,7 @@ export default function DiscussionPage() {
         createdAt: new Date(),
         isEdited: false,
       };
-      
+
       setPosts([...posts, newPost]);
       setPostContent('');
       setShowCreatePost(false);
@@ -174,6 +171,7 @@ export default function DiscussionPage() {
 
   const handleViewThread = (thread: DiscussionThread) => {
     setCurrentThread(thread);
+    setView('thread');
     setPosts([
       {
         id: 'post-1',
@@ -235,55 +233,57 @@ export default function DiscussionPage() {
 
       <div className="discussion-content">
         {/* Threads List */}
-        <div className="threads-section">
-          <h2>Discussion Threads</h2>
-          
-          <div className="threads-list">
-            {threads.length === 0 ? (
-              <div className="empty-state">
-                <p>No discussion threads found.</p>
-                <button className="btn btn-primary" onClick={() => setShowCreateThread(true)}>
-                  Create Thread
-                </button>
-              </div>
-            ) : (
-              threads.map((thread) => (
-                <div key={thread.id} className="thread-card">
-                  <div className="thread-header">
-                    <h3>{thread.title}</h3>
-                    <span className={`badge ${thread.authorRole === 'student' ? 'badge-student' : 'badge-lecturer'}`}>
-                      {thread.authorRole}
-                    </span>
-                  </div>
-                  <div className="thread-content">
-                    <p>{thread.content}</p>
-                  </div>
-                  <div className="thread-meta">
-                    <div className="author-info">
-                      <span>{thread.authorName}</span>
-                      <span className="author-role">{thread.authorRole}</span>
-                    </span>
-                    <span className="stats">
-                      <span>{thread.replyCount} replies</span>
-                      <span>{new Date(thread.lastActivity || thread.created_at).toLocaleDateString()}</span>
-                    </span>
-                  </div>
-                  <div className="thread-actions">
-                    <button className="btn btn-primary" onClick={() => handleViewThread(thread)}>
-                      View Thread
-                    </button>
-                  </div>
+        {view === 'threads' && (
+          <div className="threads-section">
+            <h2>Discussion Threads</h2>
+
+            <div className="threads-list">
+              {threads.length === 0 ? (
+                <div className="empty-state">
+                  <p>No discussion threads found.</p>
+                  <button className="btn btn-primary" onClick={() => setShowCreateThread(true)}>
+                    Create Thread
+                  </button>
                 </div>
-              ))}
+              ) : (
+                threads.map((thread) => (
+                  <div key={thread.id} className="thread-card">
+                    <div className="thread-header">
+                      <h3>{thread.title}</h3>
+                      <span className={`badge ${thread.authorRole === 'student' ? 'badge-student' : 'badge-lecturer'}`}>
+                        {thread.authorRole}
+                      </span>
+                    </div>
+                    <div className="thread-content">
+                      <p>{thread.content}</p>
+                    </div>
+                    <div className="thread-meta">
+                      <div className="author-info">
+                        <span>{thread.authorName}</span>
+                        <span className="author-role">{thread.authorRole}</span>
+                      </span>
+                      <span className="stats">
+                        <span>{thread.replyCount} replies</span>
+                        <span>{new Date(thread.lastReplyAt || thread.createdAt).toLocaleDateString()}</span>
+                      </span>
+                    </div>
+                    <div className="thread-actions">
+                      <button className="btn btn-primary" onClick={() => handleViewThread(thread)}>
+                        View Thread
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          </section>
+          </div>
         )}
 
         {/* Thread View */}
         {view === 'thread' && currentThread && (
           <section className="thread-view">
             <div className="thread-header">
-              <button className="btn btn-secondary" onClick={() => setViewMode('threads')}>
+              <button className="btn btn-secondary" onClick={() => setView('threads')}>
                 ← Back to Threads
               </button>
               <h2>{currentThread.title}</h2>
@@ -295,13 +295,13 @@ export default function DiscussionPage() {
                 <span className="post-time">{formatDate(currentThread.createdAt)}</span>
               </div>
             </div>
-            
+
             <div className="thread-content-area">
               <div className="thread-content-body">
                 {currentThread.content}
               </div>
             </div>
-            
+
             <div className="posts-section">
               <h3>Posts ({posts.length})</h3>
               <div className="posts-list">
@@ -326,10 +326,10 @@ export default function DiscussionPage() {
                         {post.content}
                       </div>
                     </div>
-                  ))}
+                  ))
                 )}
               </div>
-              
+
               <div className="create-post-section">
                 <h3>Add Your Reply</h3>
                 <form onSubmit={handleCreatePost}>
@@ -355,9 +355,4 @@ export default function DiscussionPage() {
       </div>
     </div>
   );
-}
-
-function formatDate(date: Date | string) {
-  const d = new Date(date);
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }

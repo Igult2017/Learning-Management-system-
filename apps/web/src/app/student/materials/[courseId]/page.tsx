@@ -18,11 +18,16 @@ interface Course {
   title: string;
   code: string;
   instructorName: string;
+  studentCount?: number;
+  assignmentCount?: number;
+  discussionCount?: number;
+  description?: string;
+  createdAt?: string;
 }
 
 export default function CourseMaterialsPage() {
   const [course, setCourse] = useState<Course | null>(null);
-  const [materials, setMaterials] = useState<Material[]>([]);
+  const [materials, setMaterials] = useState<CourseMaterial[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Mock data - in production, these come from API
@@ -38,7 +43,7 @@ export default function CourseMaterialsPage() {
     createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
   };
 
-  const mockMaterials: Material[] = [
+  const mockMaterials: CourseMaterial[] = [
     {
       id: 'mat-1',
       title: 'Week 1: Introduction to HTML',
@@ -108,7 +113,7 @@ export default function CourseMaterialsPage() {
             <p>{course.code}</p>
           </div>
           <div className="course-actions">
-            <button className="btn btn-primary" onClick={() => setShowCreateThread(true)}>
+            <button className="btn btn-primary">
               <span>⬇</span> Download All
             </button>
           </div>
@@ -117,7 +122,7 @@ export default function CourseMaterialsPage() {
 
       <div className="course-content">
         <div className="course-info-card">
-          <h2>{course.title}</h3>
+          <h2>{course.title}</h2>
           <p>{course.description}</p>
           <div className="course-meta">
             <span><strong>Instructor:</strong> {course.instructorName}</span>
@@ -128,7 +133,7 @@ export default function CourseMaterialsPage() {
 
         <div className="materials-list">
           <h3>Course Materials ({materials.length})</h3>
-          
+
           {materials.length === 0 ? (
             <div className="empty-state">
               <p>No course materials available yet.</p>
@@ -138,7 +143,7 @@ export default function CourseMaterialsPage() {
               <div key={material.id} className="material-card">
                 <div className="material-info">
                   <div className="material-icon">
-                    {material.fileType.startsWith('video') ? '🎥' : 
+                    {material.fileType.startsWith('video') ? '🎥' :
                      material.fileType.includes('pdf') ? '📄' :
                      material.fileType.startsWith('image/') ? '🖼️' : '📄'}
                     </div>
@@ -150,27 +155,19 @@ export default function CourseMaterialsPage() {
                       </span>
                     </div>
                     <div className="material-actions">
-                      <a href={material.filePath} download className="btn btn-primary">
+                      <a href={`/api/files/${material.id}/download`} download className="btn btn-primary">
                         ⬇ Download
                       </a>
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
     </div>
   );
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const dm = Math.floor(Math.log(bytes) / Math.log(k));
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-  return parseFloat((bytes / Math.pow(k, dm)).toFixed(2)) + ' ' + sizes[dm];
 }
 
 function formatDate(dateString: string) {
