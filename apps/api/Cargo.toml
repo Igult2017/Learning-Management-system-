@@ -31,7 +31,7 @@ chrono = { workspace = true }
 validator = { workspace = true }
 ulid = { workspace = true }
 utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
-utoipa-swagger-ui = { version = "7" }
+utoipa-swagger-ui = { version = "10" }
 
 [features]
 embedded-db = ["infrastructure/embedded-db"]

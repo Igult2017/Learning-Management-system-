@@ -23,4 +23,4 @@ tracing = { workspace = true }
 http = { workspace = true }
 cookie = { workspace = true }
 utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
-utoipa-swagger-ui = { version = "7" }
+utoipa-swagger-ui = { version = "10" }
