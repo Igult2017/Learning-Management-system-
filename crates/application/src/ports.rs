@@ -68,6 +68,8 @@ pub trait StudentRepository: Send + Sync {
     async fn list(&self, params: StudentListParams) -> DomainResult<PaginatedResult<Student>>;
     async fn get_by_program(&self, program_id: EntityId) -> DomainResult<Vec<Student>>;
     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Student>>;
+    async fn get_student_enrollments(&self, student_id: EntityId) -> DomainResult<Vec<CourseEnrollment>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Student>>;
 }
 
 /// Lecturer Repository Port

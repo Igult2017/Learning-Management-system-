@@ -12,6 +12,11 @@ pub enum UserRole {
     Faculty,
     Admin,
     SuperAdmin,
+    SystemAdmin,
+    CollegePrincipal,
+    Registrar,
+    HeadOfDepartment,
+    FinanceOfficer,
 }
 
 /// User account status
@@ -202,6 +207,7 @@ pub enum NotificationType {
     Grade,
     Announcement,
     Reminder,
+    DeadlineReminder,
 }
 
 /// File type
@@ -219,8 +225,15 @@ pub enum FileType {
     Jpeg,
     Png,
     Gif,
-    Pdf,
     Zip,
+    ProfileImage,
+    CourseMaterial,
+    LessonContent,
+    VideoResource,
+    AssignmentSubmission,
+    ExaminationAttachment,
+    Receipt,
+    AcademicDocument,
     Other,
 }
 
@@ -344,4 +357,140 @@ pub enum Sort {
 pub enum SortDirection {
     Ascending,
     Descending,
+}
+
+/// Lecturer assignment role in a course
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AssignmentRole {
+    Primary,
+    Assistant,
+    Guest,
+}
+
+/// Deadline type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum DeadlineType {
+    Assignment,
+    Exam,
+    Examination,
+    Quiz,
+    Project,
+    Payment,
+    Other,
+}
+
+/// Payment method
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum PaymentMethod {
+    CreditCard,
+    BankTransfer,
+    Cash,
+    Check,
+    MobileMoney,
+}
+
+/// Academic standing
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AcademicStanding {
+    GoodStanding,
+    Probation,
+    Suspended,
+    Dismissed,
+}
+
+/// Degree type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum DegreeType {
+    Bachelor,
+    Master,
+    Doctorate,
+    Diploma,
+    Certificate,
+}
+
+/// Material type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum MaterialType {
+    Book,
+    Article,
+    Video,
+    Document,
+    Link,
+    Other,
+}
+
+/// Question difficulty
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum QuestionDifficulty {
+    Easy,
+    Medium,
+    Hard,
+}
+
+/// Reaction type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum ReactionType {
+    Like,
+    Love,
+    Insightful,
+    Funny,
+}
+
+/// Course level
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum CourseLevel {
+    Freshman,
+    Sophomore,
+    Junior,
+    Senior,
+    Graduate,
+}
+
+/// Academic title
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum AcademicTitle {
+    Lecturer,
+    SeniorLecturer,
+    AssistantProfessor,
+    AssociateProfessor,
+    Professor,
+}
+
+/// Lesson progress status
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum LessonProgressStatus {
+    NotStarted,
+    InProgress,
+    Completed,
+}
+
+/// Course type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum CourseType {
+    Core,
+    Elective,
+    Optional,
+}
+
+/// Employment status
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Display, EnumIter, EnumString, AsRefStr)]
+#[strum(serialize_all = "snake_case")]
+pub enum EmploymentStatus {
+    FullTime,
+    PartTime,
+    Contract,
+    Adjunct,
+    Visiting,
 }

@@ -152,10 +152,6 @@ pub struct SubmissionFileInfo {
     Clone,
     serde::Serialize,
     serde::Deserialize,
-    Debug,
-    Clone,
-    serde::Serialize,
-    serde::Deserialize,
 )]
 pub struct GradeSubmissionCommand {
     pub submission_id: EntityId,
@@ -195,7 +191,6 @@ pub struct AssignmentDetails {
     pub average_score: Option<f32>,
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 /// Paginated result
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AssignmentStatusInfo {

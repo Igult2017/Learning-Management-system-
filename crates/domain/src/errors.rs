@@ -44,6 +44,9 @@ pub enum DomainError {
     #[error("Entity not found: {0}")]
     EntityNotFound(String),
 
+    #[error("Not found: {0}")]
+    NotFound(String),
+
     #[error("Duplicate entity: {0}")]
     DuplicateEntity(String),
 

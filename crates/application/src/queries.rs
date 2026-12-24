@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 /// Query trait
 #[async_trait]
 pub trait Query<R>: Send + Sync {
-    type Response = R;
+    type Response;
 }
 
 /// Query bus

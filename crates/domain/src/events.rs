@@ -1,5 +1,4 @@
 use crate::{
-    entities::{AssignmentRole, DeadlineType},
     enums::*,
     value_objects::*,
     EntityId,
@@ -556,7 +555,7 @@ pub struct PaymentReceivedEvent {
     pub invoice_id: EntityId,
     pub student_id: EntityId,
     pub amount: Money,
-    pub method: crate::entities::PaymentMethod,
+    pub method: String,
     pub metadata: EventMetadata,
 }
 

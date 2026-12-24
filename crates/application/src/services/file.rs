@@ -85,6 +85,7 @@ pub fn validate_file_upload(
         FileType::Receipt => 10 * 1024 * 1024,              // 10 MB
         FileType::AcademicDocument => 20 * 1024 * 1024,     // 20 MB
         FileType::Other => 10 * 1024 * 1024,                // 10 MB
+        _ => 10 * 1024 * 1024,
     };
 
     if file_size > max_size {
@@ -133,6 +134,7 @@ fn get_allowed_extensions(file_type: FileType) -> Vec<&'static str> {
         FileType::Receipt => vec!["pdf", "jpg", "jpeg", "png"],
         FileType::AcademicDocument => vec!["pdf", "doc", "docx", "txt"],
         FileType::Other => vec!["pdf", "doc", "docx", "txt", "jpg", "jpeg", "png", "zip"],
+        _ => vec![],
     }
 }
 
@@ -199,5 +201,6 @@ fn get_allowed_mime_types(file_type: FileType) -> Vec<&'static str> {
             "image/png",
             "application/zip",
         ],
+        _ => vec![],
     }
 }

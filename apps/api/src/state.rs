@@ -2,11 +2,12 @@
 
 use application::ports::*;
 use application::services::discussion::DiscussionService;
-use infrastructure::auth::{AuthService, JwtService, PasswordService, TokenStore};
-use infrastructure::auth::{EmailVerificationStore, PasswordResetStore, RateLimiter};
+use application::services::auth::AuthConfig;
+use config::Settings;
+use infrastructure::auth::{AuthServiceImpl, JwtService, PasswordService, TokenStoreImpl, PasswordResetStoreImpl, EmailVerificationStoreImpl, RateLimiterImpl};
 use infrastructure::{
     cache::RedisCache, email::EmailServiceImpl, file::S3Storage, repositories::*,
-    sms::SmsServiceImpl,
+    sms::SmsServiceImpl, database,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -130,4 +131,184 @@ impl AppState {
         };
         self.audit_log_repo.create(&log).await
     }
+}
+
+/// Build application state from configuration
+pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
+    // Create database pool
+    let pool = database::init_pool(&settings.database).await?;
+
+    // Create Redis cache
+    let redis = RedisCache::new(&settings.redis.url).await?;
+
+    // Create repositories
+    let user_repo = Arc::new(repositories::UserRepositoryImpl::new(pool.clone())) as Arc<dyn UserRepository>;
+    let student_repo = Arc::new(repositories::StudentRepositoryImpl::new(pool.clone())) as Arc<dyn StudentRepository>;
+    let lecturer_repo = Arc::new(repositories::LecturerRepositoryImpl::new(pool.clone())) as Arc<dyn LecturerRepository>;
+    let faculty_repo = Arc::new(repositories::FacultyRepositoryImpl::new(pool.clone())) as Arc<dyn FacultyRepository>;
+    let department_repo = Arc::new(repositories::DepartmentRepositoryImpl::new(pool.clone())) as Arc<dyn DepartmentRepository>;
+    let program_repo = Arc::new(repositories::ProgramRepositoryImpl::new(pool.clone())) as Arc<dyn ProgramRepository>;
+    let academic_year_repo = Arc::new(repositories::AcademicYearRepositoryImpl::new(pool.clone())) as Arc<dyn AcademicYearRepository>;
+    let semester_repo = Arc::new(repositories::SemesterRepositoryImpl::new(pool.clone())) as Arc<dyn SemesterRepository>;
+    let course_repo = Arc::new(repositories::CourseRepositoryImpl::new(pool.clone())) as Arc<dyn CourseRepository>;
+    let course_module_repo = Arc::new(repositories::CourseModuleRepositoryImpl::new(pool.clone())) as Arc<dyn CourseModuleRepository>;
+    let lesson_repo = Arc::new(repositories::LessonRepositoryImpl::new(pool.clone())) as Arc<dyn LessonRepository>;
+    let learning_material_repo = Arc::new(repositories::LearningMaterialRepositoryImpl::new(pool.clone())) as Arc<dyn LearningMaterialRepository>;
+    let lesson_progress_repo = Arc::new(repositories::LessonProgressRepositoryImpl::new(pool.clone())) as Arc<dyn LessonProgressRepository>;
+    let course_announcement_repo = Arc::new(repositories::CourseAnnouncementRepositoryImpl::new(pool.clone())) as Arc<dyn CourseAnnouncementRepository>;
+    let assignment_repo = Arc::new(repositories::AssignmentRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentRepository>;
+    let assignment_attachment_repo = Arc::new(repositories::AssignmentAttachmentRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentAttachmentRepository>;
+    let assignment_submission_repo = Arc::new(repositories::AssignmentSubmissionRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentSubmissionRepository>;
+    let examination_repo = Arc::new(repositories::ExaminationRepositoryImpl::new(pool.clone())) as Arc<dyn ExaminationRepository>;
+    let examination_question_repo = Arc::new(repositories::ExaminationQuestionRepositoryImpl::new(pool.clone())) as Arc<dyn ExaminationQuestionRepository>;
+    let examination_attempt_repo = Arc::new(repositories::ExaminationAttemptRepositoryImpl::new(pool.clone())) as Arc<dyn ExaminationAttemptRepository>;
+    let student_answer_repo = Arc::new(repositories::StudentAnswerRepositoryImpl::new(pool.clone())) as Arc<dyn StudentAnswerRepository>;
+    let quiz_repo = Arc::new(repositories::QuizRepositoryImpl::new(pool.clone())) as Arc<dyn QuizRepository>;
+    let quiz_question_repo = Arc::new(repositories::QuizQuestionRepositoryImpl::new(pool.clone())) as Arc<dyn QuizQuestionRepository>;
+    let quiz_attempt_repo = Arc::new(repositories::QuizAttemptRepositoryImpl::new(pool.clone())) as Arc<dyn QuizAttemptRepository>;
+    let quiz_answer_repo = Arc::new(repositories::QuizAnswerRepositoryImpl::new(pool.clone())) as Arc<dyn QuizAnswerRepository>;
+    let bank_question_repo = Arc::new(repositories::BankQuestionRepositoryImpl::new(pool.clone())) as Arc<dyn BankQuestionRepository>;
+    let deadline_repo = Arc::new(repositories::DeadlineRepositoryImpl::new(pool.clone())) as Arc<dyn DeadlineRepository>;
+    let deadline_extension_repo = Arc::new(repositories::DeadlineExtensionRepositoryImpl::new(pool.clone())) as Arc<dyn DeadlineExtensionRepository>;
+    let attendance_repo = Arc::new(repositories::AttendanceRepositoryImpl::new(pool.clone())) as Arc<dyn AttendanceRepository>;
+    let notification_repo = Arc::new(repositories::NotificationRepositoryImpl::new(pool.clone())) as Arc<dyn NotificationRepository>;
+    let fee_structure_repo = Arc::new(repositories::FeeStructureRepositoryImpl::new(pool.clone())) as Arc<dyn FeeStructureRepository>;
+    let student_account_repo = Arc::new(repositories::StudentAccountRepositoryImpl::new(pool.clone())) as Arc<dyn StudentAccountRepository>;
+    let invoice_repo = Arc::new(repositories::InvoiceRepositoryImpl::new(pool.clone())) as Arc<dyn InvoiceRepository>;
+    let payment_repo = Arc::new(repositories::PaymentRepositoryImpl::new(pool.clone())) as Arc<dyn PaymentRepository>;
+    let receipt_repo = Arc::new(repositories::ReceiptRepositoryImpl::new(pool.clone())) as Arc<dyn ReceiptRepository>;
+    let audit_log_repo = Arc::new(repositories::AuditLogRepositoryImpl::new(pool.clone())) as Arc<dyn AuditLogRepository>;
+    let discussion_repo = Arc::new(repositories::DiscussionRepositoryImpl::new(pool.clone())) as Arc<dyn DiscussionRepository>;
+
+    // Create infrastructure services
+    let redis_arc = Arc::new(redis);
+
+    let jwt_service = Arc::new(JwtService::new(AuthConfig {
+        jwt_secret: settings.auth.jwt_secret.clone(),
+        jwt_expiration: settings.auth.jwt_expiration,
+        refresh_expiration: settings.auth.refresh_expiration,
+        max_failed_attempts: settings.auth.max_failed_attempts,
+        lockout_duration_minutes: settings.auth.lockout_duration_minutes,
+        password_min_length: settings.auth.password_min_length,
+        require_email_verification: settings.auth.require_email_verification,
+    }));
+
+    let password_service = Arc::new(PasswordService);
+    let token_store = Arc::new(TokenStoreImpl::new(redis_arc.clone()));
+    let password_reset_store = Arc::new(PasswordResetStoreImpl::new(redis_arc.clone()));
+    let email_verification_store = Arc::new(EmailVerificationStoreImpl::new(redis_arc.clone()));
+    let rate_limiter = Arc::new(RateLimiterImpl::new(redis_arc.clone()));
+
+    let email_service = Arc::new(EmailServiceImpl::new(
+        settings.email.smtp_host.clone(),
+        settings.email.smtp_port,
+        settings.email.smtp_user.clone(),
+        settings.email.smtp_pass.clone(),
+        settings.email.from_email.clone(),
+        settings.email.from_name.clone(),
+        settings.email.use_tls,
+    ));
+
+    let sms_service = Arc::new(SmsServiceImpl::new(
+        settings.sms.provider.clone(),
+        settings.sms.api_key.clone(),
+        settings.sms.api_secret.clone(),
+        settings.sms.from_number.clone(),
+    ));
+
+    let file_storage = Arc::new(S3Storage::new(
+        settings.s3.endpoint.clone(),
+        settings.s3.region.clone(),
+        settings.s3.access_key.clone(),
+        settings.s3.secret_key.clone(),
+        settings.s3.bucket.clone(),
+        settings.s3.use_path_style,
+    ));
+
+    // Create auth service
+    let auth_config = AuthConfig {
+        jwt_secret: settings.auth.jwt_secret.clone(),
+        jwt_expiration: settings.auth.jwt_expiration,
+        refresh_expiration: settings.auth.refresh_expiration,
+        max_failed_attempts: settings.auth.max_failed_attempts,
+        lockout_duration_minutes: settings.auth.lockout_duration_minutes,
+        password_min_length: settings.auth.password_min_length,
+        require_email_verification: settings.auth.require_email_verification,
+    };
+
+    let auth_service = Arc::new(AuthServiceImpl::new(
+        user_repo.clone(),
+        jwt_service.clone(),
+        password_service.clone(),
+        token_store.clone(),
+        password_reset_store.clone(),
+        email_verification_store.clone(),
+        rate_limiter.clone(),
+        email_service.clone(),
+        auth_config,
+    ));
+
+    // Create discussion service
+    let discussion_service = Arc::new(application::services::discussion::DiscussionServiceImpl::new(
+        discussion_repo.clone(),
+        course_repo.clone(),
+        user_repo.clone(),
+    ));
+
+    Ok(AppState {
+        pool,
+        redis: redis_arc,
+
+        user_repo,
+        student_repo,
+        lecturer_repo,
+        faculty_repo,
+        department_repo,
+        program_repo,
+        academic_year_repo,
+        semester_repo,
+        course_repo,
+        course_module_repo,
+        lesson_repo,
+        learning_material_repo,
+        lesson_progress_repo,
+        course_announcement_repo,
+        assignment_repo,
+        assignment_attachment_repo,
+        assignment_submission_repo,
+        examination_repo,
+        examination_question_repo,
+        examination_attempt_repo,
+        student_answer_repo,
+        quiz_repo,
+        quiz_question_repo,
+        quiz_attempt_repo,
+        quiz_answer_repo,
+        bank_question_repo,
+        deadline_repo,
+        deadline_extension_repo,
+        attendance_repo,
+        notification_repo,
+        fee_structure_repo,
+        student_account_repo,
+        invoice_repo,
+        payment_repo,
+        receipt_repo,
+        audit_log_repo,
+        discussion_repo,
+
+        auth_service,
+        jwt_service,
+        password_service,
+        token_store,
+        password_reset_store,
+        email_verification_store,
+        rate_limiter,
+        discussion_service,
+
+        email_service,
+        sms_service,
+        file_storage,
+    })
+}
 }

@@ -119,6 +119,7 @@ impl DiscussionService for DiscussionServiceImpl {
             content: cmd.content,
             is_pinned: false,
             is_locked: false,
+            is_resolved: false,
             is_anonymous_allowed: cmd.is_anonymous_allowed,
             view_count: 0,
             reply_count: 0,
@@ -126,6 +127,7 @@ impl DiscussionService for DiscussionServiceImpl {
             last_post_by: None,
             created_at: chrono::Utc::now(),
             updated_at: chrono::Utc::now(),
+            version: 1,
         };
 
         self.repo.create_thread(&thread).await?;
@@ -150,7 +152,7 @@ impl DiscussionService for DiscussionServiceImpl {
             thread.title = title;
         }
         if let Some(content) = cmd.content {
-            thread.content = content;
+            thread.content = Some(content);
         }
         if let Some(is_pinned) = cmd.is_pinned {
             thread.is_pinned = is_pinned;
@@ -176,23 +178,28 @@ impl DiscussionService for DiscussionServiceImpl {
     }
 
     async fn pin_thread(&self, id: EntityId) -> DomainResult<DiscussionThread> {
-        self.repo.pin_thread(id).await
+        self.repo.pin_thread(id).await?;
+        self.get_thread(id).await
     }
 
     async fn unpin_thread(&self, id: EntityId) -> DomainResult<DiscussionThread> {
-        self.repo.unpin_thread(id).await
+        self.repo.unpin_thread(id).await?;
+        self.get_thread(id).await
     }
 
     async fn lock_thread(&self, id: EntityId) -> DomainResult<DiscussionThread> {
-        self.repo.lock_thread(id).await
+        self.repo.lock_thread(id).await?;
+        self.get_thread(id).await
     }
 
     async fn unlock_thread(&self, id: EntityId) -> DomainResult<DiscussionThread> {
-        self.repo.unlock_thread(id).await
+        self.repo.unlock_thread(id).await?;
+        self.get_thread(id).await
     }
 
     async fn resolve_thread(&self, id: EntityId) -> DomainResult<DiscussionThread> {
-        self.repo.resolve_thread(id).await
+        self.repo.resolve_thread(id).await?;
+        self.get_thread(id).await
     }
 
     async fn get_course_threads(
@@ -218,13 +225,13 @@ impl DiscussionService for DiscussionServiceImpl {
             author_id: cmd.author_id,
             content: cmd.content,
             parent_id: cmd.parent_id,
-            is_solution: false,
             is_edited: false,
             edited_at: None,
             like_count: 0,
             reply_count: 0,
             created_at: chrono::Utc::now(),
             updated_at: chrono::Utc::now(),
+            version: 1,
         };
 
         self.repo.create_post(&post).await?;
@@ -245,11 +252,9 @@ impl DiscussionService for DiscussionServiceImpl {
     ) -> DomainResult<DiscussionPost> {
         let mut post = self.get_post(id).await?;
 
-        if let Some(content) = cmd.content {
-            post.content = content;
-            post.is_edited = true;
-            post.edited_at = Some(chrono::Utc::now());
-        }
+        post.content = cmd.content;
+        post.is_edited = true;
+        post.edited_at = Some(chrono::Utc::now());
 
         post.updated_at = chrono::Utc::now();
         self.repo.update_post(&post).await?;
@@ -271,9 +276,10 @@ impl DiscussionService for DiscussionServiceImpl {
     async fn mark_as_solution(
         &self,
         post_id: EntityId,
-        author_id: EntityId,
+        _author_id: EntityId,
     ) -> DomainResult<DiscussionPost> {
-        self.repo.mark_as_solution(post_id).await
+        self.repo.mark_as_solution(post_id).await?;
+        self.get_post(post_id).await
     }
 
     async fn like_post(
@@ -288,6 +294,8 @@ impl DiscussionService for DiscussionServiceImpl {
             user_id,
             reaction_type: reaction,
             created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+            version: 1,
         };
 
         self.repo.add_reaction(&reaction).await?;

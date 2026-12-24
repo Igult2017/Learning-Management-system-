@@ -165,7 +165,7 @@ impl DeadlineServiceImpl {
     /// Check if a reminder should be sent now
     fn should_send_reminder(
         &self,
-        reminder: &domain::ReminderSchedule,
+        reminder: &ReminderSchedule,
         due_date: DateTime<Utc>,
     ) -> bool {
         if reminder.is_sent {
@@ -256,7 +256,7 @@ impl DeadlineServiceImpl {
             id: deadline.id,
             title,
             description: deadline.description.clone(),
-            deadline_type,
+            deadline_type: deadline_type.to_string(),
             course_name,
             due_date: deadline.due_date,
             is_active: deadline.is_active,
@@ -273,15 +273,19 @@ impl DeadlineService for DeadlineServiceImpl {
             title: cmd.title,
             description: cmd.description,
             deadline_type: cmd.deadline_type,
-            course_id: cmd.course_id,
+            course_id: cmd.course_id.unwrap_or_default(),
             assignment_id: cmd.assignment_id,
             examination_id: cmd.examination_id,
             quiz_id: cmd.quiz_id,
             due_date: cmd.due_date,
-            reminder_schedule: cmd.reminder_schedule,
+            available_from: None,
+            max_score: None,
+            opens_at: None,
+            reminder_schedule: Some(cmd.reminder_schedule),
             is_active: true,
             created_at: Utc::now(),
             updated_at: Utc::now(),
+            version: 1,
         };
 
         self.deadline_repo.create(&deadline).await?;
@@ -306,17 +310,19 @@ impl DeadlineService for DeadlineServiceImpl {
             deadline.title = title;
         }
         if let Some(description) = cmd.description {
-            deadline.description = description;
+            deadline.description = Some(description);
         }
         if let Some(due_date) = cmd.due_date {
             deadline.due_date = due_date;
             // Reset reminder sent status when due date changes
-            for reminder in &mut deadline.reminder_schedule {
-                reminder.is_sent = false;
+            if let Some(ref mut schedule) = deadline.reminder_schedule {
+                for reminder in schedule {
+                    reminder.is_sent = false;
+                }
             }
         }
         if let Some(reminder_schedule) = cmd.reminder_schedule {
-            deadline.reminder_schedule = reminder_schedule;
+            deadline.reminder_schedule = Some(reminder_schedule);
         }
         if let Some(is_active) = cmd.is_active {
             deadline.is_active = is_active;
@@ -346,7 +352,7 @@ impl DeadlineService for DeadlineServiceImpl {
         // Get student's enrollments
         let enrollments = self
             .student_repo
-            .get_student_enrollments(student_id, None)
+            .get_student_enrollments(student_id)
             .await?;
         let course_ids: Vec<EntityId> = enrollments.iter().map(|e| e.course_id).collect();
 
@@ -392,17 +398,19 @@ impl DeadlineService for DeadlineServiceImpl {
         let extension = DeadlineExtension {
             id: EntityId::new(),
             deadline_id: cmd.deadline_id,
-            student_id: cmd.student_id,
-            course_id: cmd.course_id,
+            student_id: cmd.student_id.unwrap_or_default(),
+            course_id: cmd.course_id.unwrap_or_default(),
             requested_by: cmd.requested_by,
             original_due_date: deadline.due_date,
-            new_due_date: cmd.new_due_date,
-            reason: cmd.reason,
+            new_deadline: cmd.new_due_date,
+            new_due_date: Some(cmd.new_due_date),
+            reason: Some(cmd.reason),
             status: DeadlineExtensionStatus::Pending,
             approved_by: None,
             approved_at: None,
             created_at: Utc::now(),
             updated_at: Utc::now(),
+            version: 1,
         };
 
         self.deadline_extension_repo.create(&extension).await?;
@@ -435,7 +443,7 @@ impl DeadlineService for DeadlineServiceImpl {
 
         // Update the deadline's due date
         let mut deadline = self.get_deadline(extension.deadline_id).await?;
-        deadline.due_date = extension.new_due_date;
+        deadline.due_date = extension.new_deadline;
         deadline.updated_at = Utc::now();
         self.deadline_repo.update(&deadline).await?;
 
@@ -496,56 +504,57 @@ impl DeadlineService for DeadlineServiceImpl {
             }
 
             let mut reminder_sent = false;
-            let mut updated_reminders = deadline.reminder_schedule.clone();
-
-            for (i, reminder) in updated_reminders.iter_mut().enumerate() {
-                if self.should_send_reminder(reminder, deadline.due_date) {
-                    // Send reminder notification
-                    // Get students enrolled in the course
-                    if let Some(course_id) = deadline.course_id {
+            if let Some(mut updated_reminders) = deadline.reminder_schedule.clone() {
+                for (i, reminder) in updated_reminders.iter_mut().enumerate() {
+                    if self.should_send_reminder(reminder, deadline.due_date) {
+                        // Send reminder notification
+                        // Get students enrolled in the course
+                        let course_id = deadline.course_id;
                         let enrollments = self.student_repo.get_by_course(course_id).await?;
-                        let student_ids: Vec<EntityId> =
-                            enrollments.iter().map(|e| e.student_id).collect();
+                            let student_ids: Vec<EntityId> =
+                                enrollments.iter().map(|e| e.id).collect();
 
-                        if !student_ids.is_empty() {
-                            // Create notification
-                            let notification = domain::entities::Notification {
-                                id: EntityId::new(),
-                                user_id: student_ids[0], // Would send to all in real impl
-                                notification_type: reminder.notification_type,
-                                title: format!("Reminder: {} due soon", deadline.title),
-                                message: format!(
-                                    "{} is due on {}. {}",
-                                    deadline.title,
-                                    deadline.due_date.format("%Y-%m-%d %H:%M")
-                                ),
-                                reference_id: Some(deadline.id),
-                                reference_type: Some("deadline".to_string()),
-                                is_read: false,
-                                read_at: None,
+                            if !student_ids.is_empty() {
+                                // Create notification
+                                let notification = domain::entities::Notification {
+                                    id: EntityId::new(),
+                                    user_id: student_ids[0], // Would send to all in real impl
+                                    notification_type: reminder.notification_type.clone(),
+                                    title: format!("Reminder: {} due soon", deadline.title),
+                                    message: format!(
+                                        "{} is due on {}.",
+                                        deadline.title,
+                                        deadline.due_date.format("%Y-%m-%d %H:%M")
+                                    ),
+                                    reference_id: Some(deadline.id.to_string()),
+                                    reference_type: Some("deadline".to_string()),
+                                    is_read: false,
+                                    read_at: None,
                                 created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             };
 
-                            // TODO: Send to all students
-                            // self.notification_repo.create(&notification).await?;
+                                // TODO: Send to all students
+                                // self.notification_repo.create(&notification).await?;
 
-                            // Also send email if configured
-                            // self.email_service.send_template_email(...).await?;
-                        }
+                                // Also send email if configured
+                                // self.email_service.send_template_email(...).await?;
+                            }
+
+                            reminder.is_sent = true;
+                        reminder_sent = true;
+                        sent_count += 1;
                     }
-
-                    reminder.is_sent = true;
-                    reminder_sent = true;
-                    sent_count += 1;
                 }
-            }
 
-            if reminder_sent {
-                // Update deadline with sent reminders
-                let mut deadline = deadline;
-                deadline.reminder_schedule = updated_reminders;
-                deadline.updated_at = Utc::now();
-                self.deadline_repo.update(&deadline).await?;
+                if reminder_sent {
+                    // Update deadline with sent reminders
+                    let mut deadline = deadline;
+                    deadline.reminder_schedule = Some(updated_reminders);
+                    deadline.updated_at = Utc::now();
+                    self.deadline_repo.update(&deadline).await?;
+                }
             }
         }
 
@@ -557,43 +566,81 @@ impl DeadlineService for DeadlineServiceImpl {
         let mut created = 0;
 
         for assignment in assignments {
-            if assignment.due_date > Utc::now() {
+            if assignment.due_date > Some(Utc::now()) {
                 // Check if deadline already exists
                 let existing = self.deadline_repo.get_by_assignment(assignment.id).await?;
                 if existing.is_none() {
+                    let deadline_id = EntityId::new();
                     let deadline = Deadline {
-                        id: EntityId::new(),
+                        id: deadline_id,
                         title: assignment.title.clone(),
                         description: assignment.description.clone(),
                         deadline_type: DeadlineType::Assignment,
-                        course_id: Some(course_id),
+                        course_id: course_id,
                         assignment_id: Some(assignment.id),
                         examination_id: None,
                         quiz_id: None,
-                        due_date: assignment.due_date,
-                        reminder_schedule: vec![
+                        due_date: assignment.due_date.unwrap_or(Utc::now()),
+                        available_from: None,
+                        max_score: None,
+                        opens_at: None,
+                        reminder_schedule: Some(vec![
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: assignment
+                                    .due_date
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 24 * 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: assignment
+                                    .due_date
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: assignment
+                                    .due_date
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 15,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
-                        ],
+                        ]),
                         is_active: true,
                         created_at: Utc::now(),
                         updated_at: Utc::now(),
+                        version: 1,
                     };
                     self.deadline_repo.create(&deadline).await?;
                     created += 1;
@@ -609,42 +656,80 @@ impl DeadlineService for DeadlineServiceImpl {
         let mut created = 0;
 
         for exam in examinations {
-            if exam.available_from > Utc::now() {
+            if exam.start_time > Some(Utc::now()) {
                 let existing = self.deadline_repo.get_by_examination(exam.id).await?;
                 if existing.is_none() {
+                    let deadline_id = EntityId::new();
                     let deadline = Deadline {
-                        id: EntityId::new(),
+                        id: deadline_id,
                         title: exam.title.clone(),
                         description: exam.description.clone(),
                         deadline_type: DeadlineType::Examination,
-                        course_id: Some(course_id),
+                        course_id: course_id,
                         assignment_id: None,
                         examination_id: Some(exam.id),
                         quiz_id: None,
-                        due_date: exam.available_from,
-                        reminder_schedule: vec![
+                        due_date: exam.start_time.unwrap_or(Utc::now()),
+                        available_from: None,
+                        max_score: None,
+                        opens_at: None,
+                        reminder_schedule: Some(vec![
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: exam
+                                    .start_time
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 24 * 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: exam
+                                    .start_time
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: exam
+                                    .start_time
+                                    .map_or_else(
+                                        || String::new(),
+                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                    ),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 15,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
-                        ],
+                        ]),
                         is_active: true,
                         created_at: Utc::now(),
                         updated_at: Utc::now(),
+                        version: 1,
                     };
                     self.deadline_repo.create(&deadline).await?;
                     created += 1;
@@ -660,42 +745,74 @@ impl DeadlineService for DeadlineServiceImpl {
         let mut created = 0;
 
         for quiz in quizzes {
-            if quiz.opens_at > Utc::now() {
+            if quiz.created_at > Utc::now() {
                 let existing = self.deadline_repo.get_by_quiz(quiz.id).await?;
                 if existing.is_none() {
+                    let deadline_id = EntityId::new();
                     let deadline = Deadline {
-                        id: EntityId::new(),
+                        id: deadline_id,
                         title: quiz.title.clone(),
                         description: quiz.description.clone(),
                         deadline_type: DeadlineType::Quiz,
-                        course_id: Some(course_id),
+                        course_id: course_id,
                         assignment_id: None,
                         examination_id: None,
                         quiz_id: Some(quiz.id),
-                        due_date: quiz.opens_at,
-                        reminder_schedule: vec![
+                        due_date: quiz.created_at,
+                        available_from: None,
+                        max_score: None,
+                        opens_at: None,
+                        reminder_schedule: Some(vec![
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: quiz
+                                    .created_at
+                                    .format("%Y-%m-%d %H:%M")
+                                    .to_string(),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 24 * 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: quiz
+                                    .created_at
+                                    .format("%Y-%m-%d %H:%M")
+                                    .to_string(),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 60,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
                             ReminderSchedule {
+                                id: EntityId::new(),
+                                deadline_id,
+                                reminder_time: quiz
+                                    .created_at
+                                    .format("%Y-%m-%d %H:%M")
+                                    .to_string(),
+                                notification_type: domain::enums::NotificationType::DeadlineReminder
+                                    .to_string(),
                                 before_minutes: 15,
-                                notification_type:
-                                    domain::enums::NotificationType::DeadlineReminder,
                                 is_sent: false,
+                                created_at: Utc::now(),
+                                updated_at: Utc::now(),
+                                version: 1,
                             },
-                        ],
+                        ]),
                         is_active: true,
                         created_at: Utc::now(),
                         updated_at: Utc::now(),
+                        version: 1,
                     };
                     self.deadline_repo.create(&deadline).await?;
                     created += 1;
@@ -711,18 +828,32 @@ impl DeadlineService for DeadlineServiceImpl {
         params: CalendarParams,
     ) -> DomainResult<AcademicCalendar> {
         // Get academic events
+        let start_date = params.start_date.as_ref().and_then(|s| {
+            chrono::DateTime::parse_from_rfc3339(s).ok()
+        }).map(|d| d.with_timezone(&Utc)).unwrap_or(Utc::now() - chrono::Duration::days(30));
+        let end_date = params.end_date.as_ref().and_then(|s| {
+            chrono::DateTime::parse_from_rfc3339(s).ok()
+        }).map(|d| d.with_timezone(&Utc)).unwrap_or(Utc::now() + chrono::Duration::days(30));
         let events = self
             .deadline_repo
-            .get_academic_events(params.start_date, params.end_date)
+            .get_academic_events(start_date, end_date)
             .await?;
 
         // Get course deadlines for the period
-        let course_ids = params.course_ids;
+        let course_ids: Vec<EntityId> = params.course_id.map(|id| vec![id]).unwrap_or_default();
         let mut deadlines = Vec::new();
         for course_id in course_ids {
             let course_deadlines = self.deadline_repo.get_by_course(course_id).await?;
             for deadline in course_deadlines {
-                if deadline.due_date >= params.start_date && deadline.due_date <= params.end_date {
+                let due = deadline.due_date;
+                let in_range = params.start_date.as_ref().map_or(true, |s| {
+                    chrono::DateTime::parse_from_rfc3339(s)
+                        .map_or(true, |d| due >= d.with_timezone(&Utc))
+                }) && params.end_date.as_ref().map_or(true, |s| {
+                    chrono::DateTime::parse_from_rfc3339(s)
+                        .map_or(true, |d| due <= d.with_timezone(&Utc))
+                });
+                if in_range {
                     if let Ok(info) = self.build_deadline_info(&deadline).await {
                         deadlines.push(info);
                     }
@@ -730,6 +861,14 @@ impl DeadlineService for DeadlineServiceImpl {
             }
         }
 
-        Ok(AcademicCalendar { events, deadlines })
+        Ok(AcademicCalendar {
+            id: EntityId::new(),
+            title: "Academic Calendar".to_string(),
+            event_type: "calendar".to_string(),
+            start_date: params.start_date.unwrap_or_default(),
+            end_date: params.end_date.unwrap_or_default(),
+            events,
+            deadlines,
+        })
     }
 }

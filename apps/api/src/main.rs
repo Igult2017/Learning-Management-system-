@@ -1,15 +1,20 @@
 //! College LMS API Server
 //! Main entry point for the Axum HTTP server
 
-use application::services::*;
+use crate::handlers;
+use crate::middleware::{AuthMiddleware, request_logging, cors_headers};
+use crate::routes::*;
+use crate::state::AppState;
 use axum::{
     routing::Router,
     response::Json,
     routing::get,
-    routing::post,
+    middleware::from_fn_with_state,
 };
+use config::Settings;
 use serde_json::json;
 use std::net::SocketAddr;
+use std::sync::Arc;
 use tower::ServiceBuilder;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
@@ -23,11 +28,14 @@ async fn main() {
 
     tracing::info!("Starting College LMS API server...");
 
-    // Build the application router
-    let app = build_app();
+    // Load configuration
+    let settings = Settings::new().expect("Failed to load configuration");
 
-    // Get bind address
-    let addr = SocketAddr::from(([0, 0, 0, 0], 3000));
+    // Build the application router
+    let app = build_app(settings.clone()).await;
+
+    // Get bind address from config
+    let addr = SocketAddr::from(([0, 0, 0, 0], settings.server.port));
     tracing::info!("Listening on {}", addr);
 
     // Start the server
@@ -39,21 +47,67 @@ async fn main() {
     axum::serve(listener, app).await.expect("Server failed");
 }
 
-fn build_app() -> Router {
+async fn build_app(settings: Settings) -> Router<AppState> {
+    let app_state = crate::state::build_state(&settings).await
+        .expect("Failed to build application state");
+
+    let auth_middleware = AuthMiddleware::new(
+        app_state.jwt_service.clone(),
+        app_state.token_store.clone(),
+    );
+
+    let protected_routes = Router::new()
+        .nest("/users", user_routes())
+        .nest("/students", student_routes())
+        .nest("/lecturers", lecturer_routes())
+        .nest("/faculties", faculty_routes())
+        .nest("/departments", department_routes())
+        .nest("/programs", program_routes())
+        .nest("/academic-years", academic_year_routes())
+        .nest("/semesters", semester_routes())
+        .nest("/courses", course_routes())
+        .nest("/modules", module_routes())
+        .nest("/lessons", lesson_routes())
+        .nest("/materials", material_routes())
+        .nest("/announcements", announcement_routes())
+        .nest("/assignments", assignment_routes())
+        .nest("/examinations", examination_routes())
+        .nest("/quizzes", quiz_routes())
+        .nest("/question-bank", question_bank_routes())
+        .nest("/deadlines", deadline_routes())
+        .nest("/calendar", calendar_routes())
+        .nest("/grades", grade_routes())
+        .nest("/attendance", attendance_routes())
+        .nest("/finance", finance_routes())
+        .nest("/notifications", notification_routes())
+        .nest("/files", file_routes())
+        .nest("/discussions", discussion_routes())
+        .layer(from_fn_with_state(
+            app_state.clone(),
+            move |state, req, next| auth_middleware.authenticate(state, req.headers().clone(), req, next),
+        ));
+
+    let public_routes = Router::new()
+        .route("/health", get(health_check))
+        .route("/auth/register", post(handlers::auth::register))
+        .route("/auth/login", post(handlers::auth::login))
+        .route("/auth/refresh", post(handlers::auth::refresh_token))
+        .route("/auth/forgot-password", post(handlers::auth::forgot_password))
+        .route("/auth/reset-password", post(handlers::auth::reset_password))
+        .route("/auth/verify-email", post(handlers::auth::verify_email));
+
     Router::new()
         .route("/", get(root))
-        .route("/api/health", get(health_check))
-        .route("/api/auth/login", post(auth::login))
-        .route("/api/auth/register", post(auth::register))
-        .route("/api/courses", get(application::services::course::list_courses))
-        .route("/api/courses/:id", get(crate::services::course::get_course))
-        .route("/api/discussions", get(crate::services::discussion::list_threads))
-        .route("/api/discussions", post(crate::services::discussion::create_thread))
+        .nest("/api/v1", public_routes)
+        .nest("/api/v1", protected_routes)
         .layer(
             ServiceBuilder::new()
                 .layer(TraceLayer::new_for_http())
+                .layer(from_fn_with_state(app_state.clone(), request_logging))
+                .layer(from_fn(cors_headers))
                 .layer(CorsLayer::permissive())
         )
+        .with_state(app_state)
 }
 
 async fn root() -> Json<serde_json::Value> {

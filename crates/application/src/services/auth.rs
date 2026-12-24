@@ -521,6 +521,7 @@ pub fn role_permissions(role: UserRole) -> Vec<Permission> {
             Permission::ReportGenerate,
             Permission::ReportRead,
         ],
+        _ => vec![],
     }
 }
 

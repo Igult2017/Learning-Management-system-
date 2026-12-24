@@ -449,6 +449,33 @@ impl Default for SortDirection {
     }
 }
 
+/// Paginated result wrapper
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PaginatedResult<T> {
+    pub items: Vec<T>,
+    pub total: u64,
+    pub page: u32,
+    pub per_page: u32,
+    pub total_pages: u32,
+}
+
+impl<T> PaginatedResult<T> {
+    pub fn new(items: Vec<T>, total: u64, page: u32, per_page: u32) -> Self {
+        let total_pages = if per_page == 0 {
+            0
+        } else {
+            ((total + per_page as u64 - 1) / per_page as u64) as u32
+        };
+        Self {
+            items,
+            total,
+            page,
+            per_page,
+            total_pages,
+        }
+    }
+}
+
 /// Filter parameters for queries
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Filters {
@@ -460,3 +487,4 @@ pub struct Filters {
     pub from_date: Option<chrono::DateTime<chrono::Utc>>,
     pub to_date: Option<chrono::DateTime<chrono::Utc>>,
 }
+

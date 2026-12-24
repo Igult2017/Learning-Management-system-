@@ -42,13 +42,13 @@ pub trait CommandBus: Send + Sync {
 /// Command trait
 #[async_trait]
 pub trait Command<R>: Send + Sync {
-    type Response = R;
+    type Response;
 }
 
 /// Query trait for read operations
 #[async_trait]
 pub trait Query<R>: Send + Sync {
-    type Response = R;
+    type Response;
 }
 
 /// Query bus for dispatching queries
