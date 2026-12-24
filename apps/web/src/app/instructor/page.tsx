@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { listInstructorCourses, InstructorCourse } from "@/lib/api";
 
 interface MyCourse {
   id: string;
@@ -14,33 +15,73 @@ interface MyCourse {
 export default function InstructorDashboard() {
   const [courses, setCourses] = useState<MyCourse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setCourses([
-      {
-        id: "course-1",
-        title: "Introduction to Computer Science",
-        code: "CS101",
-        student_count: 45,
-        assignment_count: 12,
-      },
-      {
-        id: "course-2",
-        title: "Web Development Fundamentals",
-        code: "WD201",
-        student_count: 38,
-        assignment_count: 8,
-      },
-      {
-        id: "course-3",
-        title: "Database Systems",
-        code: "DB301",
-        student_count: 32,
-        assignment_count: 10,
-      },
-    ]);
-    setLoading(false);
+    let cancelled = false;
+
+    const loadCourses = async () => {
+      try {
+        const res = await listInstructorCourses(1, 20);
+        if (!cancelled) {
+          setCourses(
+            res.data.map((c) => ({
+              id: c.id,
+              title: c.title,
+              code: c.code,
+              student_count: c.studentCount,
+              assignment_count: c.assignmentCount,
+            })),
+          );
+          setError(null);
+        }
+      } catch (err: any) {
+        if (!cancelled) {
+          setError(err.message || "Failed to load courses");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCourses();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  if (loading) {
+    return (
+      <div className="instructor-dashboard">
+        <div className="page-header">
+          <h1>Instructor Dashboard</h1>
+          <p>Manage your courses, lessons, and student attendance.</p>
+        </div>
+        <div className="loading">Loading courses...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="instructor-dashboard">
+        <div className="page-header">
+          <h1>Instructor Dashboard</h1>
+          <p>Manage your courses, lessons, and student attendance.</p>
+        </div>
+        <div className="alert alert-error">{error}</div>
+      </div>
+    );
+  }
+
+  const totalStudents = courses.reduce((sum, c) => sum + c.student_count, 0);
+  const totalAssignments = courses.reduce(
+    (sum, c) => sum + c.assignment_count,
+    0,
+  );
 
   return (
     <div className="instructor-dashboard">
@@ -56,24 +97,18 @@ export default function InstructorDashboard() {
         </div>
         <div className="stat-card">
           <h3>Total Students</h3>
-          <span className="stat-value">
-            {courses.reduce((sum, c) => sum + c.student_count, 0)}
-          </span>
+          <span className="stat-value">{totalStudents}</span>
         </div>
         <div className="stat-card">
           <h3>Total Assignments</h3>
-          <span className="stat-value">
-            {courses.reduce((sum, c) => sum + c.assignment_count, 0)}
-          </span>
+          <span className="stat-value">{totalAssignments}</span>
         </div>
       </div>
 
       <div className="courses-section">
         <h2>My Courses</h2>
         <div className="courses-grid">
-          {loading ? (
-            <div className="loading">Loading courses...</div>
-          ) : courses.length === 0 ? (
+          {courses.length === 0 ? (
             <div className="empty-state">
               <p>No courses found.</p>
               <Link

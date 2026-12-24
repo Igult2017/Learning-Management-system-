@@ -778,7 +778,9 @@ export async function listStudentCourses(
   return apiFetch(`/students/courses?page=${page}&per_page=${perPage}`);
 }
 
-export async function getStudentCourse(courseId: string): Promise<{ data: StudentCourse }> {
+export async function getStudentCourse(
+  courseId: string,
+): Promise<{ data: StudentCourse }> {
   return apiFetch(`/students/courses/${courseId}`);
 }
 
@@ -794,7 +796,9 @@ export async function listStudentMaterials(
   page = 1,
   perPage = 20,
 ): Promise<{ data: StudentMaterial[]; total: number }> {
-  return apiFetch(`/students/courses/${courseId}/materials?page=${page}&per_page=${perPage}`);
+  return apiFetch(
+    `/students/courses/${courseId}/materials?page=${page}&per_page=${perPage}`,
+  );
 }
 
 export async function listStudentAssignments(
@@ -802,8 +806,10 @@ export async function listStudentAssignments(
   page = 1,
   perPage = 20,
 ): Promise<{ data: StudentAssignment[]; total: number }> {
-  const courseParam = courseId ? `&course_id=${courseId}` : '';
-  return apiFetch(`/students/assignments?page=${page}&per_page=${perPage}${courseParam}`);
+  const courseParam = courseId ? `&course_id=${courseId}` : "";
+  return apiFetch(
+    `/students/assignments?page=${page}&per_page=${perPage}${courseParam}`,
+  );
 }
 
 export async function submitAssignment(
@@ -811,7 +817,7 @@ export async function submitAssignment(
   data: { submissionText?: string; fileUrl?: string },
 ): Promise<void> {
   await apiFetch(`/students/assignments/${assignmentId}/submit`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify(data),
   });
 }
@@ -821,20 +827,20 @@ export async function listStudentDiscussionThreads(
   page = 1,
   perPage = 20,
 ): Promise<{ data: StudentDiscussionThread[]; total: number }> {
-  const courseParam = courseId ? `&course_id=${courseId}` : '';
-  return apiFetch(`/students/discussions/threads?page=${page}&per_page=${perPage}${courseParam}`);
+  const courseParam = courseId ? `&course_id=${courseId}` : "";
+  return apiFetch(
+    `/students/discussions/threads?page=${page}&per_page=${perPage}${courseParam}`,
+  );
 }
 
-export async function createDiscussionThread(
-  data: {
-    courseId: string;
-    title: string;
-    content?: string;
-    isAnonymousAllowed?: boolean;
-  },
-): Promise<{ data: StudentDiscussionThread }> {
-  return apiFetch('/students/discussions/threads', {
-    method: 'POST',
+export async function createDiscussionThread(data: {
+  courseId: string;
+  title: string;
+  content?: string;
+  isAnonymousAllowed?: boolean;
+}): Promise<{ data: StudentDiscussionThread }> {
+  return apiFetch("/students/discussions/threads", {
+    method: "POST",
     body: JSON.stringify(data),
   });
 }
@@ -844,7 +850,9 @@ export async function listDiscussionPosts(
   page = 1,
   perPage = 20,
 ): Promise<{ data: StudentDiscussionPost[]; total: number }> {
-  return apiFetch(`/students/discussions/threads/${threadId}/posts?page=${page}&per_page=${perPage}`);
+  return apiFetch(
+    `/students/discussions/threads/${threadId}/posts?page=${page}&per_page=${perPage}`,
+  );
 }
 
 export async function createDiscussionPost(
@@ -855,9 +863,33 @@ export async function createDiscussionPost(
   },
 ): Promise<{ data: StudentDiscussionPost }> {
   return apiFetch(`/students/discussions/threads/${threadId}/posts`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify(data),
   });
+}
+
+// ============================================================================
+// Instructor API Functions
+// ============================================================================
+
+export interface InstructorCourse {
+  id: string;
+  code: string;
+  name: string;
+  title: string;
+  description?: string;
+  credits: number;
+  studentCount: number;
+  assignmentCount: number;
+  discussionCount: number;
+  status: string;
+}
+
+export async function listInstructorCourses(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: InstructorCourse[]; total: number }> {
+  return apiFetch(`/instructors/courses?page=${page}&per_page=${perPage}`);
 }
 
 // ============================================================================
