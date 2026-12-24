@@ -2931,7 +2931,7 @@ dependencies = [
  "lettre",
  "password-hash 0.6.1",
  "pglite-oxide",
- "rand 0.8.8",
+ "rand 0.10.5",
  "redis",
  "secrecy",
  "serde",
