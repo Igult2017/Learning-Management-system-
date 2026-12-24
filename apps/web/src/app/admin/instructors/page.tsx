@@ -1,16 +1,27 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { listInstructors, createInstructor, Instructor, InstructorCreateData } from '@/lib/api';
-import Link from 'next/link';
+import { useEffect, useState } from "react";
+import {
+  listInstructors,
+  createInstructor,
+  Instructor,
+  InstructorCreateData,
+} from "@/lib/api";
+import Link from "next/link";
 
 export default function InstructorsPage() {
   const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [formData, setFormData] = useState<InstructorCreateData>({
-    email: '', password: '', first_name: '', last_name: '',
-    phone: '', employee_number: '', department_id: '', academic_title: '',
+    email: "",
+    password: "",
+    first_name: "",
+    last_name: "",
+    phone: "",
+    employee_number: "",
+    department_id: "",
+    academic_title: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -24,7 +35,7 @@ export default function InstructorsPage() {
       const res = await listInstructors(1, 50);
       setInstructors(res.data);
     } catch (err: any) {
-      console.error('Failed to load instructors:', err);
+      console.error("Failed to load instructors:", err);
     } finally {
       setLoading(false);
     }
@@ -34,13 +45,21 @@ export default function InstructorsPage() {
     e.preventDefault();
     try {
       await createInstructor(formData);
-      setSuccess('Instructor created successfully!');
+      setSuccess("Instructor created successfully!");
       setShowCreate(false);
-      setFormData({ email: '', password: '', first_name: '', last_name: '',
-        phone: '', employee_number: '', department_id: '', academic_title: '' });
+      setFormData({
+        email: "",
+        password: "",
+        first_name: "",
+        last_name: "",
+        phone: "",
+        employee_number: "",
+        department_id: "",
+        academic_title: "",
+      });
       loadInstructors();
     } catch (err: any) {
-      setError(err.message || 'Failed to create instructor');
+      setError(err.message || "Failed to create instructor");
     }
   };
 
@@ -55,10 +74,15 @@ export default function InstructorsPage() {
       <div className="page-header">
         <div className="header-content">
           <h1>Instructor Management</h1>
-          <p>Register and manage instructors, profiles, and course assignments.</p>
+          <p>
+            Register and manage instructors, profiles, and course assignments.
+          </p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary" onClick={() => setShowCreate(true)}>
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowCreate(true)}
+          >
             <span>+</span> Register Instructor
           </button>
         </div>
@@ -74,48 +98,99 @@ export default function InstructorsPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label>First Name</label>
-                <input type="text" name="first_name" value={formData.first_name}
-                  onChange={(e) => handleChange('first_name', e.target.value)} required />
+                <input
+                  type="text"
+                  name="first_name"
+                  value={formData.first_name}
+                  onChange={(e) => handleChange("first_name", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Last Name</label>
-                <input type="text" name="last_name" value={formData.last_name}
-                  onChange={(e) => handleChange('last_name', e.target.value)} required />
+                <input
+                  type="text"
+                  name="last_name"
+                  value={formData.last_name}
+                  onChange={(e) => handleChange("last_name", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Email</label>
-                <input type="email" name="email" value={formData.email}
-                  onChange={(e) => handleChange('email', e.target.value)} required />
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={(e) => handleChange("email", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Password</label>
-                <input type="password" name="password" value={formData.password}
-                  onChange={(e) => handleChange('password', e.target.value)} required />
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={(e) => handleChange("password", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Phone</label>
-                <input type="tel" name="phone" value={formData.phone}
-                  onChange={(e) => handleChange('phone', e.target.value)} />
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={(e) => handleChange("phone", e.target.value)}
+                />
               </div>
               <div className="form-group">
                 <label>Employee Number</label>
-                <input type="text" name="employee_number" value={formData.employee_number}
-                  onChange={(e) => handleChange('employee_number', e.target.value)} required />
+                <input
+                  type="text"
+                  name="employee_number"
+                  value={formData.employee_number}
+                  onChange={(e) =>
+                    handleChange("employee_number", e.target.value)
+                  }
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Department ID</label>
-                <input type="text" name="department_id" value={formData.department_id}
-                  onChange={(e) => handleChange('department_id', e.target.value)} />
+                <input
+                  type="text"
+                  name="department_id"
+                  value={formData.department_id}
+                  onChange={(e) =>
+                    handleChange("department_id", e.target.value)
+                  }
+                />
               </div>
               <div className="form-group">
                 <label>Academic Title</label>
-                <input type="text" name="academic_title" value={formData.academic_title}
-                  onChange={(e) => handleChange('academic_title', e.target.value)} />
+                <input
+                  type="text"
+                  name="academic_title"
+                  value={formData.academic_title}
+                  onChange={(e) =>
+                    handleChange("academic_title", e.target.value)
+                  }
+                />
               </div>
             </div>
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">Register Instructor</button>
-              <button type="button" className="btn btn-outline" onClick={() => setShowCreate(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">
+                Register Instructor
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowCreate(false)}
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>
@@ -136,23 +211,47 @@ export default function InstructorsPage() {
           </thead>
           <tbody>
             {instructors.length === 0 ? (
-              <tr><td colSpan={7} className="empty">No instructors found.</td></tr>
+              <tr>
+                <td colSpan={7} className="empty">
+                  No instructors found.
+                </td>
+              </tr>
             ) : (
               instructors.map((instructor) => (
                 <tr key={instructor.id}>
-                  <td><span className="emp-number">{instructor.employee_number}</span></td>
                   <td>
-                    <strong>{instructor.first_name} {instructor.last_name}</strong>
-                    <br /><span className="email">{instructor.email}</span>
+                    <span className="emp-number">
+                      {instructor.employee_number}
+                    </span>
+                  </td>
+                  <td>
+                    <strong>
+                      {instructor.first_name} {instructor.last_name}
+                    </strong>
+                    <br />
+                    <span className="email">{instructor.email}</span>
                   </td>
                   <td>{instructor.email}</td>
-                  <td>{instructor.academic_title || 'N/A'}</td>
-                  <td>{instructor.department_id || 'N/A'}</td>
-                  <td><span className={`status-badge ${instructor.status.toLowerCase()}`}>{instructor.status}</span></td>
+                  <td>{instructor.academic_title || "N/A"}</td>
+                  <td>{instructor.department_id || "N/A"}</td>
                   <td>
-                    <Link href={`/admin/instructors/${instructor.id}`} className="btn btn-sm btn-primary">View</Link>
-                    <button className={`btn btn-sm ${instructor.status === 'Active' ? 'btn-warning' : 'btn-success'}`}>
-                      {instructor.status === 'Active' ? 'Suspend' : 'Activate'}
+                    <span
+                      className={`status-badge ${instructor.status.toLowerCase()}`}
+                    >
+                      {instructor.status}
+                    </span>
+                  </td>
+                  <td>
+                    <Link
+                      href={`/admin/instructors/${instructor.id}`}
+                      className="btn btn-sm btn-primary"
+                    >
+                      View
+                    </Link>
+                    <button
+                      className={`btn btn-sm ${instructor.status === "Active" ? "btn-warning" : "btn-success"}`}
+                    >
+                      {instructor.status === "Active" ? "Suspend" : "Activate"}
                     </button>
                   </td>
                 </tr>

@@ -2,15 +2,10 @@
 //! Main entry point for the Axum HTTP server
 
 use crate::handlers;
-use crate::middleware::{AuthMiddleware, request_logging, cors_headers};
+use crate::middleware::{cors_headers, request_logging, AuthMiddleware};
 use crate::routes::*;
 use crate::state::AppState;
-use axum::{
-    routing::Router,
-    response::Json,
-    routing::get,
-    middleware::from_fn_with_state,
-};
+use axum::{middleware::from_fn_with_state, response::Json, routing::get, routing::Router};
 use config::Settings;
 use serde_json::json;
 use std::net::SocketAddr;
@@ -39,22 +34,22 @@ async fn main() {
     tracing::info!("Listening on {}", addr);
 
     // Start the server
-    let listener = tokio::net::TcpListener::bind(addr).await
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
         .expect("Failed to bind to address");
-    
+
     tracing::info!("Server listening on {}", addr);
-    
+
     axum::serve(listener, app).await.expect("Server failed");
 }
 
 async fn build_app(settings: Settings) -> Router<AppState> {
-    let app_state = crate::state::build_state(&settings).await
+    let app_state = crate::state::build_state(&settings)
+        .await
         .expect("Failed to build application state");
 
-    let auth_middleware = AuthMiddleware::new(
-        app_state.jwt_service.clone(),
-        app_state.token_store.clone(),
-    );
+    let auth_middleware =
+        AuthMiddleware::new(app_state.jwt_service.clone(), app_state.token_store.clone());
 
     let protected_routes = Router::new()
         .nest("/users", user_routes())
@@ -84,7 +79,9 @@ async fn build_app(settings: Settings) -> Router<AppState> {
         .nest("/discussions", discussion_routes())
         .layer(from_fn_with_state(
             app_state.clone(),
-            move |state, req, next| auth_middleware.authenticate(state, req.headers().clone(), req, next),
+            move |state, req, next| {
+                auth_middleware.authenticate(state, req.headers().clone(), req, next)
+            },
         ));
 
     let public_routes = Router::new()
@@ -92,7 +89,10 @@ async fn build_app(settings: Settings) -> Router<AppState> {
         .route("/auth/register", post(handlers::auth::register))
         .route("/auth/login", post(handlers::auth::login))
         .route("/auth/refresh", post(handlers::auth::refresh_token))
-        .route("/auth/forgot-password", post(handlers::auth::forgot_password))
+        .route(
+            "/auth/forgot-password",
+            post(handlers::auth::forgot_password),
+        )
         .route("/auth/reset-password", post(handlers::auth::reset_password))
         .route("/auth/verify-email", post(handlers::auth::verify_email));
 
@@ -105,7 +105,7 @@ async fn build_app(settings: Settings) -> Router<AppState> {
                 .layer(TraceLayer::new_for_http())
                 .layer(from_fn_with_state(app_state.clone(), request_logging))
                 .layer(from_fn(cors_headers))
-                .layer(CorsLayer::permissive())
+                .layer(CorsLayer::permissive()),
         )
         .with_state(app_state)
 }

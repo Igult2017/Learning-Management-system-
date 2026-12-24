@@ -147,12 +147,7 @@ pub struct SubmissionFileInfo {
     pub mime_type: String,
 }
 
-#[derive(
-    Debug,
-    Clone,
-    serde::Serialize,
-    serde::Deserialize,
-)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct GradeSubmissionCommand {
     pub submission_id: EntityId,
     pub graded_by: EntityId,

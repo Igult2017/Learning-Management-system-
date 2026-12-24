@@ -9,29 +9,32 @@ pub mod value_objects;
 
 // Explicitly re-export entity types
 pub use entities::{
-    AcademicEvent, AcademicYear, Assignment, AssignmentAttachment, AssignmentSubmission, AttendanceRecord,
-    AuditLog, BankQuestion, Course, CourseAnnouncement, CourseEnrollment, CourseModule, CoursePrerequisite,
-    Deadline, DeadlineExtension, Department, DiscussionPost, DiscussionReaction, DiscussionThread, Entity,
-    Examination, ExaminationAttempt, ExaminationQuestion, Faculty, FeeStructure, Grade, Invoice, Lecturer,
-    Lesson, LearningMaterial, LessonProgress, LecturerCourseAssignment, Notification, Payment, Program,
-    Quiz, QuizAttempt, QuizQuestion, QuizAnswer, Receipt, Semester, Student, StudentAccount, StudentAnswer,
-    SubmissionFile, User, VersionedEntity, ReminderSchedule,
+    AcademicEvent, AcademicYear, Assignment, AssignmentAttachment, AssignmentSubmission,
+    AttendanceRecord, AuditLog, BankQuestion, Course, CourseAnnouncement, CourseEnrollment,
+    CourseModule, CoursePrerequisite, Deadline, DeadlineExtension, Department, DiscussionPost,
+    DiscussionReaction, DiscussionThread, Entity, Examination, ExaminationAttempt,
+    ExaminationQuestion, Faculty, FeeStructure, Grade, Invoice, LearningMaterial, Lecturer,
+    LecturerCourseAssignment, Lesson, LessonProgress, Notification, Payment, Program, Quiz,
+    QuizAnswer, QuizAttempt, QuizQuestion, Receipt, ReminderSchedule, Semester, Student,
+    StudentAccount, StudentAnswer, SubmissionFile, User, VersionedEntity,
 };
 
 // Explicitly re-export enums
 pub use enums::{
-    AccountStatus, AcademicStanding, AcademicTitle, AcademicYearStatus, AssignmentRole, AssignmentStatus, AssignmentType, AttemptStatus,
-    AttendanceStatus, CalendarEventType, CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus,
-    DeadlineType, DegreeType, DiscussionStatus, DiscussionSortBy, EmploymentStatus, EnrollmentStatus, ExportFormat,
-    ExaminationStatus, FacultyStatus, FeeType, FileType, LessonProgressStatus, MaterialType, NotificationType,
-    PaymentMethod, PaymentStatus, ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType,
-    ReactionType, ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
+    AcademicStanding, AcademicTitle, AcademicYearStatus, AccountStatus, AssignmentRole,
+    AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, CalendarEventType,
+    CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus, DeadlineType, DegreeType,
+    DiscussionSortBy, DiscussionStatus, EmploymentStatus, EnrollmentStatus, ExaminationStatus,
+    ExportFormat, FacultyStatus, FeeType, FileType, LessonProgressStatus, MaterialType,
+    NotificationType, PaymentMethod, PaymentStatus, ProgramType, QuestionDifficulty, QuestionType,
+    QuizStatus, QuizType, ReactionType, ResultApprovalStatus, SemesterType, SubmissionStatus,
+    UserRole, UserStatus,
 };
 
 // Explicitly re-export value objects
 pub use value_objects::{
-    CourseCode, CreditHours, EmployeeNumber, EntityId, Email, FileMetadata, GradeLetter, Money,
-    Pagination, PaginatedResult, PasswordHash, Percentage, PhoneNumber, RegistrationNumber, Sort,
+    CourseCode, CreditHours, Email, EmployeeNumber, EntityId, FileMetadata, GradeLetter, Money,
+    PaginatedResult, Pagination, PasswordHash, Percentage, PhoneNumber, RegistrationNumber, Sort,
     SortDirection,
 };
 

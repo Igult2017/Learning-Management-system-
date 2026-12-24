@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function CourseReportsPage() {
   const [loading, setLoading] = useState(true);
@@ -12,10 +12,10 @@ export default function CourseReportsPage() {
         totalCourses: 12,
         activeCourses: 10,
         byDepartment: [
-          { name: 'Computer Science', count: 5 },
-          { name: 'Business', count: 3 },
-          { name: 'Engineering', count: 2 },
-          { name: 'Liberal Arts', count: 2 },
+          { name: "Computer Science", count: 5 },
+          { name: "Business", count: 3 },
+          { name: "Engineering", count: 2 },
+          { name: "Liberal Arts", count: 2 },
         ],
       });
       setLoading(false);
@@ -49,7 +49,10 @@ export default function CourseReportsPage() {
         <div className="table-container">
           <table>
             <thead>
-              <tr><th>Department</th><th>Courses</th></tr>
+              <tr>
+                <th>Department</th>
+                <th>Courses</th>
+              </tr>
             </thead>
             <tbody>
               {stats.byDepartment.map((dept: any) => (

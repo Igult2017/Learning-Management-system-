@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function FeesReportsPage() {
   const [loading, setLoading] = useState(true);
@@ -13,10 +13,10 @@ export default function FeesReportsPage() {
         outstanding: 180000,
         collectionRate: 87,
         byMonth: [
-          { month: 'Jan', collected: 200000 },
-          { month: 'Feb', collected: 250000 },
-          { month: 'Mar', collected: 300000 },
-          { month: 'Apr', collected: 500000 },
+          { month: "Jan", collected: 200000 },
+          { month: "Feb", collected: 250000 },
+          { month: "Mar", collected: 300000 },
+          { month: "Apr", collected: 500000 },
         ],
       });
       setLoading(false);
@@ -36,11 +36,15 @@ export default function FeesReportsPage() {
 
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-value">${stats.totalCollected.toLocaleString()}</div>
+          <div className="stat-value">
+            ${stats.totalCollected.toLocaleString()}
+          </div>
           <div className="stat-label">Total Collected</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">${stats.outstanding.toLocaleString()}</div>
+          <div className="stat-value">
+            ${stats.outstanding.toLocaleString()}
+          </div>
           <div className="stat-label">Outstanding Balances</div>
         </div>
         <div className="stat-card">
@@ -54,7 +58,10 @@ export default function FeesReportsPage() {
         <div className="table-container">
           <table>
             <thead>
-              <tr><th>Month</th><th>Collected</th></tr>
+              <tr>
+                <th>Month</th>
+                <th>Collected</th>
+              </tr>
             </thead>
             <tbody>
               {stats.byMonth.map((m: any) => (

@@ -71,10 +71,8 @@ impl User {
             created_at: now,
             updated_at: now,
             version: 1,
+        }
     }
-}
-
-
 
     pub fn full_name(&self) -> String {
         format!("{} {}", self.first_name, self.last_name)
@@ -1775,4 +1773,3 @@ impl VersionedEntity for ReminderSchedule {
         self.updated_at = Utc::now();
     }
 }
-

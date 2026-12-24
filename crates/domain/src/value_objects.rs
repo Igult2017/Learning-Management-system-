@@ -487,4 +487,3 @@ pub struct Filters {
     pub from_date: Option<chrono::DateTime<chrono::Utc>>,
     pub to_date: Option<chrono::DateTime<chrono::Utc>>,
 }
-

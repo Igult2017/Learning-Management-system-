@@ -1,14 +1,21 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { listPayments, createPayment, Payment, PaymentCreateData } from '@/lib/api';
+import { useEffect, useState } from "react";
+import {
+  listPayments,
+  createPayment,
+  Payment,
+  PaymentCreateData,
+} from "@/lib/api";
 
 export default function PaymentsPage() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [formData, setFormData] = useState<PaymentCreateData>({
-    invoice_id: '', amount: '0', method: 'bank_transfer',
+    invoice_id: "",
+    amount: "0",
+    method: "bank_transfer",
   });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -22,7 +29,7 @@ export default function PaymentsPage() {
       const res = await listPayments(1, 50);
       setPayments(res.data);
     } catch (err: any) {
-      console.error('Failed to load payments:', err);
+      console.error("Failed to load payments:", err);
     } finally {
       setLoading(false);
     }
@@ -36,12 +43,12 @@ export default function PaymentsPage() {
         amount: parseFloat(formData.amount) || 0,
         method: formData.method,
       });
-      setSuccess('Payment recorded successfully!');
+      setSuccess("Payment recorded successfully!");
       setShowCreate(false);
-      setFormData({ invoice_id: '', amount: '0', method: 'bank_transfer' });
+      setFormData({ invoice_id: "", amount: "0", method: "bank_transfer" });
       loadPayments();
     } catch (err: any) {
-      setError(err.message || 'Failed to record payment');
+      setError(err.message || "Failed to record payment");
     }
   };
 
@@ -59,7 +66,10 @@ export default function PaymentsPage() {
           <p>Monitor student payments and track outstanding balances.</p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary" onClick={() => setShowCreate(true)}>
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowCreate(true)}
+          >
             <span>+</span> Record Payment
           </button>
         </div>
@@ -75,18 +85,33 @@ export default function PaymentsPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label>Invoice ID</label>
-                <input type="text" name="invoice_id" value={formData.invoice_id}
-                  onChange={(e) => handleChange('invoice_id', e.target.value)} required />
+                <input
+                  type="text"
+                  name="invoice_id"
+                  value={formData.invoice_id}
+                  onChange={(e) => handleChange("invoice_id", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Amount</label>
-                <input type="number" name="amount" value={formData.amount}
-                  onChange={(e) => handleChange('amount', e.target.value)} min="0" step="0.01" required />
+                <input
+                  type="number"
+                  name="amount"
+                  value={formData.amount}
+                  onChange={(e) => handleChange("amount", e.target.value)}
+                  min="0"
+                  step="0.01"
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Payment Method</label>
-                <select name="method" value={formData.method}
-                  onChange={(e) => handleChange('method', e.target.value)}>
+                <select
+                  name="method"
+                  value={formData.method}
+                  onChange={(e) => handleChange("method", e.target.value)}
+                >
                   <option value="bank_transfer">Bank Transfer</option>
                   <option value="mpesa">M-Pesa</option>
                   <option value="cash">Cash</option>
@@ -96,8 +121,16 @@ export default function PaymentsPage() {
               </div>
             </div>
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">Record Payment</button>
-              <button type="button" className="btn btn-outline" onClick={() => setShowCreate(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">
+                Record Payment
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowCreate(false)}
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>
@@ -117,7 +150,11 @@ export default function PaymentsPage() {
           </thead>
           <tbody>
             {payments.length === 0 ? (
-              <tr><td colSpan={6} className="empty">No payments found.</td></tr>
+              <tr>
+                <td colSpan={6} className="empty">
+                  No payments found.
+                </td>
+              </tr>
             ) : (
               payments.map((pay) => (
                 <tr key={pay.id}>

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { listReceipts, Receipt } from '@/lib/api';
+import { useEffect, useState } from "react";
+import { listReceipts, Receipt } from "@/lib/api";
 
 export default function ReceiptsPage() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
@@ -16,7 +16,7 @@ export default function ReceiptsPage() {
       const res = await listReceipts(1, 50);
       setReceipts(res.data);
     } catch (err: any) {
-      console.error('Failed to load receipts:', err);
+      console.error("Failed to load receipts:", err);
     } finally {
       setLoading(false);
     }
@@ -51,7 +51,11 @@ export default function ReceiptsPage() {
           </thead>
           <tbody>
             {receipts.length === 0 ? (
-              <tr><td colSpan={5} className="empty">No receipts found.</td></tr>
+              <tr>
+                <td colSpan={5} className="empty">
+                  No receipts found.
+                </td>
+              </tr>
             ) : (
               receipts.map((rcpt) => (
                 <tr key={rcpt.id}>

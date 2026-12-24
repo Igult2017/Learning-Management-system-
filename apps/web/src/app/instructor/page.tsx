@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface MyCourse {
   id: string;
@@ -18,23 +18,23 @@ export default function InstructorDashboard() {
   useEffect(() => {
     setCourses([
       {
-        id: 'course-1',
-        title: 'Introduction to Computer Science',
-        code: 'CS101',
+        id: "course-1",
+        title: "Introduction to Computer Science",
+        code: "CS101",
         student_count: 45,
         assignment_count: 12,
       },
       {
-        id: 'course-2',
-        title: 'Web Development Fundamentals',
-        code: 'WD201',
+        id: "course-2",
+        title: "Web Development Fundamentals",
+        code: "WD201",
         student_count: 38,
         assignment_count: 8,
       },
       {
-        id: 'course-3',
-        title: 'Database Systems',
-        code: 'DB301',
+        id: "course-3",
+        title: "Database Systems",
+        code: "DB301",
         student_count: 32,
         assignment_count: 10,
       },
@@ -76,7 +76,10 @@ export default function InstructorDashboard() {
           ) : courses.length === 0 ? (
             <div className="empty-state">
               <p>No courses found.</p>
-              <Link href="/instructor/courses/create" className="btn btn-primary">
+              <Link
+                href="/instructor/courses/create"
+                className="btn btn-primary"
+              >
                 Create Your First Course
               </Link>
             </div>
@@ -92,10 +95,16 @@ export default function InstructorDashboard() {
                   <span>📝 {course.assignment_count} assignments</span>
                 </div>
                 <div className="course-actions">
-                  <Link href={`/instructor/courses/${course.id}/lessons/create`} className="btn btn-secondary">
+                  <Link
+                    href={`/instructor/courses/${course.id}/lessons/create`}
+                    className="btn btn-secondary"
+                  >
                     Add Lesson
                   </Link>
-                  <Link href={`/instructor/courses/${course.id}/attendance`} className="btn btn-secondary">
+                  <Link
+                    href={`/instructor/courses/${course.id}/attendance`}
+                    className="btn btn-secondary"
+                  >
                     Attendance
                   </Link>
                 </div>
@@ -108,10 +117,16 @@ export default function InstructorDashboard() {
       <div className="quick-actions">
         <h2>Quick Actions</h2>
         <div className="actions-grid">
-          <Link href="/instructor/courses/create" className="btn btn-primary btn-large">
+          <Link
+            href="/instructor/courses/create"
+            className="btn btn-primary btn-large"
+          >
             <span>📚</span> Create New Course
           </Link>
-          <Link href="/instructor/courses/create" className="btn btn-secondary btn-large">
+          <Link
+            href="/instructor/courses/create"
+            className="btn btn-secondary btn-large"
+          >
             <span>📖</span> Import Course Template
           </Link>
         </div>

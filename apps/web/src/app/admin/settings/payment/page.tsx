@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 export default function PaymentSettingsPage() {
   return (
@@ -44,7 +44,9 @@ export default function PaymentSettingsPage() {
         </div>
 
         <div className="form-actions">
-          <button className="btn btn-primary">Save Payment Configuration</button>
+          <button className="btn btn-primary">
+            Save Payment Configuration
+          </button>
         </div>
       </div>
     </div>

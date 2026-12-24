@@ -1,14 +1,23 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { listFeeStructures, createFeeStructure, FeeStructure, FeeStructureCreateData } from '@/lib/api';
+import { useEffect, useState } from "react";
+import {
+  listFeeStructures,
+  createFeeStructure,
+  FeeStructure,
+  FeeStructureCreateData,
+} from "@/lib/api";
 
 export default function FeeStructuresPage() {
   const [structures, setStructures] = useState<FeeStructure[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [formData, setFormData] = useState<FeeStructureCreateData>({
-    program_id: '', fee_type: '', amount: '0', currency: 'USD', academic_year_id: '',
+    program_id: "",
+    fee_type: "",
+    amount: "0",
+    currency: "USD",
+    academic_year_id: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -22,7 +31,7 @@ export default function FeeStructuresPage() {
       const res = await listFeeStructures(1, 50);
       setStructures(res.data);
     } catch (err: any) {
-      console.error('Failed to load fee structures:', err);
+      console.error("Failed to load fee structures:", err);
     } finally {
       setLoading(false);
     }
@@ -38,12 +47,18 @@ export default function FeeStructuresPage() {
         currency: formData.currency,
         academic_year_id: formData.academic_year_id || undefined,
       });
-      setSuccess('Fee structure created successfully!');
+      setSuccess("Fee structure created successfully!");
       setShowCreate(false);
-      setFormData({ program_id: '', fee_type: '', amount: '0', currency: 'USD', academic_year_id: '' });
+      setFormData({
+        program_id: "",
+        fee_type: "",
+        amount: "0",
+        currency: "USD",
+        academic_year_id: "",
+      });
       loadFeeStructures();
     } catch (err: any) {
-      setError(err.message || 'Failed to create fee structure');
+      setError(err.message || "Failed to create fee structure");
     }
   };
 
@@ -61,7 +76,10 @@ export default function FeeStructuresPage() {
           <p>Configure fee structures for different programs.</p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary" onClick={() => setShowCreate(true)}>
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowCreate(true)}
+          >
             <span>+</span> Add Fee Structure
           </button>
         </div>
@@ -77,23 +95,43 @@ export default function FeeStructuresPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label>Program ID</label>
-                <input type="text" name="program_id" value={formData.program_id}
-                  onChange={(e) => handleChange('program_id', e.target.value)} />
+                <input
+                  type="text"
+                  name="program_id"
+                  value={formData.program_id}
+                  onChange={(e) => handleChange("program_id", e.target.value)}
+                />
               </div>
               <div className="form-group">
                 <label>Fee Type</label>
-                <input type="text" name="fee_type" value={formData.fee_type}
-                  onChange={(e) => handleChange('fee_type', e.target.value)} placeholder="e.g. Tuition, Registration, Lab" required />
+                <input
+                  type="text"
+                  name="fee_type"
+                  value={formData.fee_type}
+                  onChange={(e) => handleChange("fee_type", e.target.value)}
+                  placeholder="e.g. Tuition, Registration, Lab"
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Amount</label>
-                <input type="number" name="amount" value={formData.amount}
-                  onChange={(e) => handleChange('amount', e.target.value)} min="0" step="0.01" required />
+                <input
+                  type="number"
+                  name="amount"
+                  value={formData.amount}
+                  onChange={(e) => handleChange("amount", e.target.value)}
+                  min="0"
+                  step="0.01"
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Currency</label>
-                <select name="currency" value={formData.currency}
-                  onChange={(e) => handleChange('currency', e.target.value)}>
+                <select
+                  name="currency"
+                  value={formData.currency}
+                  onChange={(e) => handleChange("currency", e.target.value)}
+                >
                   <option value="USD">USD</option>
                   <option value="KES">KES</option>
                   <option value="NGN">NGN</option>
@@ -102,13 +140,27 @@ export default function FeeStructuresPage() {
               </div>
               <div className="form-group">
                 <label>Academic Year ID</label>
-                <input type="text" name="academic_year_id" value={formData.academic_year_id}
-                  onChange={(e) => handleChange('academic_year_id', e.target.value)} />
+                <input
+                  type="text"
+                  name="academic_year_id"
+                  value={formData.academic_year_id}
+                  onChange={(e) =>
+                    handleChange("academic_year_id", e.target.value)
+                  }
+                />
               </div>
             </div>
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">Add Fee Structure</button>
-              <button type="button" className="btn btn-outline" onClick={() => setShowCreate(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">
+                Add Fee Structure
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowCreate(false)}
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>
@@ -128,15 +180,19 @@ export default function FeeStructuresPage() {
           </thead>
           <tbody>
             {structures.length === 0 ? (
-              <tr><td colSpan={6} className="empty">No fee structures found.</td></tr>
+              <tr>
+                <td colSpan={6} className="empty">
+                  No fee structures found.
+                </td>
+              </tr>
             ) : (
               structures.map((fs) => (
                 <tr key={fs.id}>
-                  <td>{fs.program_id || 'All Programs'}</td>
+                  <td>{fs.program_id || "All Programs"}</td>
                   <td>{fs.fee_type}</td>
                   <td>${fs.amount.toLocaleString()}</td>
                   <td>{fs.currency}</td>
-                  <td>{fs.academic_year_id || 'N/A'}</td>
+                  <td>{fs.academic_year_id || "N/A"}</td>
                   <td>
                     <button className="btn btn-sm btn-outline">Edit</button>
                   </td>

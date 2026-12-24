@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 export default function CommunicationSettingsPage() {
   return (
@@ -60,7 +60,9 @@ export default function CommunicationSettingsPage() {
         </div>
 
         <div className="form-actions">
-          <button className="btn btn-primary">Save Communication Configuration</button>
+          <button className="btn btn-primary">
+            Save Communication Configuration
+          </button>
         </div>
       </div>
     </div>

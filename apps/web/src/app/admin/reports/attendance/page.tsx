@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function AttendanceReportsPage() {
   const [loading, setLoading] = useState(true);
@@ -11,17 +11,18 @@ export default function AttendanceReportsPage() {
       setStats({
         overallAttendance: 92,
         byCourse: [
-          { name: 'CS101', attendance: 95 },
-          { name: 'CS201', attendance: 89 },
-          { name: 'CS301', attendance: 91 },
-          { name: 'CS302', attendance: 94 },
+          { name: "CS101", attendance: 95 },
+          { name: "CS201", attendance: 89 },
+          { name: "CS301", attendance: 91 },
+          { name: "CS302", attendance: 94 },
         ],
       });
       setLoading(false);
     }, 500);
   }, []);
 
-  if (loading) return <div className="loading">Loading attendance reports...</div>;
+  if (loading)
+    return <div className="loading">Loading attendance reports...</div>;
 
   return (
     <div className="admin-page reports-page">
@@ -44,7 +45,10 @@ export default function AttendanceReportsPage() {
         <div className="table-container">
           <table>
             <thead>
-              <tr><th>Course</th><th>Attendance Rate</th></tr>
+              <tr>
+                <th>Course</th>
+                <th>Attendance Rate</th>
+              </tr>
             </thead>
             <tbody>
               {stats.byCourse.map((c: any) => (

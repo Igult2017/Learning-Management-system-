@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { createCourse } from '@/lib/api';
+import { useState } from "react";
+import { createCourse } from "@/lib/api";
 
 interface FormData {
   title: string;
@@ -18,16 +18,16 @@ interface FormData {
 
 export default function CreateCoursePage() {
   const [form, setForm] = useState<FormData>({
-    title: '',
-    code: '',
-    description: '',
-    credits: '',
-    course_book: '',
-    syllabus: '',
-    course_outline: '',
-    requirements: '',
-    pass_points: '',
-    materials: '',
+    title: "",
+    code: "",
+    description: "",
+    credits: "",
+    course_book: "",
+    syllabus: "",
+    course_outline: "",
+    requirements: "",
+    pass_points: "",
+    materials: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export default function CreateCoursePage() {
 
     try {
       const materialsList = form.materials
-        .split(',')
+        .split(",")
         .map((m) => m.trim())
         .filter(Boolean);
 
@@ -64,7 +64,7 @@ export default function CreateCoursePage() {
       setSuccess(true);
       setLoading(false);
     } catch (err: any) {
-      setError(err.message || 'Failed to create course');
+      setError(err.message || "Failed to create course");
       setLoading(false);
     }
   };
@@ -77,16 +77,10 @@ export default function CreateCoursePage() {
       </div>
 
       {success && (
-        <div className="alert alert-success">
-          Course created successfully!
-        </div>
+        <div className="alert alert-success">Course created successfully!</div>
       )}
 
-      {error && (
-        <div className="alert alert-error">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error">{error}</div>}
 
       <form onSubmit={handleSubmit} className="create-course-form">
         <div className="form-section">
@@ -97,7 +91,7 @@ export default function CreateCoursePage() {
               type="text"
               name="title"
               value={form.title}
-              onChange={(e) => handleChange('title', e.target.value)}
+              onChange={(e) => handleChange("title", e.target.value)}
               placeholder="e.g. Introduction to Computer Science"
               required
             />
@@ -108,7 +102,7 @@ export default function CreateCoursePage() {
               type="text"
               name="code"
               value={form.code}
-              onChange={(e) => handleChange('code', e.target.value)}
+              onChange={(e) => handleChange("code", e.target.value)}
               placeholder="e.g. CS101"
               required
             />
@@ -118,7 +112,7 @@ export default function CreateCoursePage() {
             <textarea
               name="description"
               value={form.description}
-              onChange={(e) => handleChange('description', e.target.value)}
+              onChange={(e) => handleChange("description", e.target.value)}
               rows={4}
               placeholder="Describe what this course covers..."
               required
@@ -130,7 +124,7 @@ export default function CreateCoursePage() {
               type="number"
               name="credits"
               value={form.credits}
-              onChange={(e) => handleChange('credits', e.target.value)}
+              onChange={(e) => handleChange("credits", e.target.value)}
               min="1"
               max="12"
               required
@@ -145,7 +139,7 @@ export default function CreateCoursePage() {
             <textarea
               name="course_book"
               value={form.course_book}
-              onChange={(e) => handleChange('course_book', e.target.value)}
+              onChange={(e) => handleChange("course_book", e.target.value)}
               rows={4}
               placeholder="Specify the required course book or textbook..."
             />
@@ -155,7 +149,7 @@ export default function CreateCoursePage() {
             <textarea
               name="syllabus"
               value={form.syllabus}
-              onChange={(e) => handleChange('syllabus', e.target.value)}
+              onChange={(e) => handleChange("syllabus", e.target.value)}
               rows={6}
               placeholder="Outline the course syllabus and topics to be covered..."
             />
@@ -165,7 +159,7 @@ export default function CreateCoursePage() {
             <textarea
               name="course_outline"
               value={form.course_outline}
-              onChange={(e) => handleChange('course_outline', e.target.value)}
+              onChange={(e) => handleChange("course_outline", e.target.value)}
               rows={6}
               placeholder="Provide a detailed week-by-week course outline..."
             />
@@ -175,7 +169,7 @@ export default function CreateCoursePage() {
             <textarea
               name="requirements"
               value={form.requirements}
-              onChange={(e) => handleChange('requirements', e.target.value)}
+              onChange={(e) => handleChange("requirements", e.target.value)}
               rows={4}
               placeholder="List prerequisites and requirements for this course..."
             />
@@ -186,7 +180,7 @@ export default function CreateCoursePage() {
               type="number"
               name="pass_points"
               value={form.pass_points}
-              onChange={(e) => handleChange('pass_points', e.target.value)}
+              onChange={(e) => handleChange("pass_points", e.target.value)}
               min="0"
               max="100"
               placeholder="e.g. 60"
@@ -198,7 +192,7 @@ export default function CreateCoursePage() {
               type="text"
               name="materials"
               value={form.materials}
-              onChange={(e) => handleChange('materials', e.target.value)}
+              onChange={(e) => handleChange("materials", e.target.value)}
               placeholder="e.g. Lab manual, Reading packet, Software license"
             />
             <p className="hint">Enter material names separated by commas.</p>
@@ -207,7 +201,7 @@ export default function CreateCoursePage() {
 
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Creating...' : 'Create Course'}
+            {loading ? "Creating..." : "Create Course"}
           </button>
         </div>
       </form>

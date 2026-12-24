@@ -163,11 +163,7 @@ impl DeadlineServiceImpl {
     }
 
     /// Check if a reminder should be sent now
-    fn should_send_reminder(
-        &self,
-        reminder: &ReminderSchedule,
-        due_date: DateTime<Utc>,
-    ) -> bool {
+    fn should_send_reminder(&self, reminder: &ReminderSchedule, due_date: DateTime<Utc>) -> bool {
         if reminder.is_sent {
             return false;
         }
@@ -511,38 +507,37 @@ impl DeadlineService for DeadlineServiceImpl {
                         // Get students enrolled in the course
                         let course_id = deadline.course_id;
                         let enrollments = self.student_repo.get_by_course(course_id).await?;
-                            let student_ids: Vec<EntityId> =
-                                enrollments.iter().map(|e| e.id).collect();
+                        let student_ids: Vec<EntityId> = enrollments.iter().map(|e| e.id).collect();
 
-                            if !student_ids.is_empty() {
-                                // Create notification
-                                let notification = domain::entities::Notification {
-                                    id: EntityId::new(),
-                                    user_id: student_ids[0], // Would send to all in real impl
-                                    notification_type: reminder.notification_type.clone(),
-                                    title: format!("Reminder: {} due soon", deadline.title),
-                                    message: format!(
-                                        "{} is due on {}.",
-                                        deadline.title,
-                                        deadline.due_date.format("%Y-%m-%d %H:%M")
-                                    ),
-                                    reference_id: Some(deadline.id.to_string()),
-                                    reference_type: Some("deadline".to_string()),
-                                    is_read: false,
-                                    read_at: None,
+                        if !student_ids.is_empty() {
+                            // Create notification
+                            let notification = domain::entities::Notification {
+                                id: EntityId::new(),
+                                user_id: student_ids[0], // Would send to all in real impl
+                                notification_type: reminder.notification_type.clone(),
+                                title: format!("Reminder: {} due soon", deadline.title),
+                                message: format!(
+                                    "{} is due on {}.",
+                                    deadline.title,
+                                    deadline.due_date.format("%Y-%m-%d %H:%M")
+                                ),
+                                reference_id: Some(deadline.id.to_string()),
+                                reference_type: Some("deadline".to_string()),
+                                is_read: false,
+                                read_at: None,
                                 created_at: Utc::now(),
                                 updated_at: Utc::now(),
                                 version: 1,
                             };
 
-                                // TODO: Send to all students
-                                // self.notification_repo.create(&notification).await?;
+                            // TODO: Send to all students
+                            // self.notification_repo.create(&notification).await?;
 
-                                // Also send email if configured
-                                // self.email_service.send_template_email(...).await?;
-                            }
+                            // Also send email if configured
+                            // self.email_service.send_template_email(...).await?;
+                        }
 
-                            reminder.is_sent = true;
+                        reminder.is_sent = true;
                         reminder_sent = true;
                         sent_count += 1;
                     }
@@ -588,14 +583,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: assignment
-                                    .due_date
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: assignment.due_date.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 24 * 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -605,14 +598,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: assignment
-                                    .due_date
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: assignment.due_date.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -622,14 +613,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: assignment
-                                    .due_date
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: assignment.due_date.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 15,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -677,14 +666,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: exam
-                                    .start_time
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: exam.start_time.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 24 * 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -694,14 +681,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: exam
-                                    .start_time
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: exam.start_time.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -711,14 +696,12 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: exam
-                                    .start_time
-                                    .map_or_else(
-                                        || String::new(),
-                                        |d| d.format("%Y-%m-%d %H:%M").to_string(),
-                                    ),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: exam.start_time.map_or_else(
+                                    || String::new(),
+                                    |d| d.format("%Y-%m-%d %H:%M").to_string(),
+                                ),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 15,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -766,12 +749,9 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: quiz
-                                    .created_at
-                                    .format("%Y-%m-%d %H:%M")
-                                    .to_string(),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: quiz.created_at.format("%Y-%m-%d %H:%M").to_string(),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 24 * 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -781,12 +761,9 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: quiz
-                                    .created_at
-                                    .format("%Y-%m-%d %H:%M")
-                                    .to_string(),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: quiz.created_at.format("%Y-%m-%d %H:%M").to_string(),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 60,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -796,12 +773,9 @@ impl DeadlineService for DeadlineServiceImpl {
                             ReminderSchedule {
                                 id: EntityId::new(),
                                 deadline_id,
-                                reminder_time: quiz
-                                    .created_at
-                                    .format("%Y-%m-%d %H:%M")
-                                    .to_string(),
-                                notification_type: domain::enums::NotificationType::DeadlineReminder
-                                    .to_string(),
+                                reminder_time: quiz.created_at.format("%Y-%m-%d %H:%M").to_string(),
+                                notification_type:
+                                    domain::enums::NotificationType::DeadlineReminder.to_string(),
                                 before_minutes: 15,
                                 is_sent: false,
                                 created_at: Utc::now(),
@@ -828,12 +802,18 @@ impl DeadlineService for DeadlineServiceImpl {
         params: CalendarParams,
     ) -> DomainResult<AcademicCalendar> {
         // Get academic events
-        let start_date = params.start_date.as_ref().and_then(|s| {
-            chrono::DateTime::parse_from_rfc3339(s).ok()
-        }).map(|d| d.with_timezone(&Utc)).unwrap_or(Utc::now() - chrono::Duration::days(30));
-        let end_date = params.end_date.as_ref().and_then(|s| {
-            chrono::DateTime::parse_from_rfc3339(s).ok()
-        }).map(|d| d.with_timezone(&Utc)).unwrap_or(Utc::now() + chrono::Duration::days(30));
+        let start_date = params
+            .start_date
+            .as_ref()
+            .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+            .map(|d| d.with_timezone(&Utc))
+            .unwrap_or(Utc::now() - chrono::Duration::days(30));
+        let end_date = params
+            .end_date
+            .as_ref()
+            .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+            .map(|d| d.with_timezone(&Utc))
+            .unwrap_or(Utc::now() + chrono::Duration::days(30));
         let events = self
             .deadline_repo
             .get_academic_events(start_date, end_date)

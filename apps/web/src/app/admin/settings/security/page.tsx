@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 export default function SecuritySettingsPage() {
   return (
@@ -52,7 +52,9 @@ export default function SecuritySettingsPage() {
         </div>
 
         <div className="form-actions">
-          <button className="btn btn-primary">Save Security Configuration</button>
+          <button className="btn btn-primary">
+            Save Security Configuration
+          </button>
         </div>
       </div>
     </div>

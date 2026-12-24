@@ -1,14 +1,22 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { listMessageTemplates, createMessageTemplate, MessageTemplate, MessageTemplateCreateData } from '@/lib/api';
+import { useEffect, useState } from "react";
+import {
+  listMessageTemplates,
+  createMessageTemplate,
+  MessageTemplate,
+  MessageTemplateCreateData,
+} from "@/lib/api";
 
 export default function MessageTemplatesPage() {
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [formData, setFormData] = useState<MessageTemplateCreateData>({
-    name: '', subject: '', body: '', type: 'email',
+    name: "",
+    subject: "",
+    body: "",
+    type: "email",
   });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -22,7 +30,7 @@ export default function MessageTemplatesPage() {
       const res = await listMessageTemplates(1, 50);
       setTemplates(res.data);
     } catch (err: any) {
-      console.error('Failed to load message templates:', err);
+      console.error("Failed to load message templates:", err);
     } finally {
       setLoading(false);
     }
@@ -32,16 +40,19 @@ export default function MessageTemplatesPage() {
     e.preventDefault();
     try {
       await createMessageTemplate(formData);
-      setSuccess('Message template created successfully!');
+      setSuccess("Message template created successfully!");
       setShowCreate(false);
-      setFormData({ name: '', subject: '', body: '', type: 'email' });
+      setFormData({ name: "", subject: "", body: "", type: "email" });
       loadTemplates();
     } catch (err: any) {
-      setError(err.message || 'Failed to create message template');
+      setError(err.message || "Failed to create message template");
     }
   };
 
-  const handleChange = (key: keyof MessageTemplateCreateData, value: string) => {
+  const handleChange = (
+    key: keyof MessageTemplateCreateData,
+    value: string,
+  ) => {
     setFormData({ ...formData, [key]: value });
   };
 
@@ -55,7 +66,10 @@ export default function MessageTemplatesPage() {
           <p>Manage message templates for email, SMS, and WhatsApp.</p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary" onClick={() => setShowCreate(true)}>
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowCreate(true)}
+          >
             <span>+</span> Create Template
           </button>
         </div>
@@ -71,18 +85,31 @@ export default function MessageTemplatesPage() {
             <div className="form-grid">
               <div className="form-group">
                 <label>Template Name</label>
-                <input type="text" name="name" value={formData.name}
-                  onChange={(e) => handleChange('name', e.target.value)} required />
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={(e) => handleChange("name", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Subject</label>
-                <input type="text" name="subject" value={formData.subject}
-                  onChange={(e) => handleChange('subject', e.target.value)} required />
+                <input
+                  type="text"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={(e) => handleChange("subject", e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label>Type</label>
-                <select name="type" value={formData.type}
-                  onChange={(e) => handleChange('type', e.target.value)}>
+                <select
+                  name="type"
+                  value={formData.type}
+                  onChange={(e) => handleChange("type", e.target.value)}
+                >
                   <option value="email">Email</option>
                   <option value="sms">SMS</option>
                   <option value="whatsapp">WhatsApp</option>
@@ -90,13 +117,26 @@ export default function MessageTemplatesPage() {
               </div>
               <div className="form-group">
                 <label>Body / Message</label>
-                <textarea name="body" value={formData.body}
-                  onChange={(e) => handleChange('body', e.target.value)} rows={6} required />
+                <textarea
+                  name="body"
+                  value={formData.body}
+                  onChange={(e) => handleChange("body", e.target.value)}
+                  rows={6}
+                  required
+                />
               </div>
             </div>
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">Create Template</button>
-              <button type="button" className="btn btn-outline" onClick={() => setShowCreate(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">
+                Create Template
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setShowCreate(false)}
+              >
+                Cancel
+              </button>
             </div>
           </form>
         </div>
@@ -115,13 +155,21 @@ export default function MessageTemplatesPage() {
           </thead>
           <tbody>
             {templates.length === 0 ? (
-              <tr><td colSpan={5} className="empty">No message templates found.</td></tr>
+              <tr>
+                <td colSpan={5} className="empty">
+                  No message templates found.
+                </td>
+              </tr>
             ) : (
               templates.map((tmpl) => (
                 <tr key={tmpl.id}>
                   <td>{tmpl.name}</td>
                   <td>{tmpl.subject}</td>
-                  <td><span className={`status-badge ${tmpl.type}`}>{tmpl.type}</span></td>
+                  <td>
+                    <span className={`status-badge ${tmpl.type}`}>
+                      {tmpl.type}
+                    </span>
+                  </td>
                   <td>{new Date(tmpl.created_at).toLocaleDateString()}</td>
                   <td>
                     <button className="btn btn-sm btn-outline">Edit</button>

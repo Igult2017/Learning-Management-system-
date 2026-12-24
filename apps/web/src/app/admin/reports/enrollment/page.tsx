@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function EnrollmentReportsPage() {
   const [loading, setLoading] = useState(true);
@@ -12,21 +12,22 @@ export default function EnrollmentReportsPage() {
         totalStudents: 150,
         enrolledThisMonth: 24,
         byDepartment: [
-          { name: 'Computer Science', count: 45, percentage: 30 },
-          { name: 'Business Administration', count: 38, percentage: 25 },
-          { name: 'Engineering', count: 32, percentage: 21 },
-          { name: 'Liberal Arts', count: 35, percentage: 24 },
+          { name: "Computer Science", count: 45, percentage: 30 },
+          { name: "Business Administration", count: 38, percentage: 25 },
+          { name: "Engineering", count: 32, percentage: 21 },
+          { name: "Liberal Arts", count: 35, percentage: 24 },
         ],
         bySemester: [
-          { name: 'Fall 2024', count: 85 },
-          { name: 'Spring 2025', count: 65 },
+          { name: "Fall 2024", count: 85 },
+          { name: "Spring 2025", count: 65 },
         ],
       });
       setLoading(false);
     }, 500);
   }, []);
 
-  if (loading) return <div className="loading">Loading enrollment reports...</div>;
+  if (loading)
+    return <div className="loading">Loading enrollment reports...</div>;
 
   return (
     <div className="admin-page reports-page">
@@ -53,7 +54,11 @@ export default function EnrollmentReportsPage() {
         <div className="table-container">
           <table>
             <thead>
-              <tr><th>Department</th><th>Students</th><th>Percentage</th></tr>
+              <tr>
+                <th>Department</th>
+                <th>Students</th>
+                <th>Percentage</th>
+              </tr>
             </thead>
             <tbody>
               {stats.byDepartment.map((dept: any) => (
@@ -73,7 +78,10 @@ export default function EnrollmentReportsPage() {
         <div className="table-container">
           <table>
             <thead>
-              <tr><th>Semester</th><th>Students</th></tr>
+              <tr>
+                <th>Semester</th>
+                <th>Students</th>
+              </tr>
             </thead>
             <tbody>
               {stats.bySemester.map((sem: any) => (

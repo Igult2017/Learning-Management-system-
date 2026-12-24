@@ -5,7 +5,8 @@
 // access token is kept in localStorage and attached automatically. On a 401 we
 // try a single refresh with the refresh token before failing.
 
-export type UserRole = 'SystemAdmin' | 'Lecturer' | 'Student' | 'FinanceOfficer';
+export type UserRole =
+  "SystemAdmin" | "Lecturer" | "Student" | "FinanceOfficer";
 
 export interface Me {
   id: string;
@@ -83,31 +84,31 @@ export interface Deadline {
   is_active: boolean;
 }
 
-const ACCESS_KEY = 'lms_access_token';
-const REFRESH_KEY = 'lms_refresh_token';
-const USER_KEY = 'lms_user';
+const ACCESS_KEY = "lms_access_token";
+const REFRESH_KEY = "lms_refresh_token";
+const USER_KEY = "lms_user";
 
 export const tokenStore = {
   get access(): string | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     return window.localStorage.getItem(ACCESS_KEY);
   },
   set access(value: string | null) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     if (value) window.localStorage.setItem(ACCESS_KEY, value);
     else window.localStorage.removeItem(ACCESS_KEY);
   },
   get refresh(): string | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     return window.localStorage.getItem(REFRESH_KEY);
   },
   set refresh(value: string | null) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     if (value) window.localStorage.setItem(REFRESH_KEY, value);
     else window.localStorage.removeItem(REFRESH_KEY);
   },
   get user(): Me | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === "undefined") return null;
     const raw = window.localStorage.getItem(USER_KEY);
     if (!raw) return null;
     try {
@@ -117,24 +118,29 @@ export const tokenStore = {
     }
   },
   set user(value: Me | null) {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     if (value) window.localStorage.setItem(USER_KEY, JSON.stringify(value));
     else window.localStorage.removeItem(USER_KEY);
   },
   clear() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
     window.localStorage.removeItem(ACCESS_KEY);
     window.localStorage.removeItem(REFRESH_KEY);
     window.localStorage.removeItem(USER_KEY);
   },
 };
 
-export function decodeJwtPayload<T = Record<string, unknown>>(token: string): T | null {
+export function decodeJwtPayload<T = Record<string, unknown>>(
+  token: string,
+): T | null {
   try {
-    const part = token.split('.')[1];
+    const part = token.split(".")[1];
     if (!part) return null;
-    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(
+      base64.length + ((4 - (base64.length % 4)) % 4),
+      "=",
+    );
     const binary = atob(padded);
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes)) as T;
@@ -148,14 +154,18 @@ export function jwtSubject(token: string): string | null {
   return payload?.sub ?? null;
 }
 
-async function rawFetch(path: string, init: RequestInit, useAuth: boolean): Promise<Response> {
+async function rawFetch(
+  path: string,
+  init: RequestInit,
+  useAuth: boolean,
+): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
   if (useAuth) {
     const token = tokenStore.access;
-    if (token) headers.set('Authorization', `Bearer ${token}`);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
   }
   return fetch(`/backend${path}`, { ...init, headers });
 }
@@ -164,9 +174,9 @@ async function refreshAccessToken(): Promise<boolean> {
   const refresh = tokenStore.refresh;
   if (!refresh) return false;
   try {
-    const res = await fetch('/backend/auth/refresh', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/backend/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refresh }),
     });
     if (!res.ok) return false;
@@ -180,14 +190,17 @@ async function refreshAccessToken(): Promise<boolean> {
   }
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
   const send = (useAuth: boolean) => rawFetch(path, init, useAuth);
   let res = await send(true);
   if (res.status === 401 && (await refreshAccessToken())) {
     res = await send(true);
   }
   if (!res.ok) {
-    const message = await res.text().catch(() => '');
+    const message = await res.text().catch(() => "");
     throw new Error(message || `Request failed (${res.status})`);
   }
   return (await res.json()) as T;
@@ -197,16 +210,19 @@ export interface AuthResult {
   data: AuthResponse;
 }
 
-export async function login(email: string, password: string): Promise<AuthResponse> {
+export async function login(
+  email: string,
+  password: string,
+): Promise<AuthResponse> {
   const body = JSON.stringify({ email, password, remember_me: true });
-  const res = await fetch('/backend/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const res = await fetch("/backend/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body,
   });
   if (!res.ok) {
-    const message = await res.text().catch(() => '');
-    throw new Error(message || 'Login failed');
+    const message = await res.text().catch(() => "");
+    throw new Error(message || "Login failed");
   }
   const parsed = (await res.json()) as AuthResult;
   tokenStore.access = parsed.data.access_token;
@@ -217,43 +233,60 @@ export async function login(email: string, password: string): Promise<AuthRespon
 
 export async function logout(): Promise<void> {
   try {
-    await apiFetch('/auth/logout', { method: 'POST' });
+    await apiFetch("/auth/logout", { method: "POST" });
   } catch {
     // Best effort; clear local state regardless.
   }
   tokenStore.clear();
 }
 
-export async function listNotifications(page = 1, perPage = 20): Promise<Paginated<Notification>> {
-  return apiFetch<Paginated<Notification>>(`/notifications?page=${page}&per_page=${perPage}`);
+export async function listNotifications(
+  page = 1,
+  perPage = 20,
+): Promise<Paginated<Notification>> {
+  return apiFetch<Paginated<Notification>>(
+    `/notifications?page=${page}&per_page=${perPage}`,
+  );
 }
 
 export async function unreadCount(): Promise<number> {
   const token = tokenStore.access;
   const subject = token ? jwtSubject(token) : null;
   if (!subject) return 0;
-  const res = await rawFetch(`/notifications/unread-count/${subject}`, {}, true);
+  const res = await rawFetch(
+    `/notifications/unread-count/${subject}`,
+    {},
+    true,
+  );
   if (!res.ok) return 0;
   const body = (await res.json()) as { data: number };
-  return typeof body.data === 'number' ? body.data : 0;
+  return typeof body.data === "number" ? body.data : 0;
 }
 
 export async function markNotificationRead(id: string): Promise<void> {
-  await apiFetch(`/notifications/${id}/read`, { method: 'PUT' });
+  await apiFetch(`/notifications/${id}/read`, { method: "PUT" });
 }
 
 export async function markAllNotificationsRead(): Promise<void> {
-  await apiFetch('/notifications/read-all', { method: 'PUT' });
+  await apiFetch("/notifications/read-all", { method: "PUT" });
 }
 
-export async function listAnnouncements(page = 1, perPage = 20): Promise<Paginated<CourseAnnouncement>> {
+export async function listAnnouncements(
+  page = 1,
+  perPage = 20,
+): Promise<Paginated<CourseAnnouncement>> {
   return apiFetch<Paginated<CourseAnnouncement>>(
     `/announcements?page=${page}&per_page=${perPage}&filters.is_published=true`,
   );
 }
 
-export async function listFiles(page = 1, perPage = 20): Promise<Paginated<StoredFile>> {
-  return apiFetch<Paginated<StoredFile>>(`/files?page=${page}&per_page=${perPage}`);
+export async function listFiles(
+  page = 1,
+  perPage = 20,
+): Promise<Paginated<StoredFile>> {
+  return apiFetch<Paginated<StoredFile>>(
+    `/files?page=${page}&per_page=${perPage}`,
+  );
 }
 
 export async function fileDownloadUrl(id: string): Promise<string> {
@@ -261,8 +294,12 @@ export async function fileDownloadUrl(id: string): Promise<string> {
   return res.data;
 }
 
-export async function listUpcomingDeadlines(studentId: string): Promise<Deadline[]> {
-  const res = await apiFetch<{ data: Deadline[] }>(`/deadlines/upcoming/${studentId}`);
+export async function listUpcomingDeadlines(
+  studentId: string,
+): Promise<Deadline[]> {
+  const res = await apiFetch<{ data: Deadline[] }>(
+    `/deadlines/upcoming/${studentId}`,
+  );
   return res.data;
 }
 
@@ -308,24 +345,47 @@ export interface AttendanceRecord {
   students: StudentAttendance[];
 }
 
-export async function createCourse(data: CourseCreateData): Promise<{ data: { id: string } }> {
-  return apiFetch('/courses', { method: 'POST', body: JSON.stringify(data) });
+export async function createCourse(
+  data: CourseCreateData,
+): Promise<{ data: { id: string } }> {
+  return apiFetch("/courses", { method: "POST", body: JSON.stringify(data) });
 }
 
-export async function createLesson(courseId: string, data: LessonCreateData): Promise<{ data: { id: string } }> {
-  return apiFetch(`/courses/${courseId}/lessons`, { method: 'POST', body: JSON.stringify(data) });
+export async function createLesson(
+  courseId: string,
+  data: LessonCreateData,
+): Promise<{ data: { id: string } }> {
+  return apiFetch(`/courses/${courseId}/lessons`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function getAttendance(courseId: string, date: string): Promise<AttendanceRecord> {
+export async function getAttendance(
+  courseId: string,
+  date: string,
+): Promise<AttendanceRecord> {
   return apiFetch(`/courses/${courseId}/attendance?date=${date}`);
 }
 
-export async function markAttendance(courseId: string, data: { date: string; student_id: string; participated: boolean }): Promise<void> {
-  await apiFetch(`/courses/${courseId}/attendance`, { method: 'POST', body: JSON.stringify(data) });
+export async function markAttendance(
+  courseId: string,
+  data: { date: string; student_id: string; participated: boolean },
+): Promise<void> {
+  await apiFetch(`/courses/${courseId}/attendance`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function notifyMissedStudents(courseId: string, date: string): Promise<void> {
-  await apiFetch(`/courses/${courseId}/attendance/notify-missed`, { method: 'POST', body: JSON.stringify({ date }) });
+export async function notifyMissedStudents(
+  courseId: string,
+  date: string,
+): Promise<void> {
+  await apiFetch(`/courses/${courseId}/attendance/notify-missed`, {
+    method: "POST",
+    body: JSON.stringify({ date }),
+  });
 }
 
 // ============================================================================
@@ -579,7 +639,7 @@ export interface MessageTemplate {
   name: string;
   subject: string;
   body: string;
-  type: 'email' | 'sms' | 'whatsapp';
+  type: "email" | "sms" | "whatsapp";
   created_at: string;
 }
 
@@ -587,7 +647,7 @@ export interface MessageTemplateCreateData {
   name: string;
   subject: string;
   body: string;
-  type: 'email' | 'sms' | 'whatsapp';
+  type: "email" | "sms" | "whatsapp";
 }
 
 export interface CommunicationHistory {
@@ -596,7 +656,7 @@ export interface CommunicationHistory {
   recipient_id?: string;
   subject: string;
   message: string;
-  channel: 'email' | 'sms' | 'whatsapp';
+  channel: "email" | "sms" | "whatsapp";
   sent_at: string;
   status: string;
 }
@@ -606,135 +666,254 @@ export interface CommunicationHistory {
 // ============================================================================
 
 export async function getAdminStats(): Promise<AdminStats> {
-  return apiFetch('/admin/stats');
+  return apiFetch("/admin/stats");
 }
 
-export async function listUsers(page = 1, perPage = 20): Promise<{ data: User[]; total: number }> {
+export async function listUsers(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: User[]; total: number }> {
   return apiFetch(`/admin/users?page=${page}&per_page=${perPage}`);
 }
 
-export async function listStudents(page = 1, perPage = 20): Promise<{ data: Student[]; total: number }> {
+export async function listStudents(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Student[]; total: number }> {
   return apiFetch(`/admin/students?page=${page}&per_page=${perPage}`);
 }
 
-export async function createStudent(data: StudentCreateData): Promise<{ data: Student }> {
-  return apiFetch('/admin/students', { method: 'POST', body: JSON.stringify(data) });
+export async function createStudent(
+  data: StudentCreateData,
+): Promise<{ data: Student }> {
+  return apiFetch("/admin/students", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function getStudent(id: string): Promise<{ data: Student }> {
   return apiFetch(`/admin/students/${id}`);
 }
 
-export async function updateStudentStatus(id: string, status: string): Promise<void> {
-  await apiFetch(`/admin/students/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+export async function updateStudentStatus(
+  id: string,
+  status: string,
+): Promise<void> {
+  await apiFetch(`/admin/students/${id}/status`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  });
 }
 
-export async function listInstructors(page = 1, perPage = 20): Promise<{ data: Instructor[]; total: number }> {
+export async function listInstructors(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Instructor[]; total: number }> {
   return apiFetch(`/admin/instructors?page=${page}&per_page=${perPage}`);
 }
 
-export async function createInstructor(data: InstructorCreateData): Promise<{ data: Instructor }> {
-  return apiFetch('/admin/instructors', { method: 'POST', body: JSON.stringify(data) });
+export async function createInstructor(
+  data: InstructorCreateData,
+): Promise<{ data: Instructor }> {
+  return apiFetch("/admin/instructors", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function getInstructor(id: string): Promise<{ data: Instructor }> {
   return apiFetch(`/admin/instructors/${id}`);
 }
 
-export async function updateInstructorStatus(id: string, status: string): Promise<void> {
-  await apiFetch(`/admin/instructors/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+export async function updateInstructorStatus(
+  id: string,
+  status: string,
+): Promise<void> {
+  await apiFetch(`/admin/instructors/${id}/status`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  });
 }
 
-export async function listParents(page = 1, perPage = 20): Promise<{ data: Parent[]; total: number }> {
+export async function listParents(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Parent[]; total: number }> {
   return apiFetch(`/admin/parents?page=${page}&per_page=${perPage}`);
 }
 
-export async function createParent(data: ParentCreateData): Promise<{ data: Parent }> {
-  return apiFetch('/admin/parents', { method: 'POST', body: JSON.stringify(data) });
+export async function createParent(
+  data: ParentCreateData,
+): Promise<{ data: Parent }> {
+  return apiFetch("/admin/parents", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function getParent(id: string): Promise<{ data: Parent }> {
   return apiFetch(`/admin/parents/${id}`);
 }
 
-export async function listDepartments(page = 1, perPage = 20): Promise<{ data: Department[]; total: number }> {
+export async function listDepartments(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Department[]; total: number }> {
   return apiFetch(`/admin/departments?page=${page}&per_page=${perPage}`);
 }
 
-export async function createDepartment(data: DepartmentCreateData): Promise<{ data: Department }> {
-  return apiFetch('/admin/departments', { method: 'POST', body: JSON.stringify(data) });
+export async function createDepartment(
+  data: DepartmentCreateData,
+): Promise<{ data: Department }> {
+  return apiFetch("/admin/departments", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listCourses(page = 1, perPage = 20): Promise<{ data: CourseData[]; total: number }> {
+export async function listCourses(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: CourseData[]; total: number }> {
   return apiFetch(`/admin/courses?page=${page}&per_page=${perPage}`);
 }
 
-export async function createCourse(data: CourseCreateData): Promise<{ data: CourseData }> {
-  return apiFetch('/admin/courses', { method: 'POST', body: JSON.stringify(data) });
+export async function createCourse(
+  data: CourseCreateData,
+): Promise<{ data: CourseData }> {
+  return apiFetch("/admin/courses", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listAcademicYears(page = 1, perPage = 20): Promise<{ data: AcademicYear[]; total: number }> {
+export async function listAcademicYears(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: AcademicYear[]; total: number }> {
   return apiFetch(`/admin/academic-years?page=${page}&per_page=${perPage}`);
 }
 
-export async function createAcademicYear(data: AcademicYearCreateData): Promise<{ data: AcademicYear }> {
-  return apiFetch('/admin/academic-years', { method: 'POST', body: JSON.stringify(data) });
+export async function createAcademicYear(
+  data: AcademicYearCreateData,
+): Promise<{ data: AcademicYear }> {
+  return apiFetch("/admin/academic-years", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listSemesters(page = 1, perPage = 20): Promise<{ data: Semester[]; total: number }> {
+export async function listSemesters(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Semester[]; total: number }> {
   return apiFetch(`/admin/semesters?page=${page}&per_page=${perPage}`);
 }
 
-export async function createSemester(data: SemesterCreateData): Promise<{ data: Semester }> {
-  return apiFetch('/admin/semesters', { method: 'POST', body: JSON.stringify(data) });
+export async function createSemester(
+  data: SemesterCreateData,
+): Promise<{ data: Semester }> {
+  return apiFetch("/admin/semesters", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listFeeStructures(page = 1, perPage = 20): Promise<{ data: FeeStructure[]; total: number }> {
+export async function listFeeStructures(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: FeeStructure[]; total: number }> {
   return apiFetch(`/admin/fee-structures?page=${page}&per_page=${perPage}`);
 }
 
-export async function createFeeStructure(data: FeeStructureCreateData): Promise<{ data: FeeStructure }> {
-  return apiFetch('/admin/fee-structures', { method: 'POST', body: JSON.stringify(data) });
+export async function createFeeStructure(
+  data: FeeStructureCreateData,
+): Promise<{ data: FeeStructure }> {
+  return apiFetch("/admin/fee-structures", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listInvoices(page = 1, perPage = 20): Promise<{ data: Invoice[]; total: number }> {
+export async function listInvoices(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Invoice[]; total: number }> {
   return apiFetch(`/admin/invoices?page=${page}&per_page=${perPage}`);
 }
 
-export async function createInvoice(data: InvoiceCreateData): Promise<{ data: Invoice }> {
-  return apiFetch('/admin/invoices', { method: 'POST', body: JSON.stringify(data) });
+export async function createInvoice(
+  data: InvoiceCreateData,
+): Promise<{ data: Invoice }> {
+  return apiFetch("/admin/invoices", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listPayments(page = 1, perPage = 20): Promise<{ data: Payment[]; total: number }> {
+export async function listPayments(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Payment[]; total: number }> {
   return apiFetch(`/admin/payments?page=${page}&per_page=${perPage}`);
 }
 
-export async function createPayment(data: PaymentCreateData): Promise<{ data: Payment }> {
-  return apiFetch('/admin/payments', { method: 'POST', body: JSON.stringify(data) });
+export async function createPayment(
+  data: PaymentCreateData,
+): Promise<{ data: Payment }> {
+  return apiFetch("/admin/payments", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listReceipts(page = 1, perPage = 20): Promise<{ data: Receipt[]; total: number }> {
+export async function listReceipts(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Receipt[]; total: number }> {
   return apiFetch(`/admin/receipts?page=${page}&per_page=${perPage}`);
 }
 
-export async function listAnnouncements(page = 1, perPage = 20): Promise<{ data: Announcement[]; total: number }> {
+export async function listAnnouncements(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: Announcement[]; total: number }> {
   return apiFetch(`/admin/announcements?page=${page}&per_page=${perPage}`);
 }
 
-export async function createAnnouncement(data: AnnouncementCreateData): Promise<{ data: Announcement }> {
-  return apiFetch('/admin/announcements', { method: 'POST', body: JSON.stringify(data) });
+export async function createAnnouncement(
+  data: AnnouncementCreateData,
+): Promise<{ data: Announcement }> {
+  return apiFetch("/admin/announcements", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listMessageTemplates(page = 1, perPage = 20): Promise<{ data: MessageTemplate[]; total: number }> {
+export async function listMessageTemplates(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: MessageTemplate[]; total: number }> {
   return apiFetch(`/admin/message-templates?page=${page}&per_page=${perPage}`);
 }
 
-export async function createMessageTemplate(data: MessageTemplateCreateData): Promise<{ data: MessageTemplate }> {
-  return apiFetch('/admin/message-templates', { method: 'POST', body: JSON.stringify(data) });
+export async function createMessageTemplate(
+  data: MessageTemplateCreateData,
+): Promise<{ data: MessageTemplate }> {
+  return apiFetch("/admin/message-templates", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function listCommunicationHistory(page = 1, perPage = 20): Promise<{ data: CommunicationHistory[]; total: number }> {
-  return apiFetch(`/admin/communication-history?page=${page}&per_page=${perPage}`);
+export async function listCommunicationHistory(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: CommunicationHistory[]; total: number }> {
+  return apiFetch(
+    `/admin/communication-history?page=${page}&per_page=${perPage}`,
+  );
 }
 
 export async function sendCommunication(data: {
@@ -742,7 +921,10 @@ export async function sendCommunication(data: {
   recipient_id?: string;
   subject: string;
   message: string;
-  channel: 'email' | 'sms' | 'whatsapp';
+  channel: "email" | "sms" | "whatsapp";
 }): Promise<void> {
-  await apiFetch('/admin/communication/send', { method: 'POST', body: JSON.stringify(data) });
+  await apiFetch("/admin/communication/send", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
