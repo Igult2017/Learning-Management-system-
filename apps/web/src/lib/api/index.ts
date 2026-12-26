@@ -146,3 +146,43 @@ export {
   generatePracticeExercise,
   listAIUsageLogs,
 } from "./ai";
+
+// Payment (Pesapal)
+export type {
+  PesapalConfig,
+  PesapalTokenResponse,
+  PesapalOrderRequest,
+  PesapalOrderResponse,
+  PesapalTransactionStatus,
+  InvoicePayment,
+  StudentAccountBalance,
+} from "./payment";
+export {
+  getPesapalAccessToken,
+  createPesapalOrder,
+  queryTransactionStatus,
+  registerIPN,
+  getStudentAccountBalance,
+  listStudentInvoices,
+  createInvoicePayment,
+  createPesapalPayment,
+  verifyPesapalPayment,
+  listPayments,
+} from "./payment";
+
+// Parent
+export type {
+  ParentStudent,
+  ParentChild,
+  ParentDashboard,
+  ParentInvoice,
+  ParentGrade,
+  ParentCreateData,
+} from "./parent";
+export {
+  getParentDashboard,
+  listParentChildren,
+  listParentInvoices,
+  listParentGrades,
+  createParent,
+} from "./parent";

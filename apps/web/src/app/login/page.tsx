@@ -18,7 +18,33 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      router.replace('/dashboard');
+      const user = (await import('@/lib/api')).decodeJwtPayload(
+        (await import('@/lib/api')).tokenStore.access || ''
+      );
+      const role = (user as any)?.role;
+      switch (role) {
+        case 'Student':
+          router.replace('/student/dashboard');
+          break;
+        case 'Parent':
+          router.replace('/parent/dashboard');
+          break;
+        case 'Lecturer':
+        case 'Instructor':
+          router.replace('/instructor/dashboard');
+          break;
+        case 'Admin':
+        case 'SuperAdmin':
+        case 'SystemAdmin':
+        case 'CollegePrincipal':
+        case 'Registrar':
+        case 'HeadOfDepartment':
+        case 'FinanceOfficer':
+          router.replace('/admin/dashboard');
+          break;
+        default:
+          router.replace('/dashboard');
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Check your email and password.');
