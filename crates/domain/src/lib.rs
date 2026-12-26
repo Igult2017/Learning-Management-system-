@@ -18,6 +18,7 @@ pub mod errors;
 pub mod events;
 pub mod value_objects;
 pub mod certificate;
+pub mod blog;
 
 // Re-export all entity types directly from their modules
 pub use academic::*;
@@ -33,6 +34,7 @@ pub use question::*;
 pub use traits::*;
 pub use user::*;
 pub use certificate::*;
+pub use blog::*;
 
 // Explicitly re-export enums
 pub use enums::{
@@ -41,10 +43,9 @@ pub use enums::{
     CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus, DeadlineType, DegreeType,
     DiscussionSortBy, DiscussionStatus, EmploymentStatus, EnrollmentStatus, ExaminationStatus,
     ExportFormat, FacultyStatus, FeeType, FileType, GroupMemberRole, LatePenaltyType,
-    LessonProgressStatus, MaterialType, NotificationType, PaymentMethod, PaymentStatus,
     ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, ReactionType,
     ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
-    CertificateStatus,
+    CertificateStatus, BlogPostStatus,
 };
 
 // Explicitly re-export value objects

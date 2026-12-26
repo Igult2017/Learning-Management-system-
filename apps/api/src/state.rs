@@ -78,6 +78,11 @@ pub struct AppState {
         Arc<dyn application::services::group_discussion::DiscussionSettingsService>,
     pub certificate_service:
         Arc<dyn application::services::certificate::CertificateService>,
+    pub course_service: Arc<dyn application::services::course::CourseService>,
+    pub lesson_service: Arc<dyn application::services::course::LessonService>,
+    pub material_service: Arc<dyn application::services::course::MaterialService>,
+    pub module_service: Arc<dyn application::services::course::ModuleService>,
+    pub blog_service: Arc<dyn application::services::blog::BlogService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -295,6 +300,26 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
             unimplemented!("CertificateRepository not yet implemented"),
         ),
     );
+    let course_service = Arc::new(
+        application::services::course::CourseServiceImpl::new(course_repo.clone()),
+    );
+    let lesson_service = Arc::new(
+        application::services::course::LessonServiceImpl::new(lesson_repo.clone()),
+    );
+    let material_service = Arc::new(
+        application::services::course::MaterialServiceImpl::new(
+            learning_material_repo.clone(),
+        ),
+    );
+    let module_service = Arc::new(
+        application::services::course::ModuleServiceImpl::new(course_module_repo.clone()),
+    );
+    let blog_service = Arc::new(
+        application::services::blog::BlogServiceImpl::new(
+            // We need a BlogRepository - for now use a placeholder
+            unimplemented!("BlogRepository not yet implemented"),
+        ),
+    );
 
     Ok(AppState {
         pool,
@@ -351,6 +376,11 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         late_penalty_service,
         discussion_settings_service,
         certificate_service,
+        course_service,
+        lesson_service,
+        material_service,
+        module_service,
+        blog_service,
         question_service,
         question_library_service,
 

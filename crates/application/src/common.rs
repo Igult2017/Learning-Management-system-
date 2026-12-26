@@ -376,6 +376,15 @@ pub struct CertificateListParams {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BlogListParams {
+    pub page: u32,
+    pub per_page: u32,
+    pub search: Option<String>,
+    pub status: Option<String>,
+    pub author_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct QuizAttemptFilters {
     pub search: Option<String>,
     pub status: Option<String>,

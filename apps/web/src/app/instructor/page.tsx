@@ -194,6 +194,12 @@ export default function InstructorDashboard() {
           >
             <span>🤖</span> AI Providers
           </Link>
+          <Link
+            href="/instructor/blogs"
+            className="btn btn-secondary btn-large"
+          >
+            <span>📝</span> Blog Posts
+          </Link>
         </div>
       </div>
     </div>

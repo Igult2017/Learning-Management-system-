@@ -8,7 +8,8 @@ use crate::common::{
     DepartmentListParams, EnrollmentFilters, EnrollmentListParams, ExaminationFilters,
     ExaminationListParams, ExtensionFilters, ExtensionListParams, FacultyFilters,
     FacultyListParams, FeeStructureFilters, FeeStructureListParams, FileFilters, FileListParams,
-    GroupDiscussionListParams, GroupListParams, InvoiceFilters, InvoiceListParams,
+    GroupDiscussionListParams, GroupListParams, BlogListParams,
+    InvoiceFilters, InvoiceListParams,
     LecturerFilters, LecturerListParams, LessonProgressStatus,
     NotificationFilters, NotificationListParams, PaginatedResult, PaymentFilters,
     PaymentListParams, PostFilters, PostListParams, PostSearchParams, PostSort, ProgramFilters,
@@ -32,7 +33,7 @@ use domain::{
     Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus, Faculty,
     FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Group, GroupDiscussion,
     GroupDiscussionPost, GroupMember, DiscussionSettings, Certificate,
-    CertificateTemplate, Invoice, LearningMaterial, Lecturer,
+    CertificateTemplate, BlogPost, Invoice, LearningMaterial, Lecturer,
     LecturerCourseAssignment, Lesson, LessonProgress, LatePenalty, MaterialType, Money,
     Notification, NotificationType, Pagination, PasswordHash, Payment, PaymentMethod,
     PaymentStatus, Percentage, PhoneNumber, Program, ProgramType, Question, QuestionBank,
@@ -643,6 +644,20 @@ pub trait CertificateRepository: Send + Sync {
     async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Certificate>>;
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Certificate>>;
     async fn get_by_number(&self, certificate_number: &str) -> DomainResult<Option<Certificate>>;
+}
+
+/// Blog Repository Port
+#[async_trait]
+pub trait BlogRepository: Send + Sync {
+    async fn create(&self, post: &BlogPost) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<BlogPost>>;
+    async fn get_by_slug(&self, slug: String) -> DomainResult<Option<BlogPost>>;
+    async fn update(&self, post: &BlogPost) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(
+        &self,
+        params: BlogListParams,
+    ) -> DomainResult<PaginatedResult<BlogPost>>;
 }
 
 /// Question Repository Port - standalone questions reusable across courses

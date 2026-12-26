@@ -916,3 +916,40 @@ pub fn certificate_routes() -> Router<AppState> {
             post(handlers::certificate::expire_expired_certificates),
         )
 }
+
+/// Blog Management routes
+pub fn blog_routes() -> Router<AppState> {
+    Router::new()
+        .route(
+            "/blogs",
+            get(handlers::blog::list_blog_posts),
+        )
+        .route(
+            "/blogs",
+            post(handlers::blog::create_blog_post),
+        )
+        .route(
+            "/blogs/:id",
+            get(handlers::blog::get_blog_post),
+        )
+        .route(
+            "/blogs/:id",
+            put(handlers::blog::update_blog_post),
+        )
+        .route(
+            "/blogs/:id",
+            delete(handlers::blog::delete_blog_post),
+        )
+        .route(
+            "/blogs/:id/publish",
+            post(handlers::blog::publish_blog_post),
+        )
+        .route(
+            "/blogs/:id/archive",
+            post(handlers::blog::archive_blog_post),
+        )
+        .route(
+            "/blogs/slug/:slug",
+            get(handlers::blog::get_blog_post_by_slug),
+        )
+}
