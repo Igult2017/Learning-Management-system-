@@ -196,6 +196,8 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
     let receipt_repo = Arc::new(repositories::ReceiptRepositoryImpl::new(pool.clone())) as Arc<dyn ReceiptRepository>;
     let audit_log_repo = Arc::new(repositories::AuditLogRepositoryImpl::new(pool.clone())) as Arc<dyn AuditLogRepository>;
     let discussion_repo = Arc::new(repositories::DiscussionRepositoryImpl::new(pool.clone())) as Arc<dyn DiscussionRepository>;
+    let certificate_repo = Arc::new(repositories::CertificateRepositoryImpl::new(pool.clone())) as Arc<dyn CertificateRepository>;
+    let blog_repo = Arc::new(repositories::BlogRepositoryImpl::new(pool.clone())) as Arc<dyn BlogRepository>;
 
     // Create infrastructure services
     let redis_arc = Arc::new(redis);
@@ -295,9 +297,7 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
     );
     let certificate_service = Arc::new(
         application::services::certificate::CertificateServiceImpl::new(
-            // We need a CertificateRepository - for now use a placeholder
-            // This will be wired to the actual repository implementation
-            unimplemented!("CertificateRepository not yet implemented"),
+            certificate_repo.clone(),
         ),
     );
     let course_service = Arc::new(
@@ -315,10 +315,7 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         application::services::course::ModuleServiceImpl::new(course_module_repo.clone()),
     );
     let blog_service = Arc::new(
-        application::services::blog::BlogServiceImpl::new(
-            // We need a BlogRepository - for now use a placeholder
-            unimplemented!("BlogRepository not yet implemented"),
-        ),
+        application::services::blog::BlogServiceImpl::new(blog_repo.clone()),
     );
 
     Ok(AppState {
