@@ -1,23 +1,34 @@
 //! Domain layer - Core business entities, value objects, and domain events
 //! This crate contains no external dependencies on frameworks or infrastructure
 
+pub mod academic;
+pub mod assessment;
+pub mod audit;
+pub mod communication;
+pub mod deadline;
 pub mod entities;
+pub mod finance;
+pub mod learning;
+pub mod question;
+pub mod traits;
+pub mod user;
 pub mod enums;
 pub mod errors;
 pub mod events;
 pub mod value_objects;
 
-// Explicitly re-export entity types
-pub use entities::{
-    AcademicEvent, AcademicYear, Assignment, AssignmentAttachment, AssignmentSubmission,
-    AttendanceRecord, AuditLog, BankQuestion, Course, CourseAnnouncement, CourseEnrollment,
-    CourseModule, CoursePrerequisite, Deadline, DeadlineExtension, Department, DiscussionPost,
-    DiscussionReaction, DiscussionThread, Entity, Examination, ExaminationAttempt,
-    ExaminationQuestion, Faculty, FeeStructure, Grade, Invoice, LearningMaterial, Lecturer,
-    LecturerCourseAssignment, Lesson, LessonProgress, Notification, Payment, Program, Quiz,
-    QuizAnswer, QuizAttempt, QuizQuestion, Receipt, ReminderSchedule, Semester, Student,
-    StudentAccount, StudentAnswer, SubmissionFile, User, VersionedEntity,
-};
+// Re-export all entity types directly from their modules
+pub use academic::*;
+pub use assessment::*;
+pub use audit::*;
+pub use communication::*;
+pub use deadline::*;
+pub use entities::*;
+pub use finance::*;
+pub use learning::*;
+pub use question::*;
+pub use traits::*;
+pub use user::*;
 
 // Explicitly re-export enums
 pub use enums::{

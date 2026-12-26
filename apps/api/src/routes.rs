@@ -417,6 +417,68 @@ pub fn question_bank_routes() -> Router<AppState> {
         )
 }
 
+/// Question Management routes (standalone questions and question banks)
+pub fn question_management_routes() -> Router<AppState> {
+    Router::new()
+        // Question CRUD
+        .route("/questions", get(handlers::question_bank_management::list_questions))
+        .route(
+            "/questions",
+            post(handlers::question_bank_management::create_question),
+        )
+        .route(
+            "/questions/:id",
+            get(handlers::question_bank_management::get_question),
+        )
+        .route(
+            "/questions/:id",
+            put(handlers::question_bank_management::update_question),
+        )
+        .route(
+            "/questions/:id",
+            delete(handlers::question_bank_management::delete_question),
+        )
+        // Question Bank CRUD
+        .route(
+            "/question-banks",
+            get(handlers::question_bank_management::list_question_banks),
+        )
+        .route(
+            "/question-banks",
+            post(handlers::question_bank_management::create_question_bank),
+        )
+        .route(
+            "/question-banks/:id",
+            get(handlers::question_bank_management::get_question_bank),
+        )
+        .route(
+            "/question-banks/:id",
+            put(handlers::question_bank_management::update_question_bank),
+        )
+        .route(
+            "/question-banks/:id",
+            delete(handlers::question_bank_management::delete_question_bank),
+        )
+        // Questions in Bank
+        .route(
+            "/question-banks/:bank_id/questions",
+            get(handlers::question_bank_management::list_questions_in_bank),
+        )
+        .route(
+            "/question-banks/:bank_id/questions",
+            post(handlers::question_bank_management::add_question_to_bank),
+        )
+        .route(
+            "/question-banks/:bank_id/questions/:question_id",
+            delete(handlers::question_bank_management::remove_question_from_bank),
+        )
+        // Add to Library
+        .route(
+            "/questions/:id/add-to-library",
+            post(handlers::question_bank_management::add_question_to_library),
+        )
+}
+
 /// Deadline routes
 pub fn deadline_routes() -> Router<AppState> {
     Router::new()

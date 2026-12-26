@@ -22,6 +22,7 @@ pub mod modules;
 pub mod notifications;
 pub mod programs;
 pub mod question_bank;
+pub mod question_bank_management;
 pub mod quizzes;
 pub mod semesters;
 pub mod students;

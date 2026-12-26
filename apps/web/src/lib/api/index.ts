@@ -96,3 +96,53 @@ export {
   listDiscussionPosts,
   createDiscussionPost,
 } from "./student";
+
+// Bank (Question Bank)
+export type {
+  Question,
+  QuestionBank,
+  QuestionBankQuestion,
+  QuestionCreateData,
+  QuestionBankCreateData,
+  AddQuestionToBankData,
+} from "./bank";
+export {
+  listQuestions,
+  createQuestion,
+  getQuestion,
+  updateQuestion,
+  deleteQuestion,
+  listQuestionBanks,
+  createQuestionBank,
+  getQuestionBank,
+  updateQuestionBank,
+  deleteQuestionBank,
+  listQuestionsInBank,
+  addQuestionToBank,
+  removeQuestionFromBank,
+  addQuestionToLibrary,
+} from "./bank";
+
+// AI Integration
+export type {
+  AIProvider,
+  AIProviderConfig,
+  AIQuestionGenerationRequest,
+  AIQuestionGenerationResponse,
+  AIBulkMarkingRequest,
+  AIBulkMarkingResponse,
+  AIPracticeExerciseRequest,
+  AIPracticeExerciseResponse,
+  AIUsageLog,
+} from "./ai";
+export {
+  listAIProviders,
+  configureAIProvider,
+  updateAIProvider,
+  deleteAIProvider,
+  testAIProvider,
+  generateQuestions,
+  bulkMarkSubmissions,
+  generatePracticeExercise,
+  listAIUsageLogs,
+} from "./ai";

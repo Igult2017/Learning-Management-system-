@@ -66,6 +66,9 @@ pub struct AppState {
     pub email_verification_store: Arc<dyn EmailVerificationStore>,
     pub rate_limiter: Arc<dyn RateLimiter>,
     pub discussion_service: Arc<dyn DiscussionService>,
+    pub question_service: Arc<dyn application::services::question_bank::QuestionService>,
+    pub question_library_service:
+        Arc<dyn application::services::question_bank::QuestionLibraryService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -255,6 +258,14 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         user_repo.clone(),
     ));
 
+    // Create question services
+    let question_service = Arc::new(
+        application::services::question_bank::QuestionServiceImpl,
+    );
+    let question_library_service = Arc::new(
+        application::services::question_bank::QuestionLibraryServiceImpl,
+    );
+
     Ok(AppState {
         pool,
         redis: redis_arc,
@@ -305,6 +316,8 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         email_verification_store,
         rate_limiter,
         discussion_service,
+        question_service,
+        question_library_service,
 
         email_service,
         sms_service,

@@ -32,7 +32,8 @@ use domain::{
     FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Invoice, LearningMaterial, Lecturer,
     LecturerCourseAssignment, Lesson, LessonProgress, MaterialType, Money, Notification,
     NotificationType, Pagination, PasswordHash, Payment, PaymentMethod, PaymentStatus, Percentage,
-    PhoneNumber, Program, ProgramType, QuestionDifficulty, QuestionType, Quiz, QuizAnswer,
+    PhoneNumber, Program, ProgramType, Question, QuestionBank, QuestionBankQuestion,
+    QuestionDifficulty, QuestionType, Quiz, QuizAnswer,
     QuizAttempt, QuizQuestion, QuizStatus, ReactionType, Receipt, RegistrationNumber,
     ResultApprovalStatus, Semester, SemesterType, Sort, Student, StudentAccount, StudentAnswer,
     SubmissionFile, SubmissionStatus, User, UserRole, UserStatus,
@@ -533,6 +534,108 @@ pub trait QuestionBankRepository: Send + Sync {
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<BankQuestion>>;
     async fn get_by_tags(&self, tags: Vec<String>) -> DomainResult<Vec<BankQuestion>>;
 }
+
+/// Question Repository Port - standalone questions reusable across courses
+#[async_trait]
+pub trait QuestionRepository: Send + Sync {
+    async fn create(&self, question: &domain::entities::Question) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<domain::entities::Question>>;
+    async fn update(&self, question: &domain::entities::Question) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: QuestionListParams) -> DomainResult<PaginatedResult<domain::entities::Question>>;
+    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
+    async fn get_by_type(&self, question_type: domain::enums::QuestionType) -> DomainResult<Vec<domain::entities::Question>>;
+    async fn get_by_difficulty(&self, difficulty: domain::enums::QuestionDifficulty) -> DomainResult<Vec<domain::entities::Question>>;
+}
+
+/// Question Bank Repository Port - collections of questions
+#[async_trait]
+pub trait QuestionLibraryRepository: Send + Sync {
+    async fn create(&self, bank: &domain::entities::QuestionBank) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<domain::entities::QuestionBank>>;
+    async fn update(&self, bank: &domain::entities::QuestionBank) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: QuestionBankListParams) -> DomainResult<PaginatedResult<domain::entities::QuestionBank>>;
+    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
+}
+
+/// Question Bank Question Repository Port - links questions to banks
+#[async_trait]
+pub trait QuestionBankQuestionRepository: Send + Sync {
+    async fn create(&self, link: &domain::entities::QuestionBankQuestion) -> DomainResult<()>;
+    async fn delete(&self, bank_id: EntityId, question_id: EntityId) -> DomainResult<()>;
+    async fn list_by_bank(&self, bank_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
+    async fn list_by_question(&self, question_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
+}
+
+/// Question List Params
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct QuestionListParams {
+    pub page: u32,
+    pub per_page: u32,
+    pub search: Option<String>,
+    pub instructor_id: Option<EntityId>,
+    pub course_id: Option<EntityId>,
+    pub question_type: Option<domain::enums::QuestionType>,
+    pub difficulty: Option<domain::enums::QuestionDifficulty>,
+    pub is_public: Option<bool>,
+}
+
+/// Command types
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreateQuestionCommand {
+    pub instructor_id: EntityId,
+    pub course_id: Option<EntityId>,
+    pub title: String,
+    pub question_text: String,
+    pub question_type: domain::enums::QuestionType,
+    pub difficulty: domain::enums::QuestionDifficulty,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub explanation: Option<String>,
+    pub points: u32,
+    pub tags: Option<Vec<String>>,
+    pub is_public: bool,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpdateQuestionCommand {
+    pub title: Option<String>,
+    pub question_text: Option<String>,
+    pub question_type: Option<domain::enums::QuestionType>,
+    pub difficulty: Option<domain::enums::QuestionDifficulty>,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub explanation: Option<String>,
+    pub points: Option<u32>,
+    pub tags: Option<Vec<String>>,
+    pub is_public: Option<bool>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreateQuestionBankCommand {
+    pub instructor_id: EntityId,
+    pub course_id: Option<EntityId>,
+    pub name: String,
+    pub description: Option<String>,
+    pub is_public: bool,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpdateQuestionBankCommand {
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub is_public: Option<bool>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AddQuestionToBankCommand {
+    pub question_id: EntityId,
+    pub order_index: i32,
+}
+
 
 /// Deadline Repository Port
 #[async_trait]

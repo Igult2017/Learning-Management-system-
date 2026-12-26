@@ -24,6 +24,8 @@ export default function CoursesPage() {
     requirements: "",
     pass_points: "60",
     materials: "",
+    course_type: "course",
+    course_level: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -150,6 +152,54 @@ export default function CoursesPage() {
                   max="12"
                   required
                 />
+              </div>
+              <div className="form-group">
+                <label>Course Type</label>
+                <select
+                  name="course_type"
+                  value={formData.course_type}
+                  onChange={(e) => handleChange("course_type", e.target.value as any)}
+                >
+                  <option value="course">Course</option>
+                  <option value="class">Class</option>
+                  <option value="grade">Grade</option>
+                </select>
+                <p className="hint">
+                  Choose the type of class this course represents.
+                </p>
+              </div>
+              <div className="form-group">
+                <label>Course Level / Name Pattern</label>
+                <select
+                  name="course_level"
+                  value={formData.course_level}
+                  onChange={(e) => handleChange("course_level", e.target.value)}
+                >
+                  <option value="">-- Select a naming pattern --</option>
+                  <option value="grade_1">Grade 1</option>
+                  <option value="grade_2">Grade 2</option>
+                  <option value="grade_3">Grade 3</option>
+                  <option value="grade_4">Grade 4</option>
+                  <option value="grade_5">Grade 5</option>
+                  <option value="grade_6">Grade 6</option>
+                  <option value="grade_7">Grade 7</option>
+                  <option value="grade_8">Grade 8</option>
+                  <option value="grade_9">Grade 9</option>
+                  <option value="grade_10">Grade 10</option>
+                  <option value="grade_11">Grade 11</option>
+                  <option value="grade_12">Grade 12</option>
+                  <option value="year_1">Year 1</option>
+                  <option value="year_2">Year 2</option>
+                  <option value="year_3">Year 3</option>
+                  <option value="year_4">Year 4</option>
+                  <option value="diploma">Diploma</option>
+                  <option value="certificate">Certificate</option>
+                  <option value="bachelor">Bachelor Degree</option>
+                  <option value="short_101">Short Course 101 (e.g. Financial Literacy 101)</option>
+                </select>
+                <p className="hint">
+                  Select a naming pattern to auto-suggest the course code and title.
+                </p>
               </div>
               <div className="form-group">
                 <label>Course Book</label>

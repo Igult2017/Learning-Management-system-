@@ -245,6 +245,8 @@ export interface CourseCreateData {
   requirements: string;
   pass_points: number;
   materials: string[];
+  course_type: 'class' | 'grade' | 'course';
+  course_level?: string;
 }
 
 export async function listCourses(

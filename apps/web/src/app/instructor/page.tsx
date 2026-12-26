@@ -142,6 +142,12 @@ export default function InstructorDashboard() {
                   >
                     Attendance
                   </Link>
+                  <Link
+                    href={`/instructor/courses/${course.id}/question-banks`}
+                    className="btn btn-secondary"
+                  >
+                    Question Bank
+                  </Link>
                 </div>
               </div>
             ))
@@ -163,6 +169,24 @@ export default function InstructorDashboard() {
             className="btn btn-secondary btn-large"
           >
             <span>📖</span> Import Course Template
+          </Link>
+          <Link
+            href="/instructor/question-banks"
+            className="btn btn-secondary btn-large"
+          >
+            <span>🏦</span> Question Bank Library
+          </Link>
+          <Link
+            href="/instructor/ai/providers"
+            className="btn btn-secondary btn-large"
+          >
+            <span>🤖</span> AI Providers
+          </Link>
+          <Link
+            href="/instructor/library"
+            className="btn btn-secondary btn-large"
+          >
+            <span>📚</span> Question Library
           </Link>
         </div>
       </div>
