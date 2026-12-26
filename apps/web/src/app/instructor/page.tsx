@@ -177,16 +177,22 @@ export default function InstructorDashboard() {
             <span>🏦</span> Question Bank Library
           </Link>
           <Link
-            href="/instructor/ai/providers"
-            className="btn btn-secondary btn-large"
-          >
-            <span>🤖</span> AI Providers
-          </Link>
-          <Link
             href="/instructor/library"
             className="btn btn-secondary btn-large"
           >
             <span>📚</span> Question Library
+          </Link>
+          <Link
+            href="/instructor/groups"
+            className="btn btn-secondary btn-large"
+          >
+            <span>👥</span> Groups
+          </Link>
+          <Link
+            href="/instructor/ai/providers"
+            className="btn btn-secondary btn-large"
+          >
+            <span>🤖</span> AI Providers
           </Link>
         </div>
       </div>

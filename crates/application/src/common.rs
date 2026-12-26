@@ -347,6 +347,26 @@ pub struct QuestionBankListParams {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GroupListParams {
+    pub page: u32,
+    pub per_page: u32,
+    pub search: Option<String>,
+    pub course_id: Option<EntityId>,
+    pub lesson_id: Option<EntityId>,
+    pub instructor_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct GroupDiscussionListParams {
+    pub page: u32,
+    pub per_page: u32,
+    pub search: Option<String>,
+    pub group_id: Option<EntityId>,
+    pub lesson_id: Option<EntityId>,
+    pub instructor_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct QuizAttemptFilters {
     pub search: Option<String>,
     pub status: Option<String>,

@@ -8,6 +8,7 @@ pub mod communication;
 pub mod deadline;
 pub mod entities;
 pub mod finance;
+pub mod group_discussion;
 pub mod learning;
 pub mod question;
 pub mod traits;
@@ -25,6 +26,7 @@ pub use communication::*;
 pub use deadline::*;
 pub use entities::*;
 pub use finance::*;
+pub use group_discussion::*;
 pub use learning::*;
 pub use question::*;
 pub use traits::*;
@@ -36,10 +38,10 @@ pub use enums::{
     AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, CalendarEventType,
     CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus, DeadlineType, DegreeType,
     DiscussionSortBy, DiscussionStatus, EmploymentStatus, EnrollmentStatus, ExaminationStatus,
-    ExportFormat, FacultyStatus, FeeType, FileType, LessonProgressStatus, MaterialType,
-    NotificationType, PaymentMethod, PaymentStatus, ProgramType, QuestionDifficulty, QuestionType,
-    QuizStatus, QuizType, ReactionType, ResultApprovalStatus, SemesterType, SubmissionStatus,
-    UserRole, UserStatus,
+    ExportFormat, FacultyStatus, FeeType, FileType, GroupMemberRole, LatePenaltyType,
+    LessonProgressStatus, MaterialType, NotificationType, PaymentMethod, PaymentStatus,
+    ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, ReactionType,
+    ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
 };
 
 // Explicitly re-export value objects

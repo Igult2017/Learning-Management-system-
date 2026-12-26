@@ -778,3 +778,103 @@ pub fn discussion_routes() -> Router<AppState> {
             get(handlers::discussion::get_thread_subscribers),
         )
 }
+
+/// Group Management routes (groups, members, discussions, late penalties, settings)
+pub fn group_management_routes() -> Router<AppState> {
+    Router::new()
+        // Group CRUD
+        .route("/groups", get(handlers::group_discussion_management::list_groups))
+        .route(
+            "/groups",
+            post(handlers::group_discussion_management::create_group),
+        )
+        .route(
+            "/groups/:id",
+            get(handlers::group_discussion_management::get_group),
+        )
+        .route(
+            "/groups/:id",
+            put(handlers::group_discussion_management::update_group),
+        )
+        .route(
+            "/groups/:id",
+            delete(handlers::group_discussion_management::delete_group),
+        )
+        // Group Members
+        .route(
+            "/groups/:group_id/members",
+            get(handlers::group_discussion_management::list_group_members),
+        )
+        .route(
+            "/groups/:group_id/members",
+            post(handlers::group_discussion_management::add_group_member),
+        )
+        .route(
+            "/groups/:group_id/members/:student_id",
+            delete(handlers::group_discussion_management::remove_group_member),
+        )
+        // Group Discussions
+        .route(
+            "/groups/:group_id/discussions",
+            get(handlers::group_discussion_management::list_group_discussions),
+        )
+        .route(
+            "/groups/:group_id/discussions",
+            post(handlers::group_discussion_management::create_group_discussion),
+        )
+        .route(
+            "/groups/:group_id/discussions/:id",
+            get(handlers::group_discussion_management::get_group_discussion),
+        )
+        .route(
+            "/groups/:group_id/discussions/:id",
+            put(handlers::group_discussion_management::update_group_discussion),
+        )
+        .route(
+            "/groups/:group_id/discussions/:id",
+            delete(handlers::group_discussion_management::delete_group_discussion),
+        )
+        // Discussion Posts
+        .route(
+            "/discussions/:discussion_id/posts",
+            get(handlers::group_discussion_management::list_discussion_posts),
+        )
+        .route(
+            "/discussions/:discussion_id/posts",
+            post(handlers::group_discussion_management::create_discussion_post),
+        )
+        .route(
+            "/discussions/:discussion_id/posts/:post_id",
+            put(handlers::group_discussion_management::update_discussion_post),
+        )
+        .route(
+            "/discussions/:discussion_id/posts/:post_id",
+            delete(handlers::group_discussion_management::delete_discussion_post),
+        )
+        // Late Penalties
+        .route(
+            "/courses/:course_id/late-penalties",
+            get(handlers::group_discussion_management::list_late_penalties),
+        )
+        .route(
+            "/courses/:course_id/late-penalties",
+            post(handlers::group_discussion_management::create_late_penalty),
+        )
+        .route(
+            "/courses/:course_id/late-penalties/:id",
+            get(handlers::group_discussion_management::get_late_penalty),
+        )
+        // Discussion Settings
+        .route(
+            "/courses/:course_id/discussion-settings",
+            get(handlers::group_discussion_management::list_discussion_settings),
+        )
+        .route(
+            "/courses/:course_id/discussion-settings",
+            post(handlers::group_discussion_management::create_discussion_settings),
+        )
+        .route(
+            "/courses/:course_id/discussion-settings/:id",
+            put(handlers::group_discussion_management::update_discussion_settings),
+        )
+}

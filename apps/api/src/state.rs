@@ -69,6 +69,13 @@ pub struct AppState {
     pub question_service: Arc<dyn application::services::question_bank::QuestionService>,
     pub question_library_service:
         Arc<dyn application::services::question_bank::QuestionLibraryService>,
+    pub group_service: Arc<dyn application::services::group_discussion::GroupService>,
+    pub group_discussion_service:
+        Arc<dyn application::services::group_discussion::GroupDiscussionService>,
+    pub late_penalty_service:
+        Arc<dyn application::services::group_discussion::LatePenaltyService>,
+    pub discussion_settings_service:
+        Arc<dyn application::services::group_discussion::DiscussionSettingsService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -266,6 +273,20 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         application::services::question_bank::QuestionLibraryServiceImpl,
     );
 
+    // Create group discussion services
+    let group_service = Arc::new(
+        application::services::group_discussion::GroupServiceImpl,
+    );
+    let group_discussion_service = Arc::new(
+        application::services::group_discussion::GroupDiscussionServiceImpl,
+    );
+    let late_penalty_service = Arc::new(
+        application::services::group_discussion::LatePenaltyServiceImpl,
+    );
+    let discussion_settings_service = Arc::new(
+        application::services::group_discussion::DiscussionSettingsServiceImpl,
+    );
+
     Ok(AppState {
         pool,
         redis: redis_arc,
@@ -316,6 +337,10 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         email_verification_store,
         rate_limiter,
         discussion_service,
+        group_service,
+        group_discussion_service,
+        late_penalty_service,
+        discussion_settings_service,
         question_service,
         question_library_service,
 

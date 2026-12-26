@@ -15,6 +15,7 @@ pub mod faculties;
 pub mod files;
 pub mod finance;
 pub mod grades;
+pub mod group_discussion_management;
 pub mod lecturers;
 pub mod lessons;
 pub mod materials;

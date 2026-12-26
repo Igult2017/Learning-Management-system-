@@ -975,3 +975,45 @@ pub enum EmploymentStatus {
     Adjunct,
     Visiting,
 }
+
+/// Group member role
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
+#[strum(serialize_all = "snake_case")]
+pub enum GroupMemberRole {
+    Member,
+    Leader,
+    Moderator,
+}
+
+/// Late penalty type
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
+#[strum(serialize_all = "snake_case")]
+pub enum LatePenaltyType {
+    PointsPerDay,
+    PercentagePerDay,
+    FlatAmount,
+}

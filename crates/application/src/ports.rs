@@ -8,7 +8,8 @@ use crate::common::{
     DepartmentListParams, EnrollmentFilters, EnrollmentListParams, ExaminationFilters,
     ExaminationListParams, ExtensionFilters, ExtensionListParams, FacultyFilters,
     FacultyListParams, FeeStructureFilters, FeeStructureListParams, FileFilters, FileListParams,
-    InvoiceFilters, InvoiceListParams, LecturerFilters, LecturerListParams, LessonProgressStatus,
+    GroupDiscussionListParams, GroupListParams, InvoiceFilters, InvoiceListParams,
+    LecturerFilters, LecturerListParams, LessonProgressStatus,
     NotificationFilters, NotificationListParams, PaginatedResult, PaymentFilters,
     PaymentListParams, PostFilters, PostListParams, PostSearchParams, PostSort, ProgramFilters,
     ProgramListParams, QuestionBankFilters, QuestionBankListParams, QuizAttemptFilters,
@@ -29,11 +30,12 @@ use domain::{
     Department, DiscussionPost, DiscussionReaction, DiscussionStatus, DiscussionThread, Email,
     EmployeeNumber, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
     Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus, Faculty,
-    FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Invoice, LearningMaterial, Lecturer,
-    LecturerCourseAssignment, Lesson, LessonProgress, MaterialType, Money, Notification,
-    NotificationType, Pagination, PasswordHash, Payment, PaymentMethod, PaymentStatus, Percentage,
-    PhoneNumber, Program, ProgramType, Question, QuestionBank, QuestionBankQuestion,
-    QuestionDifficulty, QuestionType, Quiz, QuizAnswer,
+    FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Group, GroupDiscussion,
+    GroupDiscussionPost, GroupMember, DiscussionSettings, Invoice, LearningMaterial, Lecturer,
+    LecturerCourseAssignment, Lesson, LessonProgress, LatePenalty, MaterialType, Money,
+    Notification, NotificationType, Pagination, PasswordHash, Payment, PaymentMethod,
+    PaymentStatus, Percentage, PhoneNumber, Program, ProgramType, Question, QuestionBank,
+    QuestionBankQuestion, QuestionDifficulty, QuestionType, Quiz, QuizAnswer,
     QuizAttempt, QuizQuestion, QuizStatus, ReactionType, Receipt, RegistrationNumber,
     ResultApprovalStatus, Semester, SemesterType, Sort, Student, StudentAccount, StudentAnswer,
     SubmissionFile, SubmissionStatus, User, UserRole, UserStatus,
@@ -533,6 +535,100 @@ pub trait QuestionBankRepository: Send + Sync {
     ) -> DomainResult<PaginatedResult<BankQuestion>>;
     async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<BankQuestion>>;
     async fn get_by_tags(&self, tags: Vec<String>) -> DomainResult<Vec<BankQuestion>>;
+}
+
+/// Group Repository Port - groups/teams for collaborative learning
+#[async_trait]
+pub trait GroupRepository: Send + Sync {
+    async fn create(&self, group: &Group) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Group>>;
+    async fn update(&self, group: &Group) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(
+        &self,
+        params: GroupListParams,
+    ) -> DomainResult<PaginatedResult<Group>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Group>>;
+    async fn get_by_lesson(&self, lesson_id: EntityId) -> DomainResult<Vec<Group>>;
+    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<Group>>;
+}
+
+/// Group Member Repository Port
+#[async_trait]
+pub trait GroupMemberRepository: Send + Sync {
+    async fn create(&self, member: &GroupMember) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupMember>>;
+    async fn get_by_group(&self, group_id: EntityId) -> DomainResult<Vec<GroupMember>>;
+    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<GroupMember>>;
+    async fn update(&self, member: &GroupMember) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn delete_by_group_and_student(
+        &self,
+        group_id: EntityId,
+        student_id: EntityId,
+    ) -> DomainResult<()>;
+}
+
+/// Group Discussion Repository Port
+#[async_trait]
+pub trait GroupDiscussionRepository: Send + Sync {
+    async fn create(&self, discussion: &GroupDiscussion) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupDiscussion>>;
+    async fn update(&self, discussion: &GroupDiscussion) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(
+        &self,
+        params: GroupDiscussionListParams,
+    ) -> DomainResult<PaginatedResult<GroupDiscussion>>;
+    async fn get_by_group(&self, group_id: EntityId) -> DomainResult<Vec<GroupDiscussion>>;
+    async fn get_by_lesson(&self, lesson_id: EntityId) -> DomainResult<Vec<GroupDiscussion>>;
+}
+
+/// Group Discussion Post Repository Port
+#[async_trait]
+pub trait GroupDiscussionPostRepository: Send + Sync {
+    async fn create(&self, post: &GroupDiscussionPost) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupDiscussionPost>>;
+    async fn update(&self, post: &GroupDiscussionPost) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list_by_discussion(
+        &self,
+        discussion_id: EntityId,
+    ) -> DomainResult<Vec<GroupDiscussionPost>>;
+}
+
+/// Late Penalty Repository Port
+#[async_trait]
+pub trait LatePenaltyRepository: Send + Sync {
+    async fn create(&self, penalty: &LatePenalty) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<LatePenalty>>;
+    async fn update(&self, penalty: &LatePenalty) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list_by_course(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<LatePenalty>>;
+    async fn get_by_assignment(
+        &self,
+        assignment_id: EntityId,
+    ) -> DomainResult<Option<LatePenalty>>;
+}
+
+/// Discussion Settings Repository Port
+#[async_trait]
+pub trait DiscussionSettingsRepository: Send + Sync {
+    async fn create(&self, settings: &DiscussionSettings) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<DiscussionSettings>>;
+    async fn update(&self, settings: &DiscussionSettings) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list_by_course(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<DiscussionSettings>>;
+    async fn get_by_lesson(
+        &self,
+        lesson_id: EntityId,
+    ) -> DomainResult<Option<DiscussionSettings>>;
 }
 
 /// Question Repository Port - standalone questions reusable across courses
