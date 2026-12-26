@@ -448,6 +448,29 @@ pub enum NotificationType {
     Announcement,
     Reminder,
     DeadlineReminder,
+    Reply,
+    DirectMessage,
+}
+
+/// Certificate status
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
+#[strum(serialize_all = "snake_case")]
+pub enum CertificateStatus {
+    Issued,
+    Revoked,
+    Expired,
 }
 
 /// File type

@@ -31,7 +31,8 @@ use domain::{
     EmployeeNumber, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
     Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus, Faculty,
     FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Group, GroupDiscussion,
-    GroupDiscussionPost, GroupMember, DiscussionSettings, Invoice, LearningMaterial, Lecturer,
+    GroupDiscussionPost, GroupMember, DiscussionSettings, Certificate,
+    CertificateTemplate, Invoice, LearningMaterial, Lecturer,
     LecturerCourseAssignment, Lesson, LessonProgress, LatePenalty, MaterialType, Money,
     Notification, NotificationType, Pagination, PasswordHash, Payment, PaymentMethod,
     PaymentStatus, Percentage, PhoneNumber, Program, ProgramType, Question, QuestionBank,
@@ -629,6 +630,19 @@ pub trait DiscussionSettingsRepository: Send + Sync {
         &self,
         lesson_id: EntityId,
     ) -> DomainResult<Option<DiscussionSettings>>;
+}
+
+/// Certificate Repository Port
+#[async_trait]
+pub trait CertificateRepository: Send + Sync {
+    async fn create(&self, certificate: &Certificate) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Certificate>>;
+    async fn update(&self, certificate: &Certificate) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self) -> DomainResult<Vec<Certificate>>;
+    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Certificate>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Certificate>>;
+    async fn get_by_number(&self, certificate_number: &str) -> DomainResult<Option<Certificate>>;
 }
 
 /// Question Repository Port - standalone questions reusable across courses

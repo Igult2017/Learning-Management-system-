@@ -17,6 +17,7 @@ pub mod finance;
 pub mod grades;
 pub mod group_discussion_management;
 pub mod lecturers;
+pub mod certificate;
 pub mod lessons;
 pub mod materials;
 pub mod modules;

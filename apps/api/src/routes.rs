@@ -878,3 +878,41 @@ pub fn group_management_routes() -> Router<AppState> {
             put(handlers::group_discussion_management::update_discussion_settings),
         )
 }
+
+/// Certificate Management routes
+pub fn certificate_routes() -> Router<AppState> {
+    Router::new()
+        .route("/certificates", get(handlers::certificate::list_certificates))
+        .route(
+            "/certificates",
+            post(handlers::certificate::create_certificate),
+        )
+        .route(
+            "/certificates/:id",
+            get(handlers::certificate::get_certificate),
+        )
+        .route(
+            "/certificates/:id/revoke",
+            post(handlers::certificate::revoke_certificate),
+        )
+        .route(
+            "/certificates/:id/reinstate",
+            post(handlers::certificate::reinstate_certificate),
+        )
+        .route(
+            "/certificates/student/:student_id",
+            get(handlers::certificate::list_student_certificates),
+        )
+        .route(
+            "/certificates/course/:course_id",
+            get(handlers::certificate::list_course_certificates),
+        )
+        .route(
+            "/certificates/number/:number",
+            get(handlers::certificate::get_certificate_by_number),
+        )
+        .route(
+            "/certificates/expire",
+            post(handlers::certificate::expire_expired_certificates),
+        )
+}

@@ -367,6 +367,15 @@ pub struct GroupDiscussionListParams {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CertificateListParams {
+    pub page: u32,
+    pub per_page: u32,
+    pub student_id: Option<EntityId>,
+    pub course_id: Option<EntityId>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct QuizAttemptFilters {
     pub search: Option<String>,
     pub status: Option<String>,

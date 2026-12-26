@@ -71,6 +71,7 @@ async fn build_app(settings: Settings) -> Router<AppState> {
         .nest("/question-bank", question_bank_routes())
         .nest("/question-management", question_management_routes())
         .nest("/group-management", group_management_routes())
+        .nest("/certificates", certificate_routes())
         .nest("/deadlines", deadline_routes())
         .nest("/calendar", calendar_routes())
         .nest("/grades", grade_routes())

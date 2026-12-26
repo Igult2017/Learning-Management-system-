@@ -76,6 +76,8 @@ pub struct AppState {
         Arc<dyn application::services::group_discussion::LatePenaltyService>,
     pub discussion_settings_service:
         Arc<dyn application::services::group_discussion::DiscussionSettingsService>,
+    pub certificate_service:
+        Arc<dyn application::services::certificate::CertificateService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -286,6 +288,13 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
     let discussion_settings_service = Arc::new(
         application::services::group_discussion::DiscussionSettingsServiceImpl,
     );
+    let certificate_service = Arc::new(
+        application::services::certificate::CertificateServiceImpl::new(
+            // We need a CertificateRepository - for now use a placeholder
+            // This will be wired to the actual repository implementation
+            unimplemented!("CertificateRepository not yet implemented"),
+        ),
+    );
 
     Ok(AppState {
         pool,
@@ -341,6 +350,7 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         group_discussion_service,
         late_penalty_service,
         discussion_settings_service,
+        certificate_service,
         question_service,
         question_library_service,
 
