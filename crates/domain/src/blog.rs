@@ -1,31 +1,11 @@
 //! Blog/CMS entities for institutional blog posts
 
+use crate::enums::BlogPostStatus;
 use crate::traits::{Entity, VersionedEntity};
 use crate::value_objects::EntityId;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use strum::{AsRefStr, Display, EnumIter, EnumString};
-
-/// Blog post status
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    Serialize,
-    Deserialize,
-    Display,
-    EnumIter,
-    EnumString,
-    AsRefStr,
-)]
-#[strum(serialize_all = "snake_case")]
-pub enum BlogPostStatus {
-    Draft,
-    Published,
-    Archived,
-}
 
 /// Blog post entity - institutional blog/CMS posts
 #[derive(Debug, Clone, Serialize, Deserialize)]

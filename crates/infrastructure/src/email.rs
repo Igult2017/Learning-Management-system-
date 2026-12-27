@@ -1,6 +1,7 @@
 //! Email Service Implementation
 
 use application::ports::*;
+use async_trait::async_trait;
 use domain::errors::{DomainError, DomainResult};
 use lettre::{
     message::{header, MultiPart, SinglePart},

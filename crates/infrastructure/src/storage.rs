@@ -1,6 +1,7 @@
 //! S3-Compatible File Storage Implementation
 
 use application::ports::*;
+use async_trait::async_trait;
 use aws_config::BehaviorVersion as ConfigBehaviorVersion;
 use aws_sdk_s3::{
     config::{BehaviorVersion, Credentials, Region},

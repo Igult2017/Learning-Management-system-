@@ -1,7 +1,7 @@
 //! Discussion Repository Implementation
 
-use crate::repositories::discussion::DiscussionRepository;
 use application::ports::*;
+use application::common::{PostListParams, PostSearchParams, ThreadListParams, ThreadSearchParams};
 use async_trait::async_trait;
 use domain::{
     entities::*,
@@ -292,22 +292,6 @@ impl DiscussionRepository for DiscussionRepositoryImpl {
         .await
         .map_err(|e| DomainError::Database(e.to_string()))?;
         self.get_thread(id).await.map(|opt| opt.unwrap())
-    }
-
-    async fn get_course_threads(
-        &self,
-        course_id: EntityId,
-        params: ThreadListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>> {
-        self.get_course_threads(course_id, params).await
-    }
-
-    async fn get_student_threads(
-        &self,
-        student_id: EntityId,
-        params: ThreadListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>> {
-        Ok(PaginatedResult::new(vec![], 0, Pagination::default()))
     }
 
     async fn get_thread_with_details(

@@ -5,6 +5,7 @@ pub mod cache;
 pub mod config;
 pub mod database;
 pub mod email;
+pub mod errors;
 #[cfg(feature = "embedded-db")]
 pub mod embedded_db;
 pub mod health;

@@ -1,6 +1,7 @@
 //! SMS Service Implementation
 
 use application::ports::*;
+use async_trait::async_trait;
 use domain::errors::{DomainError, DomainResult};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};

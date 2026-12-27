@@ -186,7 +186,7 @@ where
 }
 
 /// Pagination helper for SQL queries
-pub fn build_pagination_query(base_query: &str, pagination: &crate::Pagination) -> String {
+pub fn build_pagination_query(base_query: &str, pagination: &domain::Pagination) -> String {
     let offset = pagination.offset();
     let limit = pagination.limit();
     format!("{} LIMIT {} OFFSET {}", base_query, limit, offset)

@@ -17,6 +17,33 @@ pub struct InfrastructureConfig {
     pub s3_bucket: String,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct RedisConfig {
+    pub url: String,
+    pub max_connections: usize,
+    pub connection_timeout_seconds: u64,
+}
+
+#[derive(Debug, Clone)]
+pub struct DatabaseConfig {
+    pub url: String,
+    pub max_connections: u32,
+    pub min_connections: u32,
+    pub acquire_timeout_seconds: u64,
+    pub idle_timeout_seconds: u64,
+    pub max_lifetime_seconds: u64,
+}
+
+#[derive(Debug, Clone)]
+pub struct S3Config {
+    pub access_key: String,
+    pub secret_key: String,
+    pub region: String,
+    pub endpoint: String,
+    pub bucket: String,
+    pub use_path_style: bool,
+}
+
 impl InfrastructureConfig {
     pub fn from_env() -> DomainResult<Self> {
         Ok(Self {

@@ -1,6 +1,5 @@
 //! Examination Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     entities::*,
@@ -24,7 +23,7 @@ impl ExaminationRepositoryImpl {
 }
 
 #[async_trait]
-impl super::ExaminationRepository for ExaminationRepositoryImpl {
+impl application::ports::ExaminationRepository for ExaminationRepositoryImpl {
     async fn create(&self, exam: &Examination) -> DomainResult<()> {
         sqlx::query!(
             r#"
@@ -140,7 +139,7 @@ impl super::ExaminationRepository for ExaminationRepositoryImpl {
 
     async fn list(
         &self,
-        params: super::ExaminationListParams,
+        params: application::common::ExaminationListParams,
     ) -> DomainResult<domain::PaginatedResult<Examination>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;

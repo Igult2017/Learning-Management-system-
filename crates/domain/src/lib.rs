@@ -45,6 +45,7 @@ pub use enums::{
     ExportFormat, FacultyStatus, FeeType, FileType, GroupMemberRole, LatePenaltyType,
     ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, ReactionType,
     ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
+    LessonProgressStatus, MaterialType, NotificationType, PaymentMethod, PaymentStatus,
     CertificateStatus,
 };
 

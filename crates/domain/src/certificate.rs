@@ -1,17 +1,10 @@
 //! Certificate entities for course completion certificates
 
+use crate::enums::CertificateStatus;
 use crate::traits::{Entity, VersionedEntity};
 use crate::value_objects::EntityId;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-
-/// Certificate status
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum CertificateStatus {
-    Issued,
-    Revoked,
-    Expired,
-}
 
 /// Certificate entity - represents a certificate issued to a student
 #[derive(Debug, Clone, Serialize, Deserialize)]

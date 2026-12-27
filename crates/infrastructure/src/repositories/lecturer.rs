@@ -1,4 +1,4 @@
-use crate::repositories::LecturerRepository;
+use application::ports::LecturerRepository;
 use async_trait::async_trait;
 use domain::{
     entities::{Lecturer, OfficeHours},
@@ -159,8 +159,8 @@ impl LecturerRepository for LecturerRepositoryImpl {
 
     async fn list(
         &self,
-        params: crate::common::LecturerListParams,
-    ) -> DomainResult<crate::common::PaginatedResult<Lecturer>> {
+        params: application::common::LecturerListParams,
+    ) -> DomainResult<domain::PaginatedResult<Lecturer>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
 
@@ -225,7 +225,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         .fetch_one(&*self.pool)
         .await?;
 
-        Ok(crate::common::PaginatedResult::new(
+        Ok(domain::PaginatedResult::new(
             items,
             total as u64,
             params.pagination,

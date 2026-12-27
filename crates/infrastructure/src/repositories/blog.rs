@@ -1,10 +1,11 @@
 //! Blog Repository Implementation
 
-use crate::database::Pagination;
+use application::common::BlogListParams;
 use async_trait::async_trait;
 use domain::{
     enums::BlogPostStatus,
-    value_objects::EntityId,
+    errors::{DomainError, DomainResult},
+    value_objects::{EntityId, PaginatedResult},
     BlogPost, BlogPostStatus,
 };
 use sqlx::PgPool;
@@ -21,7 +22,7 @@ impl BlogRepositoryImpl {
 }
 
 #[async_trait]
-impl super::BlogRepository for BlogRepositoryImpl {
+impl application::ports::BlogRepository for BlogRepositoryImpl {
     async fn create(&self, post: &BlogPost) -> DomainResult<()> {
         sqlx::query!(
             r#"

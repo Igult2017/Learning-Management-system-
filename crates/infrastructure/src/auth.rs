@@ -528,8 +528,8 @@ impl ExtensionLockService {
 /// AuthService Implementation
 pub struct AuthServiceImpl {
     user_repo: Arc<dyn UserRepository>,
-    jwt_service: Arc<dyn JwtService>,
-    password_service: Arc<dyn PasswordService>,
+    jwt_service: Arc<dyn JwtServiceTrait>,
+    password_service: Arc<dyn PasswordServiceTrait>,
     token_store: Arc<dyn TokenStore>,
     password_reset_store: Arc<dyn PasswordResetStore>,
     email_verification_store: Arc<dyn EmailVerificationStore>,
@@ -541,8 +541,8 @@ pub struct AuthServiceImpl {
 impl AuthServiceImpl {
     pub fn new(
         user_repo: Arc<dyn UserRepository>,
-        jwt_service: Arc<dyn JwtService>,
-        password_service: Arc<dyn PasswordService>,
+        jwt_service: Arc<dyn JwtServiceTrait>,
+        password_service: Arc<dyn PasswordServiceTrait>,
         token_store: Arc<dyn TokenStore>,
         password_reset_store: Arc<dyn PasswordResetStore>,
         email_verification_store: Arc<dyn EmailVerificationStore>,

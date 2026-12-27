@@ -1,9 +1,9 @@
 //! Certificate Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     enums::CertificateStatus,
+    errors::{DomainError, DomainResult},
     value_objects::EntityId,
     Certificate, CertificateStatus,
 };
@@ -21,7 +21,7 @@ impl CertificateRepositoryImpl {
 }
 
 #[async_trait]
-impl super::CertificateRepository for CertificateRepositoryImpl {
+impl application::ports::CertificateRepository for CertificateRepositoryImpl {
     async fn create(&self, certificate: &Certificate) -> DomainResult<()> {
         sqlx::query!(
             r#"

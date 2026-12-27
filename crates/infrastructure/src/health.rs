@@ -3,6 +3,7 @@
 use crate::cache::RedisCache;
 use crate::database::DatabaseStats;
 use application::ports::*;
+use async_trait::async_trait;
 use sqlx::PgPool;
 use std::sync::Arc;
 use std::time::Instant;

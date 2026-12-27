@@ -1,6 +1,5 @@
 //! User Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     entities::*,
@@ -23,7 +22,7 @@ impl UserRepositoryImpl {
 }
 
 #[async_trait]
-impl super::UserRepository for UserRepositoryImpl {
+impl application::ports::UserRepository for UserRepositoryImpl {
     async fn create(&self, user: &User) -> DomainResult<()> {
         sqlx::query!(
             r#"
@@ -121,7 +120,7 @@ impl super::UserRepository for UserRepositoryImpl {
 
     async fn list(
         &self,
-        params: super::UserListParams,
+        params: application::common::UserListParams,
     ) -> DomainResult<domain::PaginatedResult<User>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;

@@ -1,6 +1,5 @@
 //! Course Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     entities::*,
@@ -23,7 +22,7 @@ impl CourseRepositoryImpl {
 }
 
 #[async_trait]
-impl super::CourseRepository for CourseRepositoryImpl {
+impl application::ports::CourseRepository for CourseRepositoryImpl {
     async fn create(&self, course: &Course) -> DomainResult<()> {
         sqlx::query!(
             r#"
@@ -116,7 +115,7 @@ impl super::CourseRepository for CourseRepositoryImpl {
 
     async fn list(
         &self,
-        params: super::CourseListParams,
+        params: application::common::CourseListParams,
     ) -> DomainResult<domain::PaginatedResult<Course>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;

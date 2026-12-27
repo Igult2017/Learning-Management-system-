@@ -1,6 +1,5 @@
 //! Student Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     entities::*,
@@ -23,7 +22,7 @@ impl StudentRepositoryImpl {
 }
 
 #[async_trait]
-impl super::StudentRepository for StudentRepositoryImpl {
+impl application::ports::StudentRepository for StudentRepositoryImpl {
     async fn create(&self, student: &Student) -> DomainResult<()> {
         sqlx::query!(
             r#"
@@ -135,7 +134,7 @@ impl super::StudentRepository for StudentRepositoryImpl {
 
     async fn list(
         &self,
-        params: super::StudentListParams,
+        params: application::common::StudentListParams,
     ) -> DomainResult<domain::PaginatedResult<Student>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;

@@ -1,13 +1,12 @@
 //! Assignment Repository Implementation
 
-use crate::database::Pagination;
 use async_trait::async_trait;
 use domain::{
     entities::*,
     enums::*,
     errors::{DomainError, DomainResult},
     value_objects::*,
-    EntityId,
+    EntityId, Pagination,
 };
 use sqlx::PgPool;
 
@@ -23,7 +22,7 @@ impl AssignmentRepositoryImpl {
 }
 
 #[async_trait]
-impl super::AssignmentRepository for AssignmentRepositoryImpl {
+impl application::ports::AssignmentRepository for AssignmentRepositoryImpl {
     async fn create(&self, assignment: &Assignment) -> DomainResult<()> {
         sqlx::query!(
             r#"
@@ -143,7 +142,7 @@ impl super::AssignmentRepository for AssignmentRepositoryImpl {
 
     async fn list(
         &self,
-        params: super::AssignmentListParams,
+        params: application::common::AssignmentListParams,
     ) -> DomainResult<domain::PaginatedResult<Assignment>> {
         let offset = params.pagination.offset() as i64;
         let limit = params.pagination.limit() as i64;
