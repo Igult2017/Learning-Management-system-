@@ -8,8 +8,9 @@ use domain::{
     value_objects::*,
     EntityId,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use std::collections::HashMap;
+use ulid::Ulid;
 
 /// Examination Repository Implementation
 pub struct ExaminationRepositoryImpl {
@@ -141,8 +142,8 @@ impl application::ports::ExaminationRepository for ExaminationRepositoryImpl {
         &self,
         params: application::common::ExaminationListParams,
     ) -> DomainResult<domain::PaginatedResult<Examination>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
@@ -154,32 +155,9 @@ impl application::ports::ExaminationRepository for ExaminationRepositoryImpl {
         let mut conditions = Vec::new();
         let mut param_count = 0;
 
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!(
-                "(title ILIKE ${} OR description ILIKE ${})",
-                param_count, param_count
-            ));
-        }
-        if let Some(course_id) = &params.filters.course_id {
+        if let Some(course_id) = &params.course_id {
             param_count += 1;
             conditions.push(format!("course_id = ${}", param_count));
-        }
-        if let Some(lecturer_id) = &params.filters.lecturer_id {
-            param_count += 1;
-            conditions.push(format!("lecturer_id = ${}", param_count));
-        }
-        if let Some(status) = &params.filters.status {
-            param_count += 1;
-            conditions.push(format!("status = ${}", param_count));
-        }
-        if let Some(from_date) = &params.filters.from_date {
-            param_count += 1;
-            conditions.push(format!("created_at >= ${}", param_count));
-        }
-        if let Some(to_date) = &params.filters.to_date {
-            param_count += 1;
-            conditions.push(format!("created_at <= ${}", param_count));
         }
 
         if !conditions.is_empty() {
@@ -208,7 +186,8 @@ impl application::ports::ExaminationRepository for ExaminationRepositoryImpl {
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -333,13 +312,13 @@ fn map_row_to_examination(row: sqlx::postgres::PgRow) -> Examination {
         serde_json::from_value(additional_time).unwrap_or_default();
 
     Examination {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(
+        course_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("course_id").into_bytes(),
         )),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+        lecturer_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
         )),
         title: row.get("title"),
@@ -369,10 +348,10 @@ fn map_row_to_question(row: sqlx::postgres::PgRow) -> ExaminationQuestion {
     let options: serde_json::Value = row.get("options");
 
     ExaminationQuestion {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        examination_id: EntityId::from(uuid::Uuid::from_bytes(
+        examination_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("examination_id").into_bytes(),
         )),
         question_text: row.get("question_text"),

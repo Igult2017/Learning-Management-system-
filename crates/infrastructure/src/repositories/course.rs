@@ -9,7 +9,8 @@ use domain::{
     EntityId,
 };
 use domain::value_objects::Grade;
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// Course Repository Implementation
 pub struct CourseRepositoryImpl {
@@ -118,8 +119,8 @@ impl application::ports::CourseRepository for CourseRepositoryImpl {
         &self,
         params: application::common::CourseListParams,
     ) -> DomainResult<domain::PaginatedResult<Course>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
@@ -131,39 +132,12 @@ impl application::ports::CourseRepository for CourseRepositoryImpl {
         let mut conditions = Vec::new();
         let mut param_count = 0;
 
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!(
-                "(name ILIKE ${} OR code ILIKE ${} OR description ILIKE ${})",
-                param_count, param_count, param_count
-            ));
-        }
-        if let Some(program_id) = &params.filters.program_id {
-            param_count += 1;
-            conditions.push(format!("program_id = ${}", param_count));
-        }
-        if let Some(department_id) = &params.filters.department_id {
+        if let Some(department_id) = &params.department_id {
             param_count += 1;
             conditions.push(format!(
                 "program_id IN (SELECT id FROM programs WHERE department_id = ${})",
                 param_count
             ));
-        }
-        if let Some(status) = &params.filters.status {
-            param_count += 1;
-            conditions.push(format!("status = ${}", param_count));
-        }
-        if let Some(course_type) = &params.filters.course_type {
-            param_count += 1;
-            conditions.push(format!("course_type = ${}", param_count));
-        }
-        if let Some(level) = &params.filters.level {
-            param_count += 1;
-            conditions.push(format!("level = ${}", param_count));
-        }
-        if let Some(is_active) = &params.filters.is_active {
-            param_count += 1;
-            conditions.push(format!("is_active = ${}", param_count));
         }
 
         if !conditions.is_empty() {
@@ -178,21 +152,21 @@ impl application::ports::CourseRepository for CourseRepositoryImpl {
 
         let items: Vec<Course> = rows.into_iter().map(map_row_to_course).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM courses {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&self.pool)
-        .await?;
+        let count_query = if conditions.is_empty() {
+            "SELECT COUNT(*) FROM courses".to_string()
+        } else {
+            format!("SELECT COUNT(*) FROM courses WHERE {}", conditions.join(" AND "))
+        };
+
+        let total = sqlx::query_scalar::<_, i64>(&count_query)
+            .fetch_one(&self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -274,10 +248,10 @@ impl CourseRepositoryImpl {
         Ok(rows
             .into_iter()
             .map(|row| CoursePrerequisite {
-                course_id: EntityId::from(uuid::Uuid::from_bytes(
+                course_id: EntityId::from(Ulid::from_bytes(
                     row.get::<uuid::Uuid, _>("course_id").into_bytes(),
                 )),
-                prerequisite_id: EntityId::from(uuid::Uuid::from_bytes(
+                prerequisite_id: EntityId::from(Ulid::from_bytes(
                     row.get::<uuid::Uuid, _>("prerequisite_id").into_bytes(),
                 )),
                 is_mandatory: row.get("is_mandatory"),
@@ -312,10 +286,10 @@ impl CourseRepositoryImpl {
 
 fn map_row_to_course(row: sqlx::postgres::PgRow) -> Course {
     Course {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        program_id: EntityId::from(uuid::Uuid::from_bytes(
+        program_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("program_id").into_bytes(),
         )),
         code: CourseCode::new(row.get("code")).unwrap(),
@@ -327,7 +301,7 @@ fn map_row_to_course(row: sqlx::postgres::PgRow) -> Course {
         prerequisites: row
             .get::<Vec<uuid::Uuid>, _>("prerequisites")
             .into_iter()
-            .map(EntityId::from)
+            .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes())))
             .collect(),
         objectives: row.get("objectives"),
         learning_outcomes: row.get("learning_outcomes"),
@@ -341,10 +315,10 @@ fn map_row_to_course(row: sqlx::postgres::PgRow) -> Course {
 
 fn map_row_to_module(row: sqlx::postgres::PgRow) -> CourseModule {
     CourseModule {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(
+        course_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("course_id").into_bytes(),
         )),
         title: row.get("title"),
@@ -359,16 +333,16 @@ fn map_row_to_module(row: sqlx::postgres::PgRow) -> CourseModule {
 
 fn map_row_to_lecturer_course_assignment(row: sqlx::postgres::PgRow) -> LecturerCourseAssignment {
     LecturerCourseAssignment {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+        lecturer_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
         )),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(
+        course_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("course_id").into_bytes(),
         )),
-        semester_id: EntityId::from(uuid::Uuid::from_bytes(
+        semester_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("semester_id").into_bytes(),
         )),
         role: row.get("role"),

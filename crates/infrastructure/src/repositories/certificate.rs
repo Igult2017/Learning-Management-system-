@@ -7,7 +7,8 @@ use domain::{
     value_objects::EntityId,
     Certificate,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// Certificate Repository Implementation
 pub struct CertificateRepositoryImpl {
@@ -150,15 +151,15 @@ impl application::ports::CertificateRepository for CertificateRepositoryImpl {
 
 fn map_row_to_certificate(row: sqlx::postgres::PgRow) -> Certificate {
     Certificate {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        student_id: EntityId::from(uuid::Uuid::from_bytes(
+        student_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("student_id").into_bytes(),
         )),
         course_id: row
             .get::<Option<uuid::Uuid>, _>("course_id")
-            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
+            .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
         certificate_number: row.get("certificate_number"),
         title: row.get("title"),
         description: row.get("description"),

@@ -8,7 +8,8 @@ use domain::{
     value_objects::{EntityId, PaginatedResult},
     BlogPost, BlogPostStatus,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// Blog Repository Implementation
 pub struct BlogRepositoryImpl {
@@ -105,8 +106,8 @@ impl application::ports::BlogRepository for BlogRepositoryImpl {
     }
 
     async fn list(&self, params: BlogListParams) -> DomainResult<PaginatedResult<BlogPost>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
@@ -146,21 +147,21 @@ impl application::ports::BlogRepository for BlogRepositoryImpl {
 
         let items: Vec<BlogPost> = rows.into_iter().map(map_row_to_blog_post).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM blog_posts {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&self.pool)
-        .await?;
+        let count_query = if conditions.is_empty() {
+            "SELECT COUNT(*) FROM blog_posts".to_string()
+        } else {
+            format!("SELECT COUNT(*) FROM blog_posts WHERE {}", conditions.join(" AND "))
+        };
+
+        let total = sqlx::query_scalar::<_, i64>(&count_query)
+            .fetch_one(&self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -178,10 +179,10 @@ impl application::ports::BlogRepository for BlogRepositoryImpl {
 
 fn map_row_to_blog_post(row: sqlx::postgres::PgRow) -> BlogPost {
     BlogPost {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        author_id: EntityId::from(uuid::Uuid::from_bytes(
+        author_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("author_id").into_bytes(),
         )),
         title: row.get("title"),

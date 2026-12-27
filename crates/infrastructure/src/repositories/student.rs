@@ -167,16 +167,15 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
 
         let items: Vec<Student> = rows.into_iter().map(map_row_to_student).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM students {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&self.pool)
-        .await?;
+        let count_query = if conditions.is_empty() {
+            "SELECT COUNT(*) FROM students".to_string()
+        } else {
+            format!("SELECT COUNT(*) FROM students WHERE {}", conditions.join(" AND "))
+        };
+
+        let total = sqlx::query_scalar::<_, i64>(&count_query)
+            .fetch_one(&self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,

@@ -6,8 +6,9 @@ use domain::{
     errors::{DomainError, DomainResult},
     value_objects::{Email, EmployeeNumber, EntityId, PhoneNumber},
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use std::sync::Arc;
+use ulid::Ulid;
 
 #[derive(Clone)]
 pub struct LecturerRepositoryImpl {
@@ -27,7 +28,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
             r#"
             INSERT INTO lecturers (
                 id, user_id, employee_number, academic_title, department_id, employment_status,
-                hire_date, office_hours, created_at, updated_at
+                hire_date, office_hours, created_at, updated_at, version
             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             "#,
             lecturer.id.0 as uuid::Uuid,
@@ -50,7 +51,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let row = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE id = $1
             "#,
             id.0 as uuid::Uuid
@@ -59,16 +60,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         .await?;
 
         Ok(row.map(|r| Lecturer {
-            id: EntityId::from(r.id),
-            user_id: EntityId::from(r.user_id),
-            employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+            id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+            user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+            employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
             academic_title: r.academic_title,
-            department_id: EntityId::from(r.department_id),
+            department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
             employment_status: r.employment_status,
             hire_date: r.hire_date,
             office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
             created_at: r.created_at,
             updated_at: r.updated_at,
+            version: r.version,
         }))
     }
 
@@ -76,7 +78,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let row = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE user_id = $1
             "#,
             user_id.0 as uuid::Uuid
@@ -85,16 +87,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         .await?;
 
         Ok(row.map(|r| Lecturer {
-            id: EntityId::from(r.id),
-            user_id: EntityId::from(r.user_id),
-            employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+            id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+            user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+            employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
             academic_title: r.academic_title,
-            department_id: EntityId::from(r.department_id),
+            department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
             employment_status: r.employment_status,
             hire_date: r.hire_date,
             office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
             created_at: r.created_at,
             updated_at: r.updated_at,
+            version: r.version,
         }))
     }
 
@@ -105,7 +108,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let row = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE employee_number = $1
             "#,
             employee_number.as_str()
@@ -114,16 +117,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         .await?;
 
         Ok(row.map(|r| Lecturer {
-            id: EntityId::from(r.id),
-            user_id: EntityId::from(r.user_id),
-            employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+            id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+            user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+            employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
             academic_title: r.academic_title,
-            department_id: EntityId::from(r.department_id),
+            department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
             employment_status: r.employment_status,
             hire_date: r.hire_date,
             office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
             created_at: r.created_at,
             updated_at: r.updated_at,
+            version: r.version,
         }))
     }
 
@@ -161,74 +165,63 @@ impl LecturerRepository for LecturerRepositoryImpl {
         &self,
         params: application::common::LecturerListParams,
     ) -> DomainResult<domain::PaginatedResult<Lecturer>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
-        let mut query = String::from(
+        let query = String::from(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version, version
             FROM lecturers
+            ORDER BY created_at DESC
+            LIMIT $1 OFFSET $2
             "#,
         );
 
-        let mut conditions = Vec::new();
-        let mut param_count = 0;
-
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!("(user_id IN (SELECT id FROM users WHERE first_name ILIKE ${} OR last_name ILIKE ${} OR email ILIKE ${}))", param_count, param_count, param_count));
-        }
-        if let Some(department_id) = &params.filters.department_id {
-            param_count += 1;
-            conditions.push(format!("department_id = ${}", param_count));
-        }
-        if let Some(employment_status) = &params.filters.employment_status {
-            param_count += 1;
-            conditions.push(format!("employment_status = ${}", param_count));
-        }
-
-        if !conditions.is_empty() {
-            query.push_str(" WHERE ");
-            query.push_str(&conditions.join(" AND "));
-        }
-
-        query.push_str(" ORDER BY created_at DESC");
-        query.push_str(&format!(" LIMIT {} OFFSET {}", limit, offset));
-
-        let rows = sqlx::query(&query).fetch_all(&*self.pool).await?;
+        let rows = sqlx::query(&query)
+            .bind(limit as i64)
+            .bind(offset as i64)
+            .fetch_all(&*self.pool)
+            .await?;
 
         let items: Vec<Lecturer> = rows
             .into_iter()
             .map(|r| Lecturer {
-                id: EntityId::from(r.id),
-                user_id: EntityId::from(r.user_id),
-                employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
-                academic_title: r.academic_title,
-                department_id: EntityId::from(r.department_id),
-                employment_status: r.employment_status,
-                hire_date: r.hire_date,
-                office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
-                created_at: r.created_at,
-                updated_at: r.updated_at,
+                id: EntityId::from(Ulid::from_bytes(
+                    r.get::<uuid::Uuid, _>("id").into_bytes(),
+                )),
+                user_id: EntityId::from(Ulid::from_bytes(
+                    r.get::<uuid::Uuid, _>("user_id").into_bytes(),
+                )),
+                employee_number: EmployeeNumber::new(
+                    r.get::<String, _>("employee_number"),
+                )
+                .unwrap(),
+                academic_title: r.get::<Option<String>, _>("academic_title"),
+                department_id: r
+                    .get::<Option<uuid::Uuid>, _>("department_id")
+                    .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
+                employment_status: r.get::<String, _>("employment_status"),
+                hire_date: r.get("hire_date"),
+                office_hours: serde_json::from_value(
+                    r.get::<serde_json::Value, _>("office_hours"),
+                )
+                .unwrap_or_default(),
+                created_at: r.get("created_at"),
+                updated_at: r.get("updated_at"),
+                version: r.get::<i64, _>("version"),
             })
             .collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM lecturers {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&*self.pool)
-        .await?;
+        let total = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM lecturers")
+            .fetch_one(&*self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -236,7 +229,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let rows = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE department_id = $1
             "#,
             department_id.0 as uuid::Uuid
@@ -247,16 +240,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         Ok(rows
             .into_iter()
             .map(|r| Lecturer {
-                id: EntityId::from(r.id),
-                user_id: EntityId::from(r.user_id),
-                employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+                id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+                user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+                employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
                 academic_title: r.academic_title,
-                department_id: EntityId::from(r.department_id),
+                department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
                 employment_status: r.employment_status,
                 hire_date: r.hire_date,
                 office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
                 created_at: r.created_at,
                 updated_at: r.updated_at,
+            version: r.version,
             })
             .collect())
     }
@@ -268,7 +262,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let rows = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE employment_status = $1
             "#,
             status as EmploymentStatus
@@ -279,16 +273,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         Ok(rows
             .into_iter()
             .map(|r| Lecturer {
-                id: EntityId::from(r.id),
-                user_id: EntityId::from(r.user_id),
-                employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+                id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+                user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+                employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
                 academic_title: r.academic_title,
-                department_id: EntityId::from(r.department_id),
+                department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
                 employment_status: r.employment_status,
                 hire_date: r.hire_date,
                 office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
                 created_at: r.created_at,
                 updated_at: r.updated_at,
+            version: r.version,
             })
             .collect())
     }
@@ -297,7 +292,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let rows = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE academic_title = $1
             "#,
             title as AcademicTitle
@@ -308,16 +303,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         Ok(rows
             .into_iter()
             .map(|r| Lecturer {
-                id: EntityId::from(r.id),
-                user_id: EntityId::from(r.user_id),
-                employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+                id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+                user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+                employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
                 academic_title: r.academic_title,
-                department_id: EntityId::from(r.department_id),
+                department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
                 employment_status: r.employment_status,
                 hire_date: r.hire_date,
                 office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
                 created_at: r.created_at,
                 updated_at: r.updated_at,
+            version: r.version,
             })
             .collect())
     }
@@ -330,7 +326,7 @@ impl LecturerRepository for LecturerRepositoryImpl {
         let rows = sqlx::query!(
             r#"
             SELECT id, user_id, employee_number, academic_title, department_id, employment_status,
-                   hire_date, office_hours, created_at, updated_at
+                   hire_date, office_hours, created_at, updated_at, version
             FROM lecturers WHERE hire_date BETWEEN $1 AND $2
             "#,
             start,
@@ -342,16 +338,17 @@ impl LecturerRepository for LecturerRepositoryImpl {
         Ok(rows
             .into_iter()
             .map(|r| Lecturer {
-                id: EntityId::from(r.id),
-                user_id: EntityId::from(r.user_id),
-                employee_number: EmployeeNumber::new(&r.employee_number).unwrap(),
+                id: EntityId::from(Ulid::from_bytes(r.id.into_bytes())),
+                user_id: EntityId::from(Ulid::from_bytes(r.user_id.into_bytes())),
+                employee_number: EmployeeNumber::new(r.employee_number).unwrap(),
                 academic_title: r.academic_title,
-                department_id: EntityId::from(r.department_id),
+                department_id: r.department_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
                 employment_status: r.employment_status,
                 hire_date: r.hire_date,
                 office_hours: serde_json::from_value(r.office_hours).unwrap_or_default(),
                 created_at: r.created_at,
                 updated_at: r.updated_at,
+            version: r.version,
             })
             .collect())
     }

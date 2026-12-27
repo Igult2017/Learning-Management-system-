@@ -8,7 +8,8 @@ use domain::{
     value_objects::*,
     EntityId, Pagination,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// Assignment Repository Implementation
 pub struct AssignmentRepositoryImpl {
@@ -144,8 +145,8 @@ impl application::ports::AssignmentRepository for AssignmentRepositoryImpl {
         &self,
         params: application::common::AssignmentListParams,
     ) -> DomainResult<domain::PaginatedResult<Assignment>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
@@ -157,32 +158,9 @@ impl application::ports::AssignmentRepository for AssignmentRepositoryImpl {
         let mut conditions = Vec::new();
         let mut param_count = 0;
 
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!(
-                "(title ILIKE ${} OR description ILIKE ${})",
-                param_count, param_count
-            ));
-        }
-        if let Some(course_id) = &params.filters.course_id {
+        if let Some(course_id) = &params.course_id {
             param_count += 1;
             conditions.push(format!("course_id = ${}", param_count));
-        }
-        if let Some(lecturer_id) = &params.filters.lecturer_id {
-            param_count += 1;
-            conditions.push(format!("lecturer_id = ${}", param_count));
-        }
-        if let Some(status) = &params.filters.status {
-            param_count += 1;
-            conditions.push(format!("status = ${}", param_count));
-        }
-        if let Some(from_date) = &params.filters.from_date {
-            param_count += 1;
-            conditions.push(format!("created_at >= ${}", param_count));
-        }
-        if let Some(to_date) = &params.filters.to_date {
-            param_count += 1;
-            conditions.push(format!("created_at <= ${}", param_count));
         }
 
         if !conditions.is_empty() {
@@ -197,21 +175,21 @@ impl application::ports::AssignmentRepository for AssignmentRepositoryImpl {
 
         let items: Vec<Assignment> = rows.into_iter().map(map_row_to_assignment).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM assignments {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&self.pool)
-        .await?;
+        let count_query = if conditions.is_empty() {
+            "SELECT COUNT(*) FROM assignments".to_string()
+        } else {
+            format!("SELECT COUNT(*) FROM assignments WHERE {}", conditions.join(" AND "))
+        };
+
+        let total = sqlx::query_scalar::<_, i64>(&count_query)
+            .fetch_one(&self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -295,13 +273,13 @@ impl AssignmentRepositoryImpl {
 
 fn map_row_to_assignment(row: sqlx::postgres::PgRow) -> Assignment {
     Assignment {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        course_id: EntityId::from(uuid::Uuid::from_bytes(
+        course_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("course_id").into_bytes(),
         )),
-        lecturer_id: EntityId::from(uuid::Uuid::from_bytes(
+        lecturer_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("lecturer_id").into_bytes(),
         )),
         title: row.get("title"),
@@ -332,17 +310,17 @@ fn map_row_to_assignment(row: sqlx::postgres::PgRow) -> Assignment {
 
 fn map_row_to_attachment(row: sqlx::postgres::PgRow) -> AssignmentAttachment {
     AssignmentAttachment {
-        id: EntityId::from(uuid::Uuid::from_bytes(
+        id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("id").into_bytes(),
         )),
-        assignment_id: EntityId::from(uuid::Uuid::from_bytes(
+        assignment_id: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("assignment_id").into_bytes(),
         )),
         file_name: row.get("file_name"),
         file_url: row.get("file_url"),
         file_size: row.get::<i64, _>("file_size") as u64,
         mime_type: row.get("mime_type"),
-        uploaded_by: EntityId::from(uuid::Uuid::from_bytes(
+        uploaded_by: EntityId::from(Ulid::from_bytes(
             row.get::<uuid::Uuid, _>("uploaded_by").into_bytes(),
         )),
         created_at: row.get("created_at"),
