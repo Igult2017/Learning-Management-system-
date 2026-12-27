@@ -5,7 +5,7 @@ use domain::{
     enums::CertificateStatus,
     errors::{DomainError, DomainResult},
     value_objects::EntityId,
-    Certificate, CertificateStatus,
+    Certificate,
 };
 use sqlx::PgPool;
 

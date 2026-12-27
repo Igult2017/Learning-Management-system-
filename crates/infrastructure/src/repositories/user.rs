@@ -8,7 +8,8 @@ use domain::{
     value_objects::*,
     EntityId,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// User Repository Implementation
 pub struct UserRepositoryImpl {
@@ -122,12 +123,12 @@ impl application::ports::UserRepository for UserRepositoryImpl {
         &self,
         params: application::common::UserListParams,
     ) -> DomainResult<domain::PaginatedResult<User>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
-            SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at
+            SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at, version
             FROM users
             "#,
         );
@@ -135,25 +136,7 @@ impl application::ports::UserRepository for UserRepositoryImpl {
         let mut conditions = Vec::new();
         let mut param_count = 0;
 
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!(
-                "(first_name ILIKE ${} OR last_name ILIKE ${} OR email ILIKE ${})",
-                param_count, param_count, param_count
-            ));
-        }
-        if let Some(role) = &params.filters.role {
-            param_count += 1;
-            conditions.push(format!("role = ${}", param_count));
-        }
-        if let Some(status) = &params.filters.status {
-            param_count += 1;
-            conditions.push(format!("status = ${}", param_count));
-        }
-        if let Some(email_verified) = &params.filters.email_verified {
-            param_count += 1;
-            conditions.push(format!("email_verified = ${}", param_count));
-        }
+        // UserListParams carries no filters; all users are returned (paginated).
 
         if !conditions.is_empty() {
             query.push_str(" WHERE ");
@@ -167,21 +150,15 @@ impl application::ports::UserRepository for UserRepositoryImpl {
 
         let items: Vec<User> = rows.into_iter().map(map_row_to_user).collect();
 
-        let total = sqlx::query_scalar::<_, i64>(&format!(
-            "SELECT COUNT(*) FROM users {}",
-            if conditions.is_empty() {
-                ""
-            } else {
-                &format!("WHERE {}", conditions.join(" AND "))
-            }
-        ))
-        .fetch_one(&self.pool)
-        .await?;
+        let total = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM users")
+            .fetch_one(&self.pool)
+            .await?;
 
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -209,9 +186,7 @@ impl application::ports::UserRepository for UserRepositoryImpl {
 
 fn map_row_to_user(row: sqlx::postgres::PgRow) -> User {
     User {
-        id: EntityId::from(uuid::Uuid::from_bytes(
-            row.get::<uuid::Uuid, _>("id").into_bytes(),
-        )),
+        id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
         email: Email::new(row.get("email")).unwrap(),
         password_hash: PasswordHash::new(row.get("password_hash")).unwrap(),
         first_name: row.get("first_name"),
@@ -228,5 +203,6 @@ fn map_row_to_user(row: sqlx::postgres::PgRow) -> User {
         locked_until: row.get("locked_until"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
+        version: row.get("version"),
     }
 }

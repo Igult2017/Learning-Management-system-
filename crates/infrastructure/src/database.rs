@@ -67,7 +67,7 @@ pub async fn init_pool(config: &DatabaseConfig) -> anyhow::Result<PgPool> {
 /// Run database migrations
 pub async fn run_migrations(pool: &PgPool) -> Result<(), sqlx::Error> {
     info!("Running database migrations...");
-    sqlx::migrate!("./crates/infrastructure/migrations")
+    sqlx::migrate!("./migrations")
         .run(pool)
         .await?;
     info!("Database migrations completed successfully");

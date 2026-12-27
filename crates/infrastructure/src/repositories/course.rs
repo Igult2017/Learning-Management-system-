@@ -8,6 +8,7 @@ use domain::{
     value_objects::*,
     EntityId,
 };
+use domain::value_objects::Grade;
 use sqlx::PgPool;
 
 /// Course Repository Implementation

@@ -168,12 +168,11 @@ impl SmsServiceImpl {
 
 #[async_trait]
 impl SmsService for SmsServiceImpl {
-    async fn send_sms(&self, to: &str, message: &str) -> DomainResult<()> {
-        self.send_sms(to, message).await
-    }
-
-    async fn send_bulk_sms(&self, recipients: &[SmsRecipient], message: &str) -> DomainResult<()> {
-        self.send_bulk_sms(recipients, message).await
+    async fn send_bulk(&self, recipients: &[(String, String)], message: &str) -> DomainResult<()> {
+        for (to, _) in recipients {
+            self.send_sms(to, message).await?;
+        }
+        Ok(())
     }
 }
 

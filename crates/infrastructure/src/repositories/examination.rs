@@ -367,7 +367,6 @@ fn map_row_to_examination(row: sqlx::postgres::PgRow) -> Examination {
 
 fn map_row_to_question(row: sqlx::postgres::PgRow) -> ExaminationQuestion {
     let options: serde_json::Value = row.get("options");
-    let options_vec: Vec<QuestionOption> = serde_json::from_value(options).unwrap_or_default();
 
     ExaminationQuestion {
         id: EntityId::from(uuid::Uuid::from_bytes(
@@ -378,7 +377,7 @@ fn map_row_to_question(row: sqlx::postgres::PgRow) -> ExaminationQuestion {
         )),
         question_text: row.get("question_text"),
         question_type: row.get("question_type"),
-        options: options_vec,
+        options: Some(options),
         correct_answer: row.get("correct_answer"),
         points: row.get::<i16, _>("points") as u16,
         order: row.get::<i16, _>("order_index") as u16,
@@ -388,5 +387,3 @@ fn map_row_to_question(row: sqlx::postgres::PgRow) -> ExaminationQuestion {
         updated_at: row.get("updated_at"),
     }
 }
-
-use std::collections::HashMap;

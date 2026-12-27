@@ -8,7 +8,8 @@ use domain::{
     value_objects::*,
     EntityId,
 };
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
+use ulid::Ulid;
 
 /// Student Repository Implementation
 pub struct StudentRepositoryImpl {
@@ -136,12 +137,12 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
         &self,
         params: application::common::StudentListParams,
     ) -> DomainResult<domain::PaginatedResult<Student>> {
-        let offset = params.pagination.offset() as i64;
-        let limit = params.pagination.limit() as i64;
+        let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
+        let limit = params.per_page as i64;
 
         let mut query = String::from(
             r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
+            SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at
             FROM students
             "#,
         );
@@ -149,32 +150,9 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
         let mut conditions = Vec::new();
         let mut param_count = 0;
 
-        if let Some(search) = &params.filters.search {
-            param_count += 1;
-            conditions.push(format!("(registration_number ILIKE ${} OR (SELECT first_name || ' ' || last_name FROM users WHERE id = students.user_id) ILIKE ${})", param_count, param_count));
-        }
-        if let Some(program_id) = &params.filters.program_id {
+        if let Some(program_id) = &params.program_id {
             param_count += 1;
             conditions.push(format!("program_id = ${}", param_count));
-        }
-        if let Some(department_id) = &params.filters.department_id {
-            param_count += 1;
-            conditions.push(format!("department_id = ${}", param_count));
-        }
-        if let Some(status) = &params.filters.status {
-            param_count += 1;
-            conditions.push(format!("current_status = ${}", param_count));
-        }
-        if let Some(academic_year_id) = &params.filters.academic_year_id {
-            param_count += 1;
-            conditions.push(format!(
-                "program_id IN (SELECT id FROM programs WHERE academic_year_id = ${})",
-                param_count
-            ));
-        }
-        if let Some(semester_type) = &params.filters.semester_type {
-            param_count += 1;
-            conditions.push(format!("program_id IN (SELECT p.id FROM programs p JOIN semesters s ON p.id = s.program_id WHERE s.semester_type = ${})", param_count));
         }
 
         if !conditions.is_empty() {
@@ -203,7 +181,8 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
         Ok(domain::PaginatedResult::new(
             items,
             total as u64,
-            params.pagination,
+            params.page,
+            params.per_page,
         ))
     }
 
@@ -238,45 +217,18 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
 
 fn map_row_to_student(row: sqlx::postgres::PgRow) -> Student {
     Student {
-        id: EntityId::from(uuid::Uuid::from_bytes(
-            row.get::<uuid::Uuid, _>("id").into_bytes(),
-        )),
-        user_id: EntityId::from(uuid::Uuid::from_bytes(
-            row.get::<uuid::Uuid, _>("user_id").into_bytes(),
-        )),
+        id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
+        user_id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("user_id").into_bytes())),
         registration_number: RegistrationNumber::new(row.get("registration_number")).unwrap(),
-        date_of_birth: row.get("date_of_birth"),
-        gender: row.get("gender"),
-        nationality: row.get("nationality"),
-        address: row.get("address"),
-        emergency_contact: row
-            .get::<Option<String>, _>("emergency_contact_name")
-            .map(|name| EmergencyContact {
-                name,
-                relationship: row
-                    .get::<Option<String>, _>("emergency_contact_relationship")
-                    .unwrap_or_default(),
-                phone: PhoneNumber::new(
-                    row.get::<Option<String>, _>("emergency_contact_phone")
-                        .unwrap_or_default(),
-                )
-                .unwrap(),
-                email: row
-                    .get::<Option<String>, _>("emergency_contact_email")
-                    .and_then(|e| Email::new(e).ok()),
-            }),
-        admission_date: row.get("admission_date"),
-        current_status: row.get("current_status"),
+        academic_standing: row.get("academic_standing"),
         program_id: row
             .get::<Option<uuid::Uuid>, _>("program_id")
-            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
-        department_id: row
-            .get::<Option<uuid::Uuid>, _>("department_id")
-            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
-        academic_advisor_id: row
-            .get::<Option<uuid::Uuid>, _>("academic_advisor_id")
-            .map(|id| EntityId::from(uuid::Uuid::from_bytes(id.into_bytes()))),
+            .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
+        semester_id: row
+            .get::<Option<uuid::Uuid>, _>("semester_id")
+            .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
+        version: row.get("version"),
     }
 }

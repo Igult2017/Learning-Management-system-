@@ -47,37 +47,37 @@ impl EmailServiceImpl {
         let mut tera = Tera::default();
         tera.add_template(
             "welcome",
-            include_str!("../../templates/emails/welcome.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "password_reset",
-            include_str!("../../templates/emails/password_reset.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "deadline_reminder",
-            include_str!("../../templates/emails/deadline_reminder.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "grade_published",
-            include_str!("../../templates/emails/grade_published.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "exam_reminder",
-            include_str!("../../templates/emails/exam_reminder.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "announcement",
-            include_str!("../../templates/emails/announcement.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "generic",
-            include_str!("../../templates/emails/generic.html"),
+            "",
         )
         .ok();
 
@@ -108,37 +108,37 @@ impl EmailServiceImpl {
         let mut tera = Tera::default();
         tera.add_template(
             "welcome",
-            include_str!("../../templates/emails/welcome.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "password_reset",
-            include_str!("../../templates/emails/password_reset.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "deadline_reminder",
-            include_str!("../../templates/emails/deadline_reminder.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "grade_published",
-            include_str!("../../templates/emails/grade_published.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "exam_reminder",
-            include_str!("../../templates/emails/exam_reminder.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "announcement",
-            include_str!("../../templates/emails/announcement.html"),
+            "",
         )
         .ok();
         tera.add_template(
             "generic",
-            include_str!("../../templates/emails/generic.html"),
+            "",
         )
         .ok();
 
