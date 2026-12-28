@@ -52,7 +52,7 @@ impl InfrastructureConfig {
             jwt_secret: std::env::var("JWT_SECRET").unwrap_or_default(),
             smtp_host: std::env::var("SMTP_HOST").unwrap_or_default(),
             smtp_port: std::env::var("SMTP_PORT")
-                .unwrap_or("587")
+                .unwrap_or("587".to_string())
                 .parse()
                 .unwrap_or(587),
             smtp_user: std::env::var("SMTP_USER").unwrap_or_default(),
@@ -64,3 +64,5 @@ impl InfrastructureConfig {
         })
     }
 }
+
+

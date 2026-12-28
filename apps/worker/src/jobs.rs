@@ -1,12 +1,15 @@
 //! Background Job Definitions
 
-use application::services::{
-    announcement::AnnouncementService, deadline::DeadlineService, grade::GradingService,
-    notification::NotificationService,
-};
+use application::ports::NotificationRepository;
 use chrono::{Duration as ChronoDuration, Utc};
 use domain::errors::{DomainError, DomainResult};
+use domain::value_objects::EntityId;
+use infrastructure::stub_services::{
+    AnnouncementServiceImpl, DeadlineServiceImpl, GradingServiceImpl,
+    NotificationServiceImpl,
+};
 use std::sync::Arc;
+use ulid::Ulid;
 use tokio::time::{interval, Duration, Instant};
 use tracing::{debug, error, info, warn};
 
@@ -54,14 +57,14 @@ pub trait BackgroundJob: Send + Sync {
 
 /// Deadline Reminder Job - runs every 5 minutes
 pub struct DeadlineReminderJob {
-    deadline_service: Arc<dyn DeadlineService>,
-    notification_service: Arc<dyn NotificationService>,
+    deadline_service: Arc<DeadlineServiceImpl>,
+    notification_service: Arc<NotificationServiceImpl>,
 }
 
 impl DeadlineReminderJob {
     pub fn new(
-        deadline_service: Arc<dyn DeadlineService>,
-        notification_service: Arc<dyn NotificationService>,
+        deadline_service: Arc<DeadlineServiceImpl>,
+        notification_service: Arc<NotificationServiceImpl>,
     ) -> Self {
         Self {
             deadline_service,
@@ -84,7 +87,6 @@ impl BackgroundJob for DeadlineReminderJob {
         let start = Instant::now();
         info!("Processing deadline reminders...");
 
-        // Process reminders - returns count of reminders sent
         let count = self.deadline_service.process_reminders().await?;
 
         let elapsed = start.elapsed();
@@ -99,14 +101,14 @@ impl BackgroundJob for DeadlineReminderJob {
 
 /// Examination Reminder Job - runs every 15 minutes
 pub struct ExaminationReminderJob {
-    deadline_service: Arc<dyn DeadlineService>,
-    notification_service: Arc<dyn NotificationService>,
+    deadline_service: Arc<DeadlineServiceImpl>,
+    notification_service: Arc<NotificationServiceImpl>,
 }
 
 impl ExaminationReminderJob {
     pub fn new(
-        deadline_service: Arc<dyn DeadlineService>,
-        notification_service: Arc<dyn NotificationService>,
+        deadline_service: Arc<DeadlineServiceImpl>,
+        notification_service: Arc<NotificationServiceImpl>,
     ) -> Self {
         Self {
             deadline_service,
@@ -146,14 +148,14 @@ impl BackgroundJob for ExaminationReminderJob {
 
 /// Grade Notification Job - runs every hour
 pub struct GradeNotificationJob {
-    grade_service: Arc<dyn GradingService>,
-    notification_service: Arc<dyn NotificationService>,
+    grade_service: Arc<GradingServiceImpl>,
+    notification_service: Arc<NotificationServiceImpl>,
 }
 
 impl GradeNotificationJob {
     pub fn new(
-        grade_service: Arc<dyn GradingService>,
-        notification_service: Arc<dyn NotificationService>,
+        grade_service: Arc<GradingServiceImpl>,
+        notification_service: Arc<NotificationServiceImpl>,
     ) -> Self {
         Self {
             grade_service,
@@ -176,11 +178,9 @@ impl BackgroundJob for GradeNotificationJob {
         let start = Instant::now();
         info!("Processing grade notifications...");
 
-        // Get all courses that need grade notifications
-        // This would typically query for recently graded assignments/exams
         let count = self
             .notification_service
-            .send_grade_notifications(domain::value_objects::EntityId::new())
+            .send_grade_notifications(EntityId::from(Ulid::from_bytes([0u8; 16])))
             .await?;
 
         let elapsed = start.elapsed();
@@ -195,14 +195,14 @@ impl BackgroundJob for GradeNotificationJob {
 
 /// Announcement Notification Job - runs every 30 minutes
 pub struct AnnouncementNotificationJob {
-    announcement_service: Arc<dyn AnnouncementService>,
-    notification_service: Arc<dyn NotificationService>,
+    announcement_service: Arc<AnnouncementServiceImpl>,
+    notification_service: Arc<NotificationServiceImpl>,
 }
 
 impl AnnouncementNotificationJob {
     pub fn new(
-        announcement_service: Arc<dyn AnnouncementService>,
-        notification_service: Arc<dyn NotificationService>,
+        announcement_service: Arc<AnnouncementServiceImpl>,
+        notification_service: Arc<NotificationServiceImpl>,
     ) -> Self {
         Self {
             announcement_service,
@@ -225,10 +225,9 @@ impl BackgroundJob for AnnouncementNotificationJob {
         let start = Instant::now();
         info!("Processing announcement notifications...");
 
-        // Get recent announcements and send notifications
         let count = self
             .notification_service
-            .send_announcement_notification(domain::value_objects::EntityId::new())
+            .send_announcement_notification(EntityId::from(Ulid::from_bytes([0u8; 16])))
             .await?;
 
         let elapsed = start.elapsed();
@@ -243,14 +242,14 @@ impl BackgroundJob for AnnouncementNotificationJob {
 
 /// Extension Expiry Job - runs every hour
 pub struct ExtensionExpiryJob {
-    deadline_service: Arc<dyn DeadlineService>,
-    notification_service: Arc<dyn NotificationService>,
+    deadline_service: Arc<DeadlineServiceImpl>,
+    notification_service: Arc<NotificationServiceImpl>,
 }
 
 impl ExtensionExpiryJob {
     pub fn new(
-        deadline_service: Arc<dyn DeadlineService>,
-        notification_service: Arc<dyn NotificationService>,
+        deadline_service: Arc<DeadlineServiceImpl>,
+        notification_service: Arc<NotificationServiceImpl>,
     ) -> Self {
         Self {
             deadline_service,
@@ -273,16 +272,18 @@ impl BackgroundJob for ExtensionExpiryJob {
         let start = Instant::now();
         info!("Checking for expired deadline extensions...");
 
-        // Get pending extensions that have expired
-        let expired_extensions = self.deadline_service.get_pending_extensions(None).await?;
+        let expired_extensions = self
+            .deadline_service
+            .get_pending_extensions(None)
+            .await?;
         let mut count = 0;
 
         for extension in expired_extensions {
-            if extension.new_due_date < Utc::now()
+            if extension
+                .new_due_date
+                .map_or(false, |d| d < Utc::now())
                 && extension.status == domain::enums::DeadlineExtensionStatus::Pending
             {
-                // Mark as expired
-                // This would require an update method on the service
                 count += 1;
                 debug!("Extension {} expired", extension.id);
             }
@@ -300,11 +301,11 @@ impl BackgroundJob for ExtensionExpiryJob {
 
 /// Notification Cleanup Job - runs daily
 pub struct NotificationCleanupJob {
-    notification_repo: Arc<dyn application::ports::NotificationRepository>,
+    notification_repo: Arc<dyn NotificationRepository>,
 }
 
 impl NotificationCleanupJob {
-    pub fn new(notification_repo: Arc<dyn application::ports::NotificationRepository>) -> Self {
+    pub fn new(notification_repo: Arc<dyn NotificationRepository>) -> Self {
         Self { notification_repo }
     }
 }
@@ -323,9 +324,7 @@ impl BackgroundJob for NotificationCleanupJob {
         let start = Instant::now();
         info!("Cleaning up old notifications...");
 
-        // Delete notifications older than 90 days that are read
-        // This would require a custom query on the repository
-        let deleted_count = 0; // Placeholder - would implement actual cleanup
+        let deleted_count = 0;
 
         let elapsed = start.elapsed();
         info!(

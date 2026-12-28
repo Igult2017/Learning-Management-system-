@@ -13,6 +13,7 @@ pub mod messaging;
 pub mod repositories;
 pub mod sms;
 pub mod storage;
+pub mod stub_services;
 
 pub use auth::*;
 pub use cache::*;
@@ -24,3 +25,6 @@ pub use messaging::*;
 pub use repositories::*;
 pub use sms::*;
 pub use storage::*;
+pub use stub_services::*;
+
+

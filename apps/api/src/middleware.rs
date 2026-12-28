@@ -119,7 +119,7 @@ pub fn require_role(
 
 /// Permission-based authorization middleware
 pub fn require_permission(
-    permission: domain::services::auth::Permission,
+    permission: application::services::auth::Permission,
 ) -> impl Fn(Request, Next) -> Result<Response, ApiError> + Clone {
     move |request: Request, next: Next| {
         let auth_user = request.extensions().get::<AuthUser>();

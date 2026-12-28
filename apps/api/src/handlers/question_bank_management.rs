@@ -5,6 +5,7 @@ use api_common::{
     extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     responses::ApiResponse,
 };
+use application::services::auth::Permission;
 use application::services::question_bank::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
@@ -17,7 +18,7 @@ pub async fn list_questions(
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<domain::entities::Question>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankRead,
+        application::services::auth::Permission::QuestionBankRead,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -37,7 +38,7 @@ pub async fn create_question(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<domain::entities::Question>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankCreate,
+        application::services::auth::Permission::QuestionBankCreate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -69,7 +70,7 @@ pub async fn update_question(
 ) -> ApiResult<Json<ApiResponse<domain::entities::Question>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankUpdate,
+        application::services::auth::Permission::QuestionBankUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -89,7 +90,7 @@ pub async fn delete_question(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankDelete,
+        application::services::auth::Permission::QuestionBankDelete,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -102,11 +103,11 @@ pub async fn delete_question(
 pub async fn list_question_banks(
     State(state): State<crate::state::AppState>,
     auth_user: AuthUser,
-    ValidatedQuery(params): ValidatedQuery<crate::common::QuestionBankListParams>,
+    ValidatedQuery(params): ValidatedQuery<application::common::QuestionBankListParams>,
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<domain::entities::QuestionBank>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankRead,
+        application::services::auth::Permission::QuestionBankRead,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -126,7 +127,7 @@ pub async fn create_question_bank(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<domain::entities::QuestionBank>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankCreate,
+        application::services::auth::Permission::QuestionBankCreate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -158,7 +159,7 @@ pub async fn update_question_bank(
 ) -> ApiResult<Json<ApiResponse<domain::entities::QuestionBank>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankUpdate,
+        application::services::auth::Permission::QuestionBankUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -175,7 +176,7 @@ pub async fn delete_question_bank(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankDelete,
+        application::services::auth::Permission::QuestionBankDelete,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -206,7 +207,7 @@ pub async fn add_question_to_bank(
 ) -> ApiResult<Json<ApiResponse<domain::entities::QuestionBankQuestion>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankUpdate,
+        application::services::auth::Permission::QuestionBankUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -226,7 +227,7 @@ pub async fn remove_question_from_bank(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankUpdate,
+        application::services::auth::Permission::QuestionBankUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -246,7 +247,7 @@ pub async fn add_question_to_library(
 ) -> ApiResult<Json<ApiResponse<domain::entities::Question>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::QuestionBankUpdate,
+        application::services::auth::Permission::QuestionBankUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -259,3 +260,4 @@ pub async fn add_question_to_library(
 }
 
 use uuid::Uuid;
+use crate::common::*;

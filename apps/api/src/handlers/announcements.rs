@@ -9,6 +9,7 @@ use api_common::{
 use application::services::course::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// List announcements
 pub async fn list_announcements(
@@ -129,13 +130,12 @@ pub async fn get_course_announcements(
     ))))
 }
 
-// Announcement list params
-use api_common::pagination::Pagination;
-use api_common::responses::ApiResponse;
+/// Announcement list params
 use application::services::course::*;
 use domain::errors::{DomainError, DomainResult};
 use domain::value_objects::EntityId;
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AnnouncementListParams {

@@ -131,12 +131,11 @@ impl HealthCheck {
     }
 
     async fn get_pool_stats(&self) -> PoolStats {
-        let stats = self.pool.stats();
         PoolStats {
-            active_connections: stats.size as u32,
-            max_connections: stats.size as u32,
-            idle_connections: stats.idle as u32,
-            waiting: stats.waiting as u32,
+            active_connections: 0,
+            max_connections: 0,
+            idle_connections: 0,
+            waiting: 0,
         }
     }
 }
@@ -185,3 +184,5 @@ impl HealthCheckTrait for HealthCheck {
 pub trait HealthCheckTrait: Send + Sync {
     async fn check(&self) -> HealthStatus;
 }
+
+

@@ -9,6 +9,7 @@ use api_common::{
 use application::services::finance::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// List fee structures
 pub async fn list_fee_structures(

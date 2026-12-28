@@ -9,6 +9,7 @@ use domain::{
     EntityId,
 };
 use sqlx::{PgPool, Row};
+use std::str::FromStr;
 use ulid::Ulid;
 
 /// User Repository Implementation
@@ -25,40 +26,20 @@ impl UserRepositoryImpl {
 #[async_trait]
 impl application::ports::UserRepository for UserRepositoryImpl {
     async fn create(&self, user: &User) -> DomainResult<()> {
-        sqlx::query!(
-            r#"
+        sqlx::query("
             INSERT INTO users (id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-            "#,
-            user.id.0 as uuid::Uuid,
-            user.email.as_str(),
-            user.password_hash.as_str(),
-            user.first_name,
-            user.last_name,
-            user.phone.as_ref().map(|p| p.as_str()),
-            user.profile_image,
-            user.role as UserRole,
-            user.status as UserStatus,
-            user.email_verified,
-            user.last_login,
-            user.failed_login_attempts as i32,
-            user.locked_until,
-            user.created_at,
-            user.updated_at
-        )
+            ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_hash.as_str()).bind(&user.first_name).bind(&user.last_name).bind(user.phone.as_ref().map(|p| p.as_str())).bind(user.profile_image.as_deref()).bind(user.role.as_ref()).bind(user.status.as_ref()).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32).bind(user.locked_until).bind(user.created_at).bind(user.updated_at)
         .execute(&self.pool)
         .await?;
         Ok(())
     }
 
     async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<User>> {
-        let row = sqlx::query!(
-            r#"
+        let row = sqlx::query("
             SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at
             FROM users WHERE id = $1
-            "#,
-            id.0 as uuid::Uuid
-        )
+            ").bind(uuid::Uuid::from_bytes(id.0.to_bytes()))
         .fetch_optional(&self.pool)
         .await?;
 
@@ -66,13 +47,10 @@ impl application::ports::UserRepository for UserRepositoryImpl {
     }
 
     async fn get_by_email(&self, email: &Email) -> DomainResult<Option<User>> {
-        let row = sqlx::query!(
-            r#"
+        let row = sqlx::query("
             SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at
             FROM users WHERE email = $1
-            "#,
-            email.as_str()
-        )
+            ").bind(email.as_str())
         .fetch_optional(&self.pool)
         .await?;
 
@@ -80,27 +58,10 @@ impl application::ports::UserRepository for UserRepositoryImpl {
     }
 
     async fn update(&self, user: &User) -> DomainResult<()> {
-        let result = sqlx::query!(
-            r#"
+        let result = sqlx::query("
             UPDATE users SET email = $2, password_hash = $3, first_name = $4, last_name = $5, phone = $6, profile_image = $7, role = $8, status = $9, email_verified = $10, last_login = $11, failed_login_attempts = $12, locked_until = $13, updated_at = $14, version = version + 1
             WHERE id = $1 AND version = $15
-            "#,
-            user.id.0 as uuid::Uuid,
-            user.email.as_str(),
-            user.password_hash.as_str(),
-            user.first_name,
-            user.last_name,
-            user.phone.as_ref().map(|p| p.as_str()),
-            user.profile_image,
-            user.role as UserRole,
-            user.status as UserStatus,
-            user.email_verified,
-            user.last_login,
-            user.failed_login_attempts as i32,
-            user.locked_until,
-            user.updated_at,
-            user.version as i64
-        )
+            ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_hash.as_str()).bind(&user.first_name).bind(&user.last_name).bind(user.phone.as_ref().map(|p| p.as_str())).bind(user.profile_image.as_deref()).bind(user.role.as_ref()).bind(user.status.as_ref()).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32).bind(user.locked_until).bind(user.updated_at).bind(user.version as i64)
         .execute(&self.pool)
         .await?;
 
@@ -113,7 +74,7 @@ impl application::ports::UserRepository for UserRepositoryImpl {
     }
 
     async fn delete(&self, id: EntityId) -> DomainResult<()> {
-        sqlx::query!("DELETE FROM users WHERE id = $1", id.0 as uuid::Uuid)
+        sqlx::query("DELETE FROM users WHERE id = $1").bind(uuid::Uuid::from_bytes(id.0.to_bytes()))
             .execute(&self.pool)
             .await?;
         Ok(())
@@ -133,7 +94,7 @@ impl application::ports::UserRepository for UserRepositoryImpl {
             "#,
         );
 
-        let mut conditions = Vec::new();
+        let mut conditions: Vec<String> = Vec::new();
         let mut param_count = 0;
 
         // UserListParams carries no filters; all users are returned (paginated).
@@ -163,13 +124,10 @@ impl application::ports::UserRepository for UserRepositoryImpl {
     }
 
     async fn get_by_role(&self, role: UserRole) -> DomainResult<Vec<User>> {
-        let rows = sqlx::query!(
-            r#"
+        let rows = sqlx::query("
             SELECT id, email, password_hash, first_name, last_name, phone, profile_image, role, status, email_verified, last_login, failed_login_attempts, locked_until, created_at, updated_at
             FROM users WHERE role = $1
-            "#,
-            role as UserRole
-        )
+            ").bind(role.as_ref())
         .fetch_all(&self.pool)
         .await?;
 
@@ -188,15 +146,15 @@ fn map_row_to_user(row: sqlx::postgres::PgRow) -> User {
     User {
         id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
         email: Email::new(row.get("email")).unwrap(),
-        password_hash: PasswordHash::new(row.get("password_hash")).unwrap(),
+        password_hash: row.get::<String, _>("password_hash"),
         first_name: row.get("first_name"),
         last_name: row.get("last_name"),
         phone: row
             .get::<Option<String>, _>("phone")
             .map(|p| PhoneNumber::new(p).unwrap()),
         profile_image: row.get("profile_image"),
-        role: row.get("role"),
-        status: row.get("status"),
+        role: row.get::<String, _>("role").parse::<UserRole>().unwrap(),
+        status: row.get::<String, _>("status").parse::<UserStatus>().unwrap(),
         email_verified: row.get("email_verified"),
         last_login: row.get("last_login"),
         failed_login_attempts: row.get::<i32, _>("failed_login_attempts") as u32,
@@ -206,3 +164,5 @@ fn map_row_to_user(row: sqlx::postgres::PgRow) -> User {
         version: row.get("version"),
     }
 }
+
+

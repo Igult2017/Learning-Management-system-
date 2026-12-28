@@ -33,3 +33,5 @@ impl MessageQueue for NullMessageQueue {
 pub fn create_message_queue() -> Box<dyn MessageQueue> {
     Box::new(NullMessageQueue)
 }
+
+

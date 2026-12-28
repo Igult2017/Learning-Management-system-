@@ -125,6 +125,7 @@ pub async fn export_questions(
 use domain::value_objects::EntityId;
 /// Import questions command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportQuestionsCommand {

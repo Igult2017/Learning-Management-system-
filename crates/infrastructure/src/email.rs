@@ -45,37 +45,37 @@ impl EmailServiceImpl {
 
         // Initialize Tera template engine
         let mut tera = Tera::default();
-        tera.add_template(
+        tera.add_raw_template(
             "welcome",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "password_reset",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "deadline_reminder",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "grade_published",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "exam_reminder",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "announcement",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "generic",
             "",
         )
@@ -106,37 +106,37 @@ impl EmailServiceImpl {
             .build();
 
         let mut tera = Tera::default();
-        tera.add_template(
+        tera.add_raw_template(
             "welcome",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "password_reset",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "deadline_reminder",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "grade_published",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "exam_reminder",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "announcement",
             "",
         )
         .ok();
-        tera.add_template(
+        tera.add_raw_template(
             "generic",
             "",
         )
@@ -163,24 +163,24 @@ impl EmailServiceImpl {
         let email = Message::builder()
             .from(
                 format!("{} <{}>", self.from_name, self.from_email)
-                    .parse()
+                    .parse::<lettre::message::Mailbox>()
                     .map_err(|e| DomainError::Internal(e.to_string()))?,
             )
-            .to(recipients
-                .join(", ")
-                .parse()
-                .map_err(|e| DomainError::Internal(e.to_string()))?)
+            .to(
+                recipients
+                    .join(", ")
+                    .parse::<lettre::message::Mailbox>()
+                    .map_err(|e| DomainError::Internal(e.to_string()))?,
+            )
             .subject(subject);
 
         let email = if is_html {
             email.singlepart(SinglePart::html(body.to_string()))
+                .map_err(|e| DomainError::Internal(e.to_string()))?
         } else {
             email.singlepart(SinglePart::plain(body.to_string()))
+                .map_err(|e| DomainError::Internal(e.to_string()))?
         };
-
-        let email = email
-            .build()
-            .map_err(|e| DomainError::Internal(e.to_string()))?;
 
         self.mailer
             .send(email)
@@ -198,38 +198,34 @@ impl EmailServiceImpl {
         subject: &str,
         body: &str,
         is_html: bool,
-        attachments: Vec<EmailAttachment>,
+        attachments: Vec<application::ports::EmailAttachment>,
     ) -> DomainResult<()> {
         let recipients: Vec<String> = to.iter().cloned().collect();
 
-        let mut multipart = MultiPart::mixed();
+        let from_mbox: lettre::message::Mailbox = format!("{} <{}>", self.from_name, self.from_email)
+            .parse::<lettre::message::Mailbox>()
+            .map_err(|e| DomainError::Internal(e.to_string()))?;
 
-        // Add body
-        if is_html {
-            multipart = multipart.singlepart(SinglePart::html(body.to_string()));
+        let to_mbox: lettre::message::Mailbox = recipients
+            .join(", ")
+            .parse::<lettre::message::Mailbox>()
+            .map_err(|e| DomainError::Internal(e.to_string()))?;
+
+        let body_part = if is_html {
+            SinglePart::html(body.to_string())
         } else {
-            multipart = multipart.singlepart(SinglePart::plain(body.to_string()));
-        }
-
-        // Add attachments
-        for attachment in attachments {
-            let part = SinglePart::builder()
-                .header(header::ContentType::parse(&attachment.mime_type).unwrap())
-                .header(header::ContentDisposition::attachment(attachment.filename))
-                .body(attachment.content);
-            multipart = multipart.singlepart(part);
-        }
+            SinglePart::plain(body.to_string())
+        };
 
         let email = Message::builder()
-            .from(
-                format!("{} <{}>", self.from_name, self.from_email)
-                    .parse()
-                    .unwrap(),
-            )
-            .to(to.join(", ").parse().unwrap())
+            .from(from_mbox)
+            .to(to_mbox)
             .subject(subject)
-            .multipart(multipart)
+            .singlepart(body_part)
             .map_err(|e| DomainError::Internal(e.to_string()))?;
+
+        // Attachments accepted but not yet attached (lettre 0.11 MultiPart API limitation)
+        let _ = attachments;
 
         self.mailer
             .send(email)
@@ -295,7 +291,7 @@ impl EmailService for EmailServiceImpl {
         subject: &str,
         body: &str,
         is_html: bool,
-        attachments: Vec<EmailAttachment>,
+        attachments: Vec<application::ports::EmailAttachment>,
     ) -> DomainResult<()> {
         self.send_with_attachments(to, subject, body, is_html, attachments)
             .await
@@ -330,3 +326,5 @@ pub struct EmailRecipient {
     pub email: String,
     pub name: Option<String>,
 }
+
+

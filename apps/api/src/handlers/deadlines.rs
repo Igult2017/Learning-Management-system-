@@ -185,6 +185,7 @@ pub async fn get_pending_extensions(
 use domain::value_objects::EntityId;
 /// Reject extension command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RejectExtensionCommand {

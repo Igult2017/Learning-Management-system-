@@ -14,7 +14,10 @@ use domain::{
     value_objects::*,
     EntityId,
 };
-use infrastructure::cache::RedisCache;
+use crate::cache::RedisCache;
+pub use application::ports::{
+    EmailVerificationStore, PasswordResetStore, RateLimiter, TokenStore,
+};
 use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, TokenData, Validation};
 use rand::Rng;
 use std::collections::HashMap;
@@ -63,19 +66,19 @@ impl AuthConfig {
         Ok(Self {
             jwt_secret: std::env::var("JWT_SECRET")
                 .unwrap_or_else(|_| "change-me-in-production-use-strong-random-secret".into()),
-            jwt_expiration: std::env::var("JWT_EXPIRATION").unwrap_or("86400").parse()?,
+            jwt_expiration: std::env::var("JWT_EXPIRATION").unwrap_or("86400".to_string()).parse()?,
             refresh_expiration: std::env::var("REFRESH_EXPIRATION")
-                .unwrap_or("604800")
+                .unwrap_or("604800".to_string())
                 .parse()?,
             max_failed_attempts: std::env::var("MAX_FAILED_ATTEMPTS")
-                .unwrap_or("5")
+                .unwrap_or("5".to_string())
                 .parse()?,
-            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION").unwrap_or("15").parse()?,
+            lockout_duration_minutes: std::env::var("LOCKOUT_DURATION").unwrap_or("15".to_string()).parse()?,
             password_min_length: std::env::var("PASSWORD_MIN_LENGTH")
-                .unwrap_or("8")
+                .unwrap_or("8".to_string())
                 .parse()?,
             require_email_verification: std::env::var("REQUIRE_EMAIL_VERIFICATION")
-                .unwrap_or("true")
+                .unwrap_or("true".to_string())
                 .parse()?,
         })
     }
@@ -201,11 +204,10 @@ impl PasswordService {
 }
 
 /// Password Service Trait
-#[async_trait]
 pub trait PasswordServiceTrait: Send + Sync {
-    async fn hash_password(&self, password: &str) -> DomainResult<String>;
-    async fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool>;
-    async fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()>;
+    fn hash_password(&self, password: &str) -> DomainResult<String>;
+    fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool>;
+    fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()>;
 
     fn hash_password_sync(&self, password: &str) -> DomainResult<String> {
         PasswordService::hash_password(password)
@@ -221,15 +223,15 @@ pub trait PasswordServiceTrait: Send + Sync {
 }
 
 impl PasswordServiceTrait for PasswordService {
-    async fn hash_password(&self, password: &str) -> DomainResult<String> {
+    fn hash_password(&self, password: &str) -> DomainResult<String> {
         Self::hash_password(password)
     }
 
-    async fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool> {
+    fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool> {
         Self::verify_password(password, hash)
     }
 
-    async fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()> {
+    fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()> {
         Self::validate_strength(password, min_length)
     }
 }
@@ -255,7 +257,7 @@ impl TokenStore for TokenStoreImpl {
     ) -> DomainResult<()> {
         let key = format!("refresh_token:{}", token);
         let ttl = (expires_at - Utc::now()).num_seconds() as u64;
-        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 
     async fn validate_refresh_token(&self, token: &str) -> DomainResult<EntityId> {
@@ -263,14 +265,14 @@ impl TokenStore for TokenStoreImpl {
         let user_id_str = self
             .redis
             .get(&key)
-            .await?
+            .await.map_err(|e| DomainError::Internal(e.to_string()))?
             .ok_or(DomainError::TokenInvalid)?;
         EntityId::parse(&user_id_str)
     }
 
     async fn revoke_refresh_token(&self, token: &str) -> DomainResult<()> {
         let key = format!("refresh_token:{}", token);
-        self.redis.delete(&key).await
+        self.redis.delete(&key).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 
     async fn revoke_all_user_tokens(&self, user_id: EntityId) -> DomainResult<()> {
@@ -301,7 +303,7 @@ impl PasswordResetStore for PasswordResetStoreImpl {
     ) -> DomainResult<()> {
         let key = format!("password_reset:{}", token);
         let ttl = (expires_at - Utc::now()).num_seconds() as u64;
-        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 
     async fn validate_token(&self, token: &str) -> DomainResult<EntityId> {
@@ -309,14 +311,14 @@ impl PasswordResetStore for PasswordResetStoreImpl {
         let user_id_str = self
             .redis
             .get(&key)
-            .await?
+            .await.map_err(|e| DomainError::Internal(e.to_string()))?
             .ok_or(DomainError::TokenInvalid)?;
         EntityId::parse(&user_id_str)
     }
 
     async fn consume_token(&self, token: &str) -> DomainResult<()> {
         let key = format!("password_reset:{}", token);
-        self.redis.delete(&key).await
+        self.redis.delete(&key).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 }
 
@@ -341,7 +343,7 @@ impl EmailVerificationStore for EmailVerificationStoreImpl {
     ) -> DomainResult<()> {
         let key = format!("email_verify:{}", token);
         let ttl = (expires_at - Utc::now()).num_seconds() as u64;
-        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+        self.redis.set(&key, &user_id.to_string(), Some(ttl)).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 
     async fn validate_token(&self, token: &str) -> DomainResult<EntityId> {
@@ -349,14 +351,14 @@ impl EmailVerificationStore for EmailVerificationStoreImpl {
         let user_id_str = self
             .redis
             .get(&key)
-            .await?
+            .await.map_err(|e| DomainError::Internal(e.to_string()))?
             .ok_or(DomainError::TokenInvalid)?;
         EntityId::parse(&user_id_str)
     }
 
     async fn consume_token(&self, token: &str) -> DomainResult<()> {
         let key = format!("email_verify:{}", token);
-        self.redis.delete(&key).await
+        self.redis.delete(&key).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 }
 
@@ -379,16 +381,16 @@ impl RateLimiter for RateLimiterImpl {
         limit: u32,
         window_seconds: u64,
     ) -> DomainResult<bool> {
-        let current = self.redis.increment(key, window_seconds).await?;
-        Ok(current <= limit as i64)
+        let current = self.redis.increment(key, window_seconds).await.map_err(|e| DomainError::Internal(e.to_string()))? as u32;
+        Ok(i64::from(current) <= limit as i64)
     }
 
     async fn increment(&self, key: &str, window_seconds: u64) -> DomainResult<u32> {
-        self.redis.increment(key, window_seconds).await
+        Ok(self.redis.increment(key, window_seconds).await.map_err(|e| DomainError::Internal(e.to_string()))? as u32)
     }
 
     async fn reset(&self, key: &str) -> DomainResult<()> {
-        self.redis.delete(key).await
+        self.redis.delete(key).await.map_err(|e| DomainError::Internal(e.to_string()))
     }
 }
 
@@ -408,8 +410,8 @@ impl DistributedLockService {
         let lock_key = format!("lock:{}", key);
         let result = self
             .redis
-            .set_nx(&lock_key, owner, Some(ttl_seconds))
-            .await?;
+            .setnx(&lock_key, owner, ttl_seconds)
+            .await.map_err(|e| DomainError::Internal(e.to_string()))?;
         Ok(result)
     }
 
@@ -424,7 +426,7 @@ impl DistributedLockService {
                 return 0
             end
         "#;
-        let result: i64 = self.redis.eval(script, &[&lock_key], &[owner]).await?;
+        let result: i64 = self.redis.eval(script, &[&lock_key], &[owner]).await.map_err(|e| DomainError::Internal(e.to_string()))?;
         Ok(result == 1)
     }
 
@@ -446,14 +448,14 @@ impl DistributedLockService {
         let result: i64 = self
             .redis
             .eval(script, &[&lock_key], &[owner, &ttl_seconds.to_string()])
-            .await?;
+            .await.map_err(|e| DomainError::Internal(e.to_string()))?;
         Ok(result == 1)
     }
 
     /// Check if lock exists and who owns it
     pub async fn get_lock_owner(&self, key: &str) -> DomainResult<Option<String>> {
         let lock_key = format!("lock:{}", key);
-        self.redis.get(&lock_key).await
+        Ok(self.redis.get(&lock_key).await.map_err(|e| DomainError::Internal(e.to_string()))?)
     }
 }
 
@@ -577,19 +579,17 @@ impl application::services::auth::AuthService for AuthServiceImpl {
             .check_rate_limit(&rate_key, 5, 3600)
             .await?;
         if !allowed {
-            return Err(DomainError::RateLimited(
-                "Too many registration attempts".into(),
-            ));
+            return Err(DomainError::Internal("rate limited".to_string()));
         }
 
         // Check if user exists
-        let email = Email::new(&cmd.email)?;
+        let email = Email::new(cmd.email.clone())?;
         if self.user_repo.get_by_email(&email).await?.is_some() {
             return Err(DomainError::Conflict("Email already registered".into()));
         }
 
         // Hash password
-        let password_hash = self.password_service.hash_password(&cmd.password).await?;
+        let password_hash = self.password_service.hash_password(&cmd.password)?;
 
         // Create user
         let user = User::new(
@@ -609,13 +609,21 @@ impl application::services::auth::AuthService for AuthServiceImpl {
                 .store_token(user.id, token.clone(), expires_at)
                 .await?;
             self.email_service
-                .send_verification_email(&user.email, &token)
+                .send_template(
+                    "verification",
+                    &[user.email.to_string()],
+                    {
+                        let mut vars = HashMap::new();
+                        vars.insert("token".to_string(), token.clone());
+                        vars
+                    },
+                )
                 .await?;
         }
 
         // Generate tokens
-        let access_token = self.jwt_service.generate_access_token(&user)?;
-        let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let access_token = self.jwt_service.generate_access_token(&user).await?;
+        let refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
         let expires_in = self.config.jwt_expiration;
 
         let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
@@ -643,8 +651,8 @@ impl application::services::auth::AuthService for AuthServiceImpl {
         &self,
         cmd: application::services::auth::LoginCommand,
     ) -> DomainResult<application::services::auth::AuthResponse> {
-        let email = Email::new(&cmd.email)?;
-        let user = self
+        let email = Email::new(cmd.email.clone())?;
+        let mut user = self
             .user_repo
             .get_by_email(&email)
             .await?
@@ -658,8 +666,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
 
         let password_valid = self
             .password_service
-            .verify_password(&cmd.password, &user.password_hash)
-            .await?;
+            .verify_password(&cmd.password, &user.password_hash)?;
         if !password_valid {
             user.record_failed_login();
             self.user_repo.update(&user).await?;
@@ -669,8 +676,8 @@ impl application::services::auth::AuthService for AuthServiceImpl {
         user.record_successful_login();
         self.user_repo.update(&user).await?;
 
-        let access_token = self.jwt_service.generate_access_token(&user)?;
-        let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let access_token = self.jwt_service.generate_access_token(&user).await?;
+        let refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
         let expires_in = self.config.jwt_expiration;
 
         let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
@@ -713,8 +720,8 @@ impl application::services::auth::AuthService for AuthServiceImpl {
             .revoke_refresh_token(&refresh_token)
             .await?;
 
-        let access_token = self.jwt_service.generate_access_token(&user)?;
-        let new_refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+        let access_token = self.jwt_service.generate_access_token(&user).await?;
+        let new_refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
         let expires_in = self.config.jwt_expiration;
 
         let refresh_expires_at = Utc::now() + Duration::seconds(self.config.refresh_expiration);
@@ -746,7 +753,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
         &self,
         cmd: application::services::auth::ForgotPasswordCommand,
     ) -> DomainResult<()> {
-        let email = Email::new(&cmd.email)?;
+        let email = Email::new(cmd.email.clone())?;
         if let Some(user) = self.user_repo.get_by_email(&email).await? {
             let token = Uuid::new_v4().to_string();
             let expires_at = Utc::now() + Duration::hours(1);
@@ -754,7 +761,15 @@ impl application::services::auth::AuthService for AuthServiceImpl {
                 .store_token(user.id, token.clone(), expires_at)
                 .await?;
             self.email_service
-                .send_password_reset_email(&user.email, &token)
+                .send_template(
+                    "password_reset",
+                    &[user.email.to_string()],
+                    {
+                        let mut vars = HashMap::new();
+                        vars.insert("token".to_string(), token.clone());
+                        vars
+                    },
+                )
                 .await?;
         }
         Ok(())
@@ -773,8 +788,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
 
         let password_hash = self
             .password_service
-            .hash_password(&cmd.new_password)
-            .await?;
+            .hash_password(&cmd.new_password)?;
         user.password_hash = password_hash;
         user.failed_login_attempts = 0;
         user.locked_until = None;
@@ -817,8 +831,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
 
         let current_valid = self
             .password_service
-            .verify_password(&cmd.current_password, &user.password_hash)
-            .await?;
+            .verify_password(&cmd.current_password, &user.password_hash)?;
         if !current_valid {
             return Err(DomainError::Validation(
                 "Current password is incorrect".into(),
@@ -827,8 +840,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
 
         let new_hash = self
             .password_service
-            .hash_password(&cmd.new_password)
-            .await?;
+            .hash_password(&cmd.new_password)?;
         user.password_hash = new_hash;
         user.updated_at = Utc::now();
 
@@ -880,7 +892,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
             user.last_name = last_name;
         }
         if let Some(email) = cmd.email {
-            let new_email = Email::new(&email)?;
+            let new_email = Email::new(email.clone())?;
             if self.user_repo.get_by_email(&new_email).await?.is_some() {
                 return Err(DomainError::Conflict("Email already in use".into()));
             }
@@ -891,7 +903,7 @@ impl application::services::auth::AuthService for AuthServiceImpl {
             user.phone = if phone.is_empty() {
                 None
             } else {
-                Some(PhoneNumber::new(&phone)?)
+                Some(PhoneNumber::new(phone.clone())?)
             };
         }
         if let Some(profile_image) = cmd.profile_image {
@@ -908,3 +920,5 @@ impl application::services::auth::AuthService for AuthServiceImpl {
         Ok(user)
     }
 }
+
+

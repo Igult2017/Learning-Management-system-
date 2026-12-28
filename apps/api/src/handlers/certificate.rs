@@ -20,6 +20,7 @@ use application::services::certificate::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 use uuid::Uuid;
+use crate::common::*;
 
 /// List all certificates
 pub async fn list_certificates(
@@ -28,7 +29,7 @@ pub async fn list_certificates(
 ) -> ApiResult<Json<ApiResponse<Vec<Certificate>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRead,
+        application::services::auth::Permission::CertificateRead,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -45,7 +46,7 @@ pub async fn create_certificate(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<Certificate>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateGenerate,
+        application::services::auth::Permission::CertificateGenerate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -72,7 +73,7 @@ pub async fn revoke_certificate(
 ) -> ApiResult<Json<ApiResponse<Certificate>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRevoke,
+        application::services::auth::Permission::CertificateRevoke,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -89,7 +90,7 @@ pub async fn reinstate_certificate(
 ) -> ApiResult<Json<ApiResponse<Certificate>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRevoke,
+        application::services::auth::Permission::CertificateRevoke,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -109,7 +110,7 @@ pub async fn list_student_certificates(
 ) -> ApiResult<Json<ApiResponse<Vec<Certificate>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRead,
+        application::services::auth::Permission::CertificateRead,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -129,7 +130,7 @@ pub async fn list_course_certificates(
 ) -> ApiResult<Json<ApiResponse<Vec<Certificate>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRead,
+        application::services::auth::Permission::CertificateRead,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -161,7 +162,7 @@ pub async fn expire_expired_certificates(
 ) -> ApiResult<Json<ApiResponse<Vec<Certificate>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::CertificateRevoke,
+        application::services::auth::Permission::CertificateRevoke,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -169,5 +170,3 @@ pub async fn expire_expired_certificates(
     let expired = state.certificate_service.check_expiry().await?;
     Ok(Json(ApiResponse::success(expired)))
 }
-
-use uuid::Uuid;

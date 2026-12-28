@@ -82,21 +82,19 @@ pub async fn check_health(pool: &PgPool) -> Result<(), sqlx::Error> {
 
 /// Get database statistics
 pub async fn get_stats(pool: &PgPool) -> Result<DatabaseStats, sqlx::Error> {
-    let stats = sqlx::query!(
-        r#"
+    let stats = sqlx::query("
         SELECT 
             (SELECT count(*) FROM pg_stat_activity WHERE state = 'active') as active_connections,
             (SELECT setting::int FROM pg_settings WHERE name = 'max_connections') as max_connections,
             pg_database_size(current_database()) as database_size_bytes
-        "#
-    )
+        ")
     .fetch_one(pool)
     .await?;
 
     Ok(DatabaseStats {
-        active_connections: stats.active_connections.unwrap_or(0) as u32,
-        max_connections: stats.max_connections.unwrap_or(0) as u32,
-        database_size_bytes: stats.database_size_bytes.unwrap_or(0) as u64,
+        active_connections: stats.get::<Option<i64>, _>("active_connections").unwrap_or(0) as u32,
+        max_connections: stats.get::<Option<i64>, _>("max_connections").unwrap_or(0) as u32,
+        database_size_bytes: stats.get::<Option<i64>, _>("database_size_bytes").unwrap_or(0) as u64,
     })
 }
 
@@ -126,7 +124,7 @@ where
 pub async fn with_transaction_isolated<F, T, E>(
     pool: &PgPool,
     isolation: IsolationLevel,
-    f: F,
+    mut f: F,
 ) -> Result<T, sqlx::Error>
 where
     F: FnOnce(
@@ -151,14 +149,15 @@ pub async fn with_transaction_retry<F, T>(
     pool: &PgPool,
     isolation: IsolationLevel,
     max_retries: u32,
-    f: F,
+    mut f: F,
 ) -> Result<T, sqlx::Error>
 where
-    F: FnOnce(
+    F: FnMut(
         &mut Transaction<'_, Postgres>,
     ) -> std::pin::Pin<
         Box<dyn std::future::Future<Output = Result<T, sqlx::Error>> + Send>,
     >,
+    T: 'static,
 {
     let mut retries = 0;
     loop {
@@ -216,3 +215,5 @@ pub fn build_where_clause(filters: &HashMap<String, String>) -> (String, Vec<Str
 }
 
 use std::collections::HashMap;
+
+

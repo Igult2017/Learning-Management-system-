@@ -1,5 +1,6 @@
 //! API Route Definitions
 
+use crate::handlers;
 use crate::middleware::{require_permission, require_role};
 use crate::state::AppState;
 use axum::{
@@ -8,7 +9,7 @@ use axum::{
     Router,
 };
 use domain::enums::UserRole;
-use domain::services::auth::Permission;
+use application::services::auth::Permission;
 
 /// Authentication routes
 pub fn auth_routes() -> Router<AppState> {

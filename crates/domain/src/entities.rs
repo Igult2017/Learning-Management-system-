@@ -18,18 +18,16 @@
 // Re-export all public items so existing imports continue to work
 pub use crate::academic::*;
 pub use crate::assessment::*;
+pub use crate::assessment::{Assignment, AssignmentAttachment, Examination, ExaminationQuestion};
 pub use crate::audit::*;
 pub use crate::communication::*;
 pub use crate::deadline::*;
 pub use crate::finance::*;
 pub use crate::learning::*;
+pub use crate::learning::CourseModule;
 pub use crate::question::*;
 pub use crate::traits::*;
 pub use crate::user::*;
-
-use crate::academic::{Course, CoursePrerequisite, Lecturer};
-use crate::assessment::{Assignment, AssignmentAttachment, Examination, ExaminationQuestion};
-use crate::learning::CourseModule;
 
 #[derive(Debug, Clone)]
 pub struct AssignmentDetails {

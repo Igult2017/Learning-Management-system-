@@ -9,6 +9,7 @@ use api_common::{
 use application::services::auth::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// Register a new user
 pub async fn register(

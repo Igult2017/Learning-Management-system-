@@ -103,7 +103,7 @@ impl CertificateService for CertificateServiceImpl {
 
     async fn check_expiry(&self) -> DomainResult<Vec<Certificate>> {
         let all = self.repo.list().await?;
-        let expired: Vec<Certificate> = all
+        let mut expired: Vec<Certificate> = all
             .into_iter()
             .filter(|c| c.is_expired() && c.status == CertificateStatus::Issued)
             .collect();

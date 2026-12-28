@@ -388,6 +388,7 @@ pub async fn get_availability(
 use domain::value_objects::EntityId;
 /// Reorder questions command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderQuestionsCommand {

@@ -9,6 +9,7 @@ use api_common::{
 use application::services::attendance::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// Record attendance
 pub async fn record_attendance(

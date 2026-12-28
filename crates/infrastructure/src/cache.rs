@@ -7,29 +7,28 @@ use std::time::Duration;
 use tracing::{debug, error};
 
 /// Redis Cache Implementation
+#[derive(Clone)]
 pub struct RedisCache {
     pool: Pool,
 }
 
 impl RedisCache {
     pub async fn new(config: &RedisConfig) -> Result<Self, crate::errors::InfrastructureError> {
-        let mut cfg = DeadpoolConfig::new(config.url.clone());
-        cfg.max_size = config.max_connections;
-        cfg.connection_timeout = Some(Duration::from_secs(config.connection_timeout_seconds));
+        let mut cfg = DeadpoolConfig::from_url(config.url.clone());
 
         let pool = cfg
             .create_pool(Some(Runtime::Tokio1))
-            .map_err(|e| crate::errors::InfrastructureError::Redis(e))?;
+            .map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
 
         // Test connection
         let mut conn = pool
             .get()
             .await
-            .map_err(|e| crate::errors::InfrastructureError::Redis(e))?;
+            .map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         redis::cmd("PING")
             .query_async::<_, String>(&mut conn)
             .await
-            .map_err(|e| crate::errors::InfrastructureError::Redis(e))?;
+            .map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
 
         Ok(Self { pool })
     }
@@ -39,7 +38,7 @@ impl RedisCache {
         &self,
         key: &str,
     ) -> Result<Option<String>, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let value: Option<String> = conn.get(key).await?;
         Ok(value)
     }
@@ -51,25 +50,34 @@ impl RedisCache {
         value: &str,
         ttl: Option<u64>,
     ) -> Result<(), crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         if let Some(ttl) = ttl {
-            conn.set_ex(key, value, ttl).await?;
+            match conn.set_ex(key, value, ttl).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         } else {
-            conn.set(key, value).await?;
+            match conn.set(key, value).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         }
         Ok(())
     }
 
     /// Delete a key
     pub async fn delete(&self, key: &str) -> Result<(), crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
-        conn.del(key).await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
+        match conn.del(key).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         Ok(())
     }
 
     /// Check if key exists
     pub async fn exists(&self, key: &str) -> Result<bool, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let exists: bool = conn.exists(key).await?;
         Ok(exists)
     }
@@ -80,12 +88,15 @@ impl RedisCache {
         key: &str,
         window_seconds: u64,
     ) -> Result<i64, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
-        let count: i64 = conn.incr(key).await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
+        let count: i64 = conn.incr(key, 1).await?;
 
         // Set expiry on first increment
         if count == 1 {
-            conn.expire(key, window_seconds as i64).await?;
+            match conn.expire(key, window_seconds as i64).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         }
 
         Ok(count)
@@ -98,7 +109,7 @@ impl RedisCache {
         value: &str,
         ttl: Option<u64>,
     ) -> Result<Option<String>, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let old_value: Option<String> = conn.get(key).await?;
         self.set(key, value, ttl).await?;
         Ok(old_value)
@@ -109,9 +120,11 @@ impl RedisCache {
         &self,
         pairs: &[(&str, &str)],
     ) -> Result<(), crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
-        let args: Vec<&str> = pairs.iter().flat_map(|(k, v)| vec![*k, *v]).collect();
-        conn.mset(&args).await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
+        match conn.mset(pairs).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         Ok(())
     }
 
@@ -120,7 +133,7 @@ impl RedisCache {
         &self,
         keys: &[&str],
     ) -> Result<Vec<Option<String>>, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let values: Vec<Option<String>> = conn.mget(keys).await?;
         Ok(values)
     }
@@ -132,17 +145,20 @@ impl RedisCache {
         value: &str,
         ttl: u64,
     ) -> Result<bool, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let result: bool = conn.set_nx(key, value).await?;
         if result {
-            conn.expire(key, ttl as i64).await?;
+            match conn.expire(key, ttl as i64).await {
+                Ok(()) => {}
+                Err(e) => return Err(crate::errors::InfrastructureError::Internal(e.to_string())),
+            }
         }
         Ok(result)
     }
 
     /// Get TTL of a key
     pub async fn ttl(&self, key: &str) -> Result<i64, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let ttl: i64 = conn.ttl(key).await?;
         Ok(ttl)
     }
@@ -153,8 +169,8 @@ impl RedisCache {
         key: &str,
         seconds: u64,
     ) -> Result<bool, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
-        let result: bool = conn.expire(key, seconds as i64).await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
+        let result: bool = conn.expire(key, seconds as i64).await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         Ok(result)
     }
 
@@ -163,7 +179,7 @@ impl RedisCache {
         &self,
         pattern: &str,
     ) -> Result<Vec<String>, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let keys: Vec<String> = conn.keys(pattern).await?;
         Ok(keys)
     }
@@ -174,7 +190,7 @@ impl RedisCache {
         pattern: &str,
         count: usize,
     ) -> Result<Vec<String>, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let mut keys = Vec::new();
         let mut cursor = 0;
 
@@ -201,14 +217,14 @@ impl RedisCache {
 
     /// Health check
     pub async fn health_check(&self) -> Result<bool, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
         let result: String = redis::cmd("PING").query_async(&mut conn).await?;
         Ok(result == "PONG")
     }
 
     /// Get pool stats
-    pub fn pool_stats(&self) -> deadpool::managed::PoolStats {
-        self.pool.stats()
+    pub fn pool_stats(&self) -> deadpool_redis::Status {
+        self.pool.status()
     }
 
     /// Execute Lua script
@@ -218,15 +234,18 @@ impl RedisCache {
         keys: &[&str],
         args: &[&str],
     ) -> Result<T, crate::errors::InfrastructureError> {
-        let mut conn = self.pool.get().await?;
-        let mut cmd = redis::Script::new(script);
+        let mut conn = self.pool.get().await.map_err(|e| crate::errors::InfrastructureError::Internal(e.to_string()))?;
+        // Use redis::cmd for EVAL script execution
+        let mut cmd = redis::cmd("EVAL");
+        cmd.arg(script);
+        cmd.arg(keys.len() as i64);
         for key in keys {
-            cmd = cmd.key(key);
+            cmd.arg(key);
         }
         for arg in args {
-            cmd = cmd.arg(arg);
+            cmd.arg(arg);
         }
-        let result = cmd.invoke_async(&mut conn).await?;
+        let result: T = cmd.query_async(&mut conn).await?;
         Ok(result)
     }
 }
@@ -257,3 +276,5 @@ mod tests {
         assert_eq!(value, None);
     }
 }
+
+

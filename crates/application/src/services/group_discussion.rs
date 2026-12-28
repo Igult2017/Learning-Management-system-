@@ -1,10 +1,7 @@
 //! Group and discussion services for collaborative learning
 
 use crate::common::{
-    EntityId, PaginatedResult, Pagination,
-};
-use crate::ports::{
-    GroupDiscussionListParams, GroupListParams,
+    EntityId, GroupDiscussionListParams, GroupListParams, PaginatedResult, Pagination,
 };
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};

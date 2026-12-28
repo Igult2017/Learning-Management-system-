@@ -198,10 +198,10 @@ impl S3Storage {
             .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
         let mut required_headers = std::collections::HashMap::new();
-        for (key, value) in presigned.signed_headers() {
+        for (key, value) in presigned.headers() {
             required_headers.insert(
                 key.to_string(),
-                value.to_str().unwrap_or_default().to_string(),
+                value.to_string(),
             );
         }
 
@@ -289,13 +289,13 @@ impl S3Storage {
                 .await
                 .map_err(|e| DomainError::ExternalService(e.to_string()))?;
 
-            for obj in response.contents().unwrap_or_default() {
+            for obj in response.contents() {
                 if let Some(key) = obj.key() {
                     keys.push(key.to_string());
                 }
             }
 
-            if response.is_truncated() {
+            if response.is_truncated().unwrap_or(false) {
                 token = response.next_continuation_token().map(|s| s.to_string());
             } else {
                 break;
@@ -329,8 +329,9 @@ impl FileStorage for S3Storage {
         path: &str,
         content_type: &str,
         expires_in: u64,
-    ) -> DomainResult<UploadUrlResponse> {
-        self.get_upload_url(path, content_type, expires_in).await
+    ) -> DomainResult<String> {
+        let response = self.get_upload_url(path, content_type, expires_in).await?;
+        Ok(response.upload_url)
     }
 
     async fn exists(&self, path: &str) -> DomainResult<bool> {
@@ -358,3 +359,5 @@ pub struct UploadUrlResponse {
     pub expires_at: chrono::DateTime<chrono::Utc>,
     pub required_headers: std::collections::HashMap<String, String>,
 }
+
+

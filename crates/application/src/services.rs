@@ -5,7 +5,10 @@ pub mod announcement;
 pub mod assignment;
 pub mod attendance;
 pub mod auth;
+pub mod blog;
 pub mod calendar;
+pub mod certificate;
+pub mod cms;
 pub mod course;
 pub mod deadline;
 pub mod department;
@@ -16,6 +19,7 @@ pub mod faculty;
 pub mod file;
 pub mod finance;
 pub mod grade;
+pub mod group_discussion;
 pub mod lecturer;
 pub mod lesson;
 pub mod module;
@@ -31,17 +35,28 @@ pub use announcement::*;
 pub use assignment::*;
 pub use attendance::*;
 pub use auth::*;
+pub use blog::*;
 pub use calendar::*;
-pub use course::*;
+pub use certificate::*;
 pub use deadline::*;
 pub use department::*;
 pub use discussion::*;
 pub use enrollment::*;
-pub use examination::*;
+pub use examination::{
+    AvailabilityInfo, CreateBankQuestionCommand, CreateExaminationCommand, CreateQuizCommand,
+    Difficulty, ExaminationDetails, ExaminationService, ExaminationStatistics,
+    GradeExaminationAttemptCommand, QuestionBankService, QuestionOptionInput, QuestionScore,
+    QuestionStatistics, QuizService, SaveAnswerCommand, SaveQuizAnswerCommand,
+    SubmitExaminationAttemptCommand, SubmitQuizAttemptCommand, UpdateBankQuestionCommand,
+    UpdateExaminationCommand, UpdateExaminationQuestionCommand, UpdateQuizCommand,
+    UpdateQuizQuestionCommand, AddExaminationQuestionCommand, AddQuizQuestionCommand,
+    StartExaminationAttemptCommand, StartQuizAttemptCommand,
+};
 pub use faculty::*;
 pub use file::*;
 pub use finance::*;
 pub use grade::*;
+pub use group_discussion::*;
 pub use lecturer::*;
 pub use lesson::*;
 pub use module::*;

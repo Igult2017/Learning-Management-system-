@@ -55,15 +55,8 @@ pub struct UpdateBlogPostCommand {
     pub status: Option<BlogPostStatus>,
 }
 
-/// List params
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct BlogListParams {
-    pub page: u32,
-    pub per_page: u32,
-    pub search: Option<String>,
-    pub status: Option<String>,
-    pub author_id: Option<EntityId>,
-}
+/// Re-export common list params
+pub use crate::common::BlogListParams;
 
 /// Default implementation
 pub struct BlogServiceImpl {
@@ -99,10 +92,11 @@ impl BlogService for BlogServiceImpl {
     }
 
     async fn get_post_by_slug(&self, slug: String) -> DomainResult<BlogPost> {
+        let slug_for_msg = slug.clone();
         self.repo
             .get_by_slug(slug)
             .await?
-            .ok_or(DomainError::NotFound(format!("Blog post '{slug}' not found")))
+            .ok_or(DomainError::NotFound(format!("Blog post '{slug_for_msg}' not found")))
     }
 
     async fn update_post(
@@ -121,10 +115,10 @@ impl BlogService for BlogServiceImpl {
             post.content = content;
         }
         if let Some(excerpt) = cmd.excerpt {
-            post.excerpt = excerpt;
+            post.excerpt = Some(excerpt);
         }
         if let Some(featured_image) = cmd.featured_image {
-            post.featured_image = featured_image;
+            post.featured_image = Some(featured_image);
         }
         if let Some(status) = cmd.status {
             post.status = status;

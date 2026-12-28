@@ -1,12 +1,18 @@
 //! College LMS API Server
 //! Main entry point for the Axum HTTP server
 
-use crate::handlers;
+mod common;
+pub use common::*;
+mod handlers;
+mod middleware;
+mod routes;
+mod state;
+
 use crate::middleware::{cors_headers, request_logging, AuthMiddleware};
 use crate::routes::*;
 use crate::state::AppState;
 use axum::{middleware::from_fn_with_state, response::Json, routing::get, routing::Router};
-use config::Settings;
+use config::AppConfig;
 use serde_json::json;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -24,7 +30,7 @@ async fn main() {
     tracing::info!("Starting College LMS API server...");
 
     // Load configuration
-    let settings = Settings::new().expect("Failed to load configuration");
+    let settings = AppConfig::load().expect("Failed to load configuration");
 
     // Build the application router
     let app = build_app(settings.clone()).await;

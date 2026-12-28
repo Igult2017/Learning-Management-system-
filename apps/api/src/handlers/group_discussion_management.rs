@@ -28,7 +28,7 @@ pub async fn list_groups(
 ) -> ApiResult<Json<ApiResponse<PaginatedResult<Group>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -45,7 +45,7 @@ pub async fn create_group(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<Group>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -77,7 +77,7 @@ pub async fn update_group(
 ) -> ApiResult<Json<ApiResponse<Group>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -94,7 +94,7 @@ pub async fn delete_group(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -112,7 +112,7 @@ pub async fn add_group_member(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<GroupMember>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -129,7 +129,7 @@ pub async fn remove_group_member(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -177,7 +177,7 @@ pub async fn create_group_discussion(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<GroupDiscussion>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -209,7 +209,7 @@ pub async fn update_group_discussion(
 ) -> ApiResult<Json<ApiResponse<GroupDiscussion>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -229,7 +229,7 @@ pub async fn delete_group_discussion(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -301,7 +301,7 @@ pub async fn list_late_penalties(
 ) -> ApiResult<Json<ApiResponse<Vec<LatePenalty>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::AssignmentManage,
+        application::services::auth::Permission::AssignmentManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -318,7 +318,7 @@ pub async fn create_late_penalty(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<LatePenalty>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::AssignmentManage,
+        application::services::auth::Permission::AssignmentManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -353,7 +353,7 @@ pub async fn list_discussion_settings(
 ) -> ApiResult<Json<ApiResponse<Vec<DiscussionSettings>>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -373,7 +373,7 @@ pub async fn create_discussion_settings(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<DiscussionSettings>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -394,7 +394,7 @@ pub async fn update_discussion_settings(
 ) -> ApiResult<Json<ApiResponse<DiscussionSettings>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::GroupManage,
+        application::services::auth::Permission::GroupManage,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -407,3 +407,4 @@ pub async fn update_discussion_settings(
 }
 
 use uuid::Uuid;
+use crate::common::*;

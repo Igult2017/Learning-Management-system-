@@ -188,6 +188,7 @@ pub async fn copy_file(
 use domain::value_objects::EntityId;
 /// Move file command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MoveFileCommand {

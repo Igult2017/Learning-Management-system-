@@ -1,5 +1,5 @@
 use crate::state::AppState;
-use crate::{ApiResponse, ApiResult};
+use api_common::{errors::{ApiError, ApiResult}, responses::ApiResponse};
 use application::services::discussion::*;
 use axum::{
     extract::{Path, Query, State},
@@ -7,6 +7,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use crate::common::*;
 
 #[derive(Deserialize)]
 pub struct ListThreadsQuery {
@@ -308,7 +309,7 @@ pub async fn react_to_post(
     let reaction_type = body
         .reaction_type
         .parse()
-        .map_err(|_| crate::ApiError::BadRequest("Invalid reaction type".into()))?;
+        .map_err(|_| ApiError::BadRequest("Invalid reaction type".into()))?;
     let post = state
         .discussion_service
         .react_to_post(auth_user.id, EntityId::from(id), reaction_type)

@@ -1,0 +1,3149 @@
+﻿cargo : warning: unused workspace dependency `aes-gcm`
+At line:4 char:1
++ cargo check -p infrastructure 2>&1 | Out-File -FilePath "C:\Users\FSD ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: unused...dency `aes-gcm`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  --> Cargo.toml:95:1
+   |
+95 | aes-gcm = "0.10"
+   | ^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `aes-gcm`
+warning: unused workspace dependency `async-nats`
+  --> Cargo.toml:62:1
+   |
+62 | async-nats = { version = "0.30", features = ["jetstream", "tokio"] }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `async-nats`
+warning: unused workspace dependency `aws-smithy-http`
+  --> Cargo.toml:58:1
+   |
+58 | aws-smithy-http = { version = "0.60" }
+   | ^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `aws-smithy-http`
+warning: unused workspace dependency `aws-smithy-types`
+  --> Cargo.toml:59:1
+   |
+59 | aws-smithy-types = { version = "1.2" }
+   | ^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `aws-smithy-types`
+warning: unused workspace dependency `aws-types`
+  --> Cargo.toml:57:1
+   |
+57 | aws-types = { version = "1.1" }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `aws-types`
+warning: unused workspace dependency `axum-extra`
+  --> Cargo.toml:38:1
+   |
+38 | axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `axum-extra`
+warning: unused workspace dependency `base64`
+  --> Cargo.toml:91:1
+   |
+91 | base64 = "0.22"
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `base64`
+warning: unused workspace dependency `bytes`
+  --> Cargo.toml:45:1
+   |
+45 | bytes = "1.5"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `bytes`
+warning: unused workspace dependency `config`
+  --> Cargo.toml:77:1
+   |
+77 | config = { version = "0.14", features = ["yaml", "toml", "env"] }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `config`
+warning: unused workspace dependency `ed25519-dalek`
+  --> Cargo.toml:96:1
+   |
+96 | ed25519-dalek = "2.0"
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `ed25519-dalek`
+warning: unused workspace dependency `fake`
+  --> Cargo.toml:85:1
+   |
+85 | fake = { version = "3.0", features = ["derive", "chrono"] }
+   | ^^^^
+   |
+help: consider removing the workspace dependency `fake`
+warning: unused workspace dependency `hex`
+  --> Cargo.toml:92:1
+   |
+92 | hex = "0.4"
+   | ^^^
+   |
+help: consider removing the workspace dependency `hex`
+warning: unused workspace dependency `hmac`
+  --> Cargo.toml:94:1
+   |
+94 | hmac = "0.12"
+   | ^^^^
+   |
+help: consider removing the workspace dependency `hmac`
+warning: unused workspace dependency `httptest`
+  --> Cargo.toml:87:1
+   |
+87 | httptest = "0.14"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `httptest`
+warning: unused workspace dependency `metrics`
+  --> Cargo.toml:72:1
+   |
+72 | metrics = "0.22"
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `metrics`
+warning: unused workspace dependency `metrics-exporter-prometheus`
+  --> Cargo.toml:73:1
+   |
+73 | metrics-exporter-prometheus = "0.13"
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `metrics-exporter-prometheus`
+warning: unused workspace dependency `mime`
+  --> Cargo.toml:40:1
+   |
+40 | mime = "0.3"
+   | ^^^^
+   |
+help: consider removing the workspace dependency `mime`
+warning: unused workspace dependency `mime_guess`
+  --> Cargo.toml:41:1
+   |
+41 | mime_guess = "2.0"
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `mime_guess`
+warning: unused workspace dependency `mockall`
+  --> Cargo.toml:83:1
+   |
+83 | mockall = { version = "0.12", features = ["nightly"] }
+   | ^^^^^^^
+   |
+help: consider removing the workspace dependency `mockall`
+warning: unused workspace dependency `opentelemetry`
+  --> Cargo.toml:69:1
+   |
+69 | opentelemetry = { version = "0.25", features = ["metrics", "trace", "stdout"] }
+   | ^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `opentelemetry`
+warning: unused workspace dependency `opentelemetry-otlp`
+  --> Cargo.toml:70:1
+   |
+70 | opentelemetry-otlp = { version = "0.17", features = ["tonic", "metrics", "trace"] }
+   | ^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `opentelemetry-otlp`
+warning: unused workspace dependency `opentelemetry-prometheus`
+  --> Cargo.toml:71:1
+   |
+71 | opentelemetry-prometheus = "0.20"
+   | ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `opentelemetry-prometheus`
+warning: unused workspace dependency `percent-encoding`
+  --> Cargo.toml:42:1
+   |
+42 | percent-encoding = "2.3"
+   | ^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `percent-encoding`
+warning: unused workspace dependency `pin-project`
+  --> Cargo.toml:47:1
+   |
+47 | pin-project = "1.1"
+   | ^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `pin-project`
+warning: unused workspace dependency `proptest`
+  --> Cargo.toml:84:1
+   |
+84 | proptest = "1.4"
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `proptest`
+warning: unused workspace dependency `sha2`
+  --> Cargo.toml:93:1
+   |
+93 | sha2 = "0.10"
+   | ^^^^
+   |
+help: consider removing the workspace dependency `sha2`
+warning: unused workspace dependency `sqlx-test`
+  --> Cargo.toml:82:1
+   |
+82 | sqlx-test = { version = "0.8", features = ["postgres"] }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `sqlx-test`
+warning: unused workspace dependency `tracing-opentelemetry`
+  --> Cargo.toml:74:1
+   |
+74 | tracing-opentelemetry = "0.23"
+   | ^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `tracing-opentelemetry`
+warning: unused workspace dependency `wiremock`
+  --> Cargo.toml:86:1
+   |
+86 | wiremock = { version = "0.5", features = ["actix", "tokio"] }
+   | ^^^^^^^^
+   |
+help: consider removing the workspace dependency `wiremock`
+warning: unused workspace dependency `x25519-dalek`
+  --> Cargo.toml:97:1
+   |
+97 | x25519-dalek = "2.0"
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `x25519-dalek`
+warning: unused field `edition` in `workspace.package`
+   --> Cargo.toml:101:1
+    |
+101 | edition = "2021"
+    | ^^^^^^^
+    |
+    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.edition`
+warning: unused field `license` in `workspace.package`
+   --> Cargo.toml:102:1
+    |
+102 | license = "MIT"
+    | ^^^^^^^
+    |
+help: consider removing the field `workspace.package.license`
+warning: unused field `publish` in `workspace.package`
+   --> Cargo.toml:103:1
+    |
+103 | publish = false
+    | ^^^^^^^
+    |
+help: consider removing the field `workspace.package.publish`
+warning: workspace (manifest) generated 33 warnings
+warning: unused imports: `AsRefStr`, `Display`, `EnumIter`, and `EnumString`
+ --> crates\domain\src\blog.rs:8:13
+  |
+8 | use strum::{AsRefStr, Display, EnumIter, EnumString};
+  |             ^^^^^^^^  ^^^^^^^  ^^^^^^^^  ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `academic::*`
+  --> crates\domain\src\lib.rs:24:9
+   |
+24 | pub use academic::*;
+   |         ^^^^^^^^^^^
+
+warning: unused import: `assessment::*`
+  --> crates\domain\src\lib.rs:25:9
+   |
+25 | pub use assessment::*;
+   |         ^^^^^^^^^^^^^
+
+warning: unused import: `audit::*`
+  --> crates\domain\src\lib.rs:26:9
+   |
+26 | pub use audit::*;
+   |         ^^^^^^^^
+
+warning: unused import: `communication::*`
+  --> crates\domain\src\lib.rs:27:9
+   |
+27 | pub use communication::*;
+   |         ^^^^^^^^^^^^^^^^
+
+warning: unused import: `deadline::*`
+  --> crates\domain\src\lib.rs:28:9
+   |
+28 | pub use deadline::*;
+   |         ^^^^^^^^^^^
+
+warning: unused import: `finance::*`
+  --> crates\domain\src\lib.rs:30:9
+   |
+30 | pub use finance::*;
+   |         ^^^^^^^^^^
+
+warning: unused import: `learning::*`
+  --> crates\domain\src\lib.rs:32:9
+   |
+32 | pub use learning::*;
+   |         ^^^^^^^^^^^
+
+warning: unused import: `question::*`
+  --> crates\domain\src\lib.rs:33:9
+   |
+33 | pub use question::*;
+   |         ^^^^^^^^^^^
+
+warning: unused import: `traits::*`
+  --> crates\domain\src\lib.rs:34:9
+   |
+34 | pub use traits::*;
+   |         ^^^^^^^^^
+
+warning: unused import: `user::*`
+  --> crates\domain\src\lib.rs:35:9
+   |
+35 | pub use user::*;
+   |         ^^^^^^^
+
+warning: `domain` (lib) generated 11 warnings (run `cargo fix --lib -p domain` to apply 11 suggestions)
+warning: unused imports: `AcademicTitle`, `AcademicYearStatus`, `AccountStatus`, `AssignmentStatus`, `AssignmentType`, 
+`AttemptStatus`, `AttendanceStatus`, `CalendarEventType`, `CourseCode`, `CourseLevel`, `CourseStatus`, `CourseType`, 
+`CreditHours`, `DeadlineExtensionStatus`, `DeadlineType`, `DegreeType`, `DomainEmploymentStatus`, `Email`, 
+`EmployeeNumber`, `EnrollmentStatus`, `ExaminationStatus`, `FacultyStatus`, `FeeType`, `FileType`, `GradeLetter`, 
+`Grade`, `LessonProgressStatus`, `MaterialType`, `Money`, `NotificationType`, `PasswordHash`, `PaymentMethod`, 
+`PaymentStatus`, `Percentage`, `PhoneNumber`, `ProgramType`, `QuestionDifficulty`, `QuestionType`, `QuizStatus`, 
+`QuizType`, `RegistrationNumber`, `ResultApprovalStatus`, `SemesterType`, `SubmissionStatus`, `UserRole`, and 
+`UserStatus`
+  --> crates\application\src\commands.rs:4:5
+   |
+ 4 |     AcademicTitle, AcademicYearStatus, AccountStatus, AssignmentStatus, AssignmentType,
+   |     ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+ 5 |     AttemptStatus, AttendanceStatus, CalendarEventType, CourseCode, CourseLevel, CourseStatus,
+   |     ^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^
+ 6 |     CourseType, CreditHours, DeadlineExtensionStatus, DeadlineType, DegreeType,
+   |     ^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^
+ 7 |     DomainEmploymentStatus, Email, EmployeeNumber, EnrollmentStatus, EntityId, ExaminationStatus,
+   |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^            ^^^^^^^^^^^^^^^^^
+ 8 |     FacultyStatus, FeeType, FileType, Grade, GradeLetter, LessonProgressStatus, MaterialType,
+   |     ^^^^^^^^^^^^^  ^^^^^^^  ^^^^^^^^  ^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^
+ 9 |     Money, NotificationType, PasswordHash, PaymentMethod, PaymentStatus, Percentage, PhoneNumber,
+   |     ^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^^^^
+10 |     ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, RegistrationNumber,
+   |     ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^^^^^^^^
+11 |     ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
+   |     ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::services::*`
+  --> crates\application\src\commands.rs:13:5
+   |
+13 | use crate::services::*;
+   |     ^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\commands.rs:15:22
+   |
+15 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+  --> crates\application\src\commands.rs:17:5
+   |
+17 | use std::collections::HashMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::services::*`
+  --> crates\application\src\commands.rs:66:9
+   |
+66 |     use crate::services::*;
+   |         ^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `AccountFilters`, `AssignmentFilters`, `AttemptFilters`, `AttendanceFilters`, 
+`AuditLogFilters`, `CalendarParams`, `CourseFilters`, `CreatePostCommand`, `CreateThreadCommand`, `DeadlineFilters`, 
+`DepartmentFilters`, `EnrollmentFilters`, `ExaminationFilters`, `ExtensionFilters`, `FacultyFilters`, 
+`FeeStructureFilters`, `FileFilters`, `FileListParams`, `InvoiceFilters`, `LecturerFilters`, `LessonProgressStatus`, 
+`NotificationFilters`, `PaymentFilters`, `PostFilters`, `PostSort`, `ProgramFilters`, `QuestionBankFilters`, 
+`QuizAttemptFilters`, `QuizFilters`, `ReceiptFilters`, `StudentFilters`, `SubmissionFilters`, `ThreadFilters`, 
+`ThreadSort`, `UpdatePostCommand`, `UpdateThreadCommand`, and `UserFilters`
+  --> crates\application\src\ports.rs:4:5
+   |
+ 4 |     AccountFilters, AccountListParams, AssignmentFilters, AssignmentListParams, AttemptFilters,
+   |     ^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^
+ 5 |     AttemptListParams, AttendanceDateRangeParams, AttendanceFilters, AttendanceListParams,
+   |                                                   ^^^^^^^^^^^^^^^^^
+ 6 |     AuditLogFilters, AuditLogListParams, CalendarParams, CourseFilters, CourseListParams,
+   |     ^^^^^^^^^^^^^^^                      ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^
+ 7 |     CreatePostCommand, CreateThreadCommand, DeadlineFilters, DeadlineListParams, DepartmentFilters,
+   |     ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^                      ^^^^^^^^^^^^^^^^^
+ 8 |     DepartmentListParams, EnrollmentFilters, EnrollmentListParams, ExaminationFilters,
+   |                           ^^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^^^^^^
+ 9 |     ExaminationListParams, ExtensionFilters, ExtensionListParams, FacultyFilters,
+   |                            ^^^^^^^^^^^^^^^^                       ^^^^^^^^^^^^^^
+10 |     FacultyListParams, FeeStructureFilters, FeeStructureListParams, FileFilters, FileListParams,
+   |                        ^^^^^^^^^^^^^^^^^^^                          ^^^^^^^^^^^  ^^^^^^^^^^^^^^
+11 |     GroupDiscussionListParams, GroupListParams, BlogListParams,
+12 |     InvoiceFilters, InvoiceListParams,
+   |     ^^^^^^^^^^^^^^
+13 |     LecturerFilters, LecturerListParams, LessonProgressStatus,
+   |     ^^^^^^^^^^^^^^^                      ^^^^^^^^^^^^^^^^^^^^
+14 |     NotificationFilters, NotificationListParams, PaginatedResult, PaymentFilters,
+   |     ^^^^^^^^^^^^^^^^^^^                                           ^^^^^^^^^^^^^^
+15 |     PaymentListParams, PostFilters, PostListParams, PostSearchParams, PostSort, ProgramFilters,
+   |                        ^^^^^^^^^^^                                    ^^^^^^^^  ^^^^^^^^^^^^^^
+16 |     ProgramListParams, QuestionBankFilters, QuestionBankListParams, QuizAttemptFilters,
+   |                        ^^^^^^^^^^^^^^^^^^^                          ^^^^^^^^^^^^^^^^^^
+17 |     QuizAttemptListParams, QuizFilters, QuizListParams, ReceiptFilters, ReceiptListParams,
+   |                            ^^^^^^^^^^^                  ^^^^^^^^^^^^^^
+18 |     StudentFilters, StudentListParams, SubmissionFilters, SubmissionListParams, ThreadFilters,
+   |     ^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^                        ^^^^^^^^^^^^^
+19 |     ThreadListParams, ThreadSearchParams, ThreadSort, UpdatePostCommand, UpdateThreadCommand,
+   |                                           ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+20 |     UserFilters, UserListParams,
+   |     ^^^^^^^^^^^
+
+warning: unused imports: `AcademicTitle`, `AcademicYearStatus`, `AccountStatus`, `AssignmentStatus`, 
+`AttendanceStatus`, `CalendarEventType`, `CertificateTemplate`, `CourseLevel`, `CourseStatus`, `CourseType`, 
+`CreditHours`, `DeadlineExtensionStatus`, `DeadlineType`, `DiscussionStatus`, `DomainError`, `EmploymentStatus as 
+DomainEmploymentStatus`, `EnrollmentStatus`, `ExaminationStatus`, `FacultyStatus`, `FeeType`, `GradeLetter`, `Grade`, 
+`MaterialType`, `Money`, `NotificationType`, `PasswordHash`, `PaymentMethod`, `Percentage`, `PhoneNumber`, 
+`ProgramType`, `QuestionBankQuestion`, `QuestionBank`, `QuestionDifficulty`, `QuestionType`, `Question`, `QuizStatus`, 
+`ResultApprovalStatus`, `SemesterType`, `Sort`, `SubmissionStatus`, and `UserStatus`
+  --> crates\application\src\ports.rs:25:14
+   |
+25 |     errors::{DomainError, DomainResult},
+   |              ^^^^^^^^^^^
+26 |     AcademicEvent, AcademicTitle, AcademicYear, AcademicYearStatus, AccountStatus, Assignment,
+   |                    ^^^^^^^^^^^^^                ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^
+27 |     AssignmentAttachment, AssignmentStatus, AssignmentSubmission, AttendanceRecord,
+   |                           ^^^^^^^^^^^^^^^^
+28 |     AttendanceStatus, AuditLog, BankQuestion, CalendarEventType, Course, CourseAnnouncement,
+   |     ^^^^^^^^^^^^^^^^                          ^^^^^^^^^^^^^^^^^
+29 |     CourseCode, CourseEnrollment, CourseLevel, CourseModule, CoursePrerequisite, CourseStatus,
+   |                                   ^^^^^^^^^^^                                    ^^^^^^^^^^^^
+30 |     CourseType, CreditHours, Deadline, DeadlineExtension, DeadlineExtensionStatus, DeadlineType,
+   |     ^^^^^^^^^^  ^^^^^^^^^^^                               ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^
+31 |     Department, DiscussionPost, DiscussionReaction, DiscussionStatus, DiscussionThread, Email,
+   |                                                     ^^^^^^^^^^^^^^^^
+32 |     EmployeeNumber, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^
+33 |     Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus, Faculty,
+   |                                                           ^^^^^^^^^^^^^^^^^
+34 |     FacultyStatus, FeeStructure, FeeType, Grade, GradeLetter, Group, GroupDiscussion,
+   |     ^^^^^^^^^^^^^                ^^^^^^^  ^^^^^  ^^^^^^^^^^^
+35 |     GroupDiscussionPost, GroupMember, DiscussionSettings, Certificate,
+36 |     CertificateTemplate, BlogPost, Invoice, LearningMaterial, Lecturer,
+   |     ^^^^^^^^^^^^^^^^^^^
+37 |     LecturerCourseAssignment, Lesson, LessonProgress, LatePenalty, MaterialType, Money,
+   |                                                                    ^^^^^^^^^^^^  ^^^^^
+38 |     Notification, NotificationType, Pagination, PasswordHash, Payment, PaymentMethod,
+   |                   ^^^^^^^^^^^^^^^^              ^^^^^^^^^^^^           ^^^^^^^^^^^^^
+39 |     PaymentStatus, Percentage, PhoneNumber, Program, ProgramType, Question, QuestionBank,
+   |                    ^^^^^^^^^^  ^^^^^^^^^^^           ^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^^
+40 |     QuestionBankQuestion, QuestionDifficulty, QuestionType, Quiz, QuizAnswer,
+   |     ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^
+41 |     QuizAttempt, QuizQuestion, QuizStatus, ReactionType, Receipt, RegistrationNumber,
+   |                                ^^^^^^^^^^
+42 |     ResultApprovalStatus, Semester, SemesterType, Sort, Student, StudentAccount, StudentAnswer,
+   |     ^^^^^^^^^^^^^^^^^^^^            ^^^^^^^^^^^^  ^^^^
+43 |     SubmissionFile, SubmissionStatus, User, UserRole, UserStatus,
+   |                     ^^^^^^^^^^^^^^^^                  ^^^^^^^^^^
+
+warning: unused imports: `AcademicEvent`, `AcademicYear`, `AccountFilters`, `AccountListParams`, `AttendanceFilters`, 
+`AuditLogFilters`, `AuditLogListParams`, `CourseEnrollment`, `CourseFilters`, `DeadlineFilters`, `Deadline`, 
+`DepartmentFilters`, `Department`, `EnrollmentFilters`, `ExtensionFilters`, `FacultyFilters`, `Faculty`, 
+`FeeStructureListParams`, `FeeStructure`, `FileFilters`, `FileType`, `InvoiceFilters`, `InvoiceListParams`, 
+`LecturerFilters`, `Lecturer`, `NotificationChannel`, `NotificationFilters`, `NotificationType`, `Pagination`, 
+`PaymentFilters`, `PaymentListParams`, `Payment`, `ProgramFilters`, `QuestionBankFilters`, `QuizAttemptFilters`, 
+`QuizFilters`, `ReceiptFilters`, `ReceiptListParams`, `Receipt`, `Semester`, `Sort`, `StudentFilters`, `UserFilters`, 
+and `UserListParams`
+  --> crates\application\src\queries.rs:4:23
+   |
+ 4 |     AcademicCalendar, AcademicEvent, AcademicYear, AccountFilters, AccountListParams, Assignment,
+   |                       ^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^
+ 5 |     AssignmentListParams, AttendanceDateRangeParams, AttendanceFilters, AttendanceRecord,
+   |                                                      ^^^^^^^^^^^^^^^^^
+ 6 |     AuditLogFilters, AuditLogListParams, CalendarParams, Course, CourseEnrollment, CourseFilters,
+   |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^                          ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^
+ 7 |     CourseListParams, Deadline, DeadlineFilters, DeadlineInfo, Department, DepartmentFilters,
+   |                       ^^^^^^^^  ^^^^^^^^^^^^^^^                ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^
+ 8 |     EnrollmentFilters, EntityId, Examination, ExaminationListParams, ExtensionFilters, Faculty,
+   |     ^^^^^^^^^^^^^^^^^                                                ^^^^^^^^^^^^^^^^  ^^^^^^^
+ 9 |     FacultyFilters, FeeStructure, FeeStructureListParams, FileFilters, FileListParams, FileType,
+   |     ^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^                  ^^^^^^^^
+10 |     Invoice, InvoiceFilters, InvoiceListParams, Lecturer, LecturerFilters, Notification,
+   |              ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^^^^^^^^
+11 |     NotificationChannel, NotificationFilters, NotificationListParams, NotificationType,
+   |     ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^                          ^^^^^^^^^^^^^^^^
+12 |     PaginatedResult, Pagination, Payment, PaymentFilters, PaymentListParams, ProgramFilters,
+   |                      ^^^^^^^^^^  ^^^^^^^  ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+13 |     QuestionBankFilters, Quiz, QuizAttemptFilters, QuizFilters, Receipt, ReceiptFilters,
+   |     ^^^^^^^^^^^^^^^^^^^        ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^  ^^^^^^^^^^^^^^
+14 |     ReceiptListParams, Semester, Sort, StoredFile, Student, StudentAccount, StudentFilters,
+   |     ^^^^^^^^^^^^^^^^^  ^^^^^^^^  ^^^^                                       ^^^^^^^^^^^^^^
+15 |     StudentGrade, StudentListParams, StudentProgress, Transcript, User, UserFilters,
+   |                                                                         ^^^^^^^^^^^
+16 |     UserListParams,
+   |     ^^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\queries.rs:19:22
+   |
+19 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused imports: `PaginatedResult`, `Pagination`, and `Sort`
+ --> crates\application\src\services\academic_year.rs:4:49
+  |
+4 |     AcademicYear, AcademicYearStatus, EntityId, PaginatedResult, Pagination, Sort,
+  |                                                 ^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\academic_year.rs:7:14
+  |
+7 | use chrono::{DateTime, NaiveDate, Utc};
+  |              ^^^^^^^^             ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\academic_year.rs:8:22
+  |
+8 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `AnnouncementFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\announcement.rs:4:5
+  |
+4 |     AnnouncementFilters, AnnouncementListParams, CourseAnnouncement, EntityId, PaginatedResult,
+  |     ^^^^^^^^^^^^^^^^^^^
+5 |     Pagination, Sort,
+  |     ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\announcement.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\announcement.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `AssignmentFilters`, `Pagination`, `Sort`, and `SubmissionFilters`
+ --> crates\application\src\services\assignment.rs:4:5
+  |
+4 |     AssignmentFilters, AssignmentListParams, DeadlineExtension, EntityId, PaginatedResult,
+  |     ^^^^^^^^^^^^^^^^^
+5 |     Pagination, Percentage, Sort, SubmissionFilters, SubmissionListParams,
+  |     ^^^^^^^^^^              ^^^^  ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\assignment.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `AssignmentType` and `SubmissionFile`
+  --> crates\application\src\services\assignment.rs:11:79
+   |
+11 |     Assignment, AssignmentAttachment, AssignmentStatus, AssignmentSubmission, AssignmentType,
+   |                                                                               ^^^^^^^^^^^^^^
+12 |     SubmissionFile, SubmissionStatus,
+   |     ^^^^^^^^^^^^^^
+
+warning: unused imports: `AttendanceFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\attendance.rs:4:32
+  |
+4 |     AttendanceDateRangeParams, AttendanceFilters, AttendanceListParams, AttendanceRecord,
+  |                                ^^^^^^^^^^^^^^^^^
+5 |     AttendanceStatus, AttendanceStatusSummary, AttendanceSummary, BulkAttendanceRecord,
+6 |     CourseAttendanceSummary, EntityId, ExportFormat, PaginatedResult, Pagination, Percentage, Sort,
+  |                                                                       ^^^^^^^^^^              ^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\attendance.rs:10:22
+   |
+10 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused imports: `Email`, `PasswordHash`, and `PhoneNumber`
+ --> crates\application\src\services\auth.rs:3:21
+  |
+3 | use crate::common::{Email, EntityId, PasswordHash, PhoneNumber, User, UserRole, UserStatus};
+  |                     ^^^^^            ^^^^^^^^^^^^  ^^^^^^^^^^^
+
+warning: unused imports: `enums::*` and `value_objects::*`
+  --> crates\application\src\services\auth.rs:14:5
+   |
+14 |     enums::*,
+   |     ^^^^^^^^
+15 |     errors::{DomainError, DomainResult},
+16 |     value_objects::*,
+   |     ^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+  --> crates\application\src\services\auth.rs:19:5
+   |
+19 | use std::collections::HashMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `CalendarEventType`
+ --> crates\application\src\services\calendar.rs:4:38
+  |
+4 |     AcademicCalendar, AcademicEvent, CalendarEventType, CalendarParams, CreateAcademicEventCommand,
+  |                                      ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\calendar.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\calendar.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `CourseFilters`, `EnrollmentStatus`, `LessonWithContent`, `Pagination`, and `Sort`
+ --> crates\application\src\services\course.rs:4:74
+  |
+4 |     AssignmentRole, CourseAnnouncement, CourseDetails, CourseEnrollment, CourseFilters,
+  |                                                                          ^^^^^^^^^^^^^
+5 |     CourseListParams, CourseModule, EnrollmentStatus, EntityId, LearningMaterial,
+  |                                     ^^^^^^^^^^^^^^^^
+6 |     LecturerCourseAssignment, Lesson, LessonContent, LessonProgress, LessonWithContent,
+  |                                                                      ^^^^^^^^^^^^^^^^^
+7 |     MaterialType, PaginatedResult, Pagination, Sort,
+  |                                    ^^^^^^^^^^  ^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\course.rs:11:22
+   |
+11 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused imports: `CourseCode` and `CreditHours`
+  --> crates\application\src\services\course.rs:12:22
+   |
+12 | use domain::{Course, CourseCode, CourseLevel, CourseStatus, CourseType, CreditHours};
+   |                      ^^^^^^^^^^                                         ^^^^^^^^^^^
+
+warning: unused imports: `Assignment`, `CalendarEventType`, `CourseEnrollment`, `DeadlineFilters`, `Examination`, 
+`ExtensionFilters`, `ExtensionListParams`, `Pagination`, `Percentage`, `Quiz`, `Sort`, and `TimeRange`
+ --> crates\application\src\services\deadline.rs:4:38
+  |
+4 |     AcademicCalendar, AcademicEvent, Assignment, CalendarEventType, CalendarParams,
+  |                                      ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^
+5 |     CourseEnrollment, CreateAcademicEventCommand, Deadline, DeadlineExtension,
+  |     ^^^^^^^^^^^^^^^^
+6 |     DeadlineExtensionStatus, DeadlineFilters, DeadlineInfo, DeadlineListParams, DeadlineType,
+  |                              ^^^^^^^^^^^^^^^
+7 |     EntityId, Examination, ExtensionFilters, ExtensionListParams, PaginatedResult, Pagination,
+  |               ^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^                   ^^^^^^^^^^
+8 |     Percentage, Quiz, ReminderSchedule, Sort, TimeRange, UpdateAcademicEventCommand,
+  |     ^^^^^^^^^^  ^^^^                    ^^^^  ^^^^^^^^^
+
+warning: unused imports: `Duration` and `NaiveDate`
+  --> crates\application\src\services\deadline.rs:11:24
+   |
+11 | use chrono::{DateTime, Duration, NaiveDate, Utc};
+   |                        ^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `sqlx::PgPool`
+  --> crates\application\src\services\deadline.rs:13:5
+   |
+13 | use sqlx::PgPool;
+   |     ^^^^^^^^^^^^
+
+warning: unused imports: `DepartmentFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\department.rs:4:17
+  |
+4 |     Department, DepartmentFilters, DepartmentListParams, DepartmentWithHead, EntityId,
+  |                 ^^^^^^^^^^^^^^^^^
+5 |     PaginatedResult, Pagination, Sort,
+  |                      ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\department.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\department.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `DiscussionStatus`, `PostFilters`, `PostSort`, `ThreadFilters`, and `ThreadSort`
+ --> crates\application\src\services\discussion.rs:4:81
+  |
+4 |     CreatePostCommand, CreateThreadCommand, DiscussionPost, DiscussionReaction, DiscussionStatus,
+  |                                                                                 ^^^^^^^^^^^^^^^^
+5 |     DiscussionThread, PaginatedResult, PostFilters, PostListParams, PostSearchParams, PostSort,
+  |                                        ^^^^^^^^^^^                                    ^^^^^^^^
+6 |     ReactionType, ThreadFilters, ThreadListParams, ThreadSearchParams, ThreadSort,
+  |                   ^^^^^^^^^^^^^                                        ^^^^^^^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+  --> crates\application\src\services\discussion.rs:11:14
+   |
+11 | use chrono::{DateTime, Utc};
+   |              ^^^^^^^^  ^^^
+
+warning: unused import: `value_objects::*`
+  --> crates\application\src\services\discussion.rs:14:5
+   |
+14 |     value_objects::*,
+   |     ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `EnrollmentFilters`, `EnrollmentListParams`, `PaginatedResult`, `Pagination`, and `Sort`
+ --> crates\application\src\services\enrollment.rs:4:23
+  |
+4 |     CourseEnrollment, EnrollmentFilters, EnrollmentListParams, EnrollmentStatus, EntityId,
+  |                       ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+5 |     PaginatedResult, Pagination, Sort,
+  |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\enrollment.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\enrollment.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `AttemptFilters`, `ExaminationFilters`, `Pagination`, `QuestionBankFilters`, 
+`QuestionDifficulty`, `QuestionOption`, `QuizFilters`, `QuizType`, and `Sort`
+ --> crates\application\src\services\examination.rs:4:5
+  |
+4 |     AttemptFilters, AttemptListParams, BankQuestion, EntityId, ExaminationFilters,
+  |     ^^^^^^^^^^^^^^                                             ^^^^^^^^^^^^^^^^^^
+5 |     ExaminationListParams, PaginatedResult, Pagination, Percentage, QuestionBankFilters,
+  |                                             ^^^^^^^^^^              ^^^^^^^^^^^^^^^^^^^
+6 |     QuestionBankListParams, QuestionDifficulty, QuestionOption, QuestionType, Quiz, QuizAnswer,
+  |                             ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^
+7 |     QuizAttempt, QuizFilters, QuizListParams, QuizQuestion, QuizStatusInfo, QuizType, Sort,
+  |                  ^^^^^^^^^^^                                                ^^^^^^^^  ^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\examination.rs:11:22
+   |
+11 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused import: `AttemptStatus`
+  --> crates\application\src\services\examination.rs:13:5
+   |
+13 |     AttemptStatus, Examination, ExaminationAttempt, ExaminationQuestion, ExaminationStatus,
+   |     ^^^^^^^^^^^^^
+
+warning: unused imports: `FacultyFilters`, `FacultyStatus`, `Pagination`, and `Sort`
+ --> crates\application\src\services\faculty.rs:4:24
+  |
+4 |     EntityId, Faculty, FacultyFilters, FacultyListParams, FacultyStatus, FacultyWithDepartments,
+  |                        ^^^^^^^^^^^^^^                     ^^^^^^^^^^^^^
+5 |     PaginatedResult, Pagination, Sort,
+  |                      ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\faculty.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\faculty.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `FileFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\file.rs:4:15
+  |
+4 |     EntityId, FileFilters, FileListParams, FileMetadata, FileType, FileUsageStats, PaginatedResult,
+  |               ^^^^^^^^^^^
+5 |     Pagination, Sort, StoredFile, UploadUrlResponse,
+  |     ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\file.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused imports: `AccountFilters`, `AccountListParams`, `AccountStatus`, `FeeStructureFilters`, 
+`InvoiceFilters`, `Pagination`, `PaymentFilters`, `PaymentStatus`, `Percentage`, `ReceiptFilters`, 
+`ReceiptListParams`, and `Sort`
+ --> crates\application\src\services\finance.rs:4:5
+  |
+4 |     AccountFilters, AccountListParams, AccountStatus, EntityId, ExportFormat, FeeStructure,
+  |     ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^
+5 |     FeeStructureFilters, FeeStructureListParams, FeeType, Invoice, InvoiceFilters,
+  |     ^^^^^^^^^^^^^^^^^^^                                            ^^^^^^^^^^^^^^
+6 |     InvoiceListParams, Money, PaginatedResult, Pagination, Payment, PaymentFilters,
+  |                                                ^^^^^^^^^^           ^^^^^^^^^^^^^^
+7 |     PaymentListParams, PaymentMethod, PaymentStatus, Percentage, Receipt, ReceiptFilters,
+  |                                       ^^^^^^^^^^^^^  ^^^^^^^^^^           ^^^^^^^^^^^^^^
+8 |     ReceiptListParams, Sort, StudentAccount,
+  |     ^^^^^^^^^^^^^^^^^  ^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\finance.rs:12:22
+   |
+12 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused imports: `AcademicStanding`, `GradeLetter`, `Grade`, `PaginatedResult`, `Pagination`, `Percentage`, 
+and `Sort`
+ --> crates\application\src\services\grade.rs:4:5
+  |
+4 |     AcademicStanding, ClassStatistics, EntityId, ExportFormat, Grade, GradeCalculation,
+  |     ^^^^^^^^^^^^^^^^                                           ^^^^^
+5 |     GradeDistribution, GradeLetter, GradingSchemeValidation, PaginatedResult, Pagination,
+  |                        ^^^^^^^^^^^                           ^^^^^^^^^^^^^^^  ^^^^^^^^^^
+6 |     Percentage, ResultApproval, Sort, StudentGrade, Transcript, UpdateGradeCommand,
+  |     ^^^^^^^^^^                  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\grade.rs:9:14
+  |
+9 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\grade.rs:10:22
+   |
+10 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: unused imports: `Deserialize` and `Serialize`
+  --> crates\application\src\services\grade.rs:11:13
+   |
+11 | use serde::{Deserialize, Serialize};
+   |             ^^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+  --> crates\application\src\services\grade.rs:12:5
+   |
+12 | use std::collections::HashMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `LecturerFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\lecturer.rs:4:80
+  |
+4 |     AcademicTitle, DomainEmploymentStatus, EmployeeNumber, EntityId, Lecturer, LecturerFilters,
+  |                                                                                ^^^^^^^^^^^^^^^
+5 |     LecturerListParams, OfficeHours, PaginatedResult, Pagination, Sort,
+  |                                                       ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\lecturer.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\lecturer.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `LessonProgressStatus`, `LessonWithContent`, and `PaginatedResult`
+ --> crates\application\src\services\lesson.rs:4:72
+  |
+4 |     EntityId, LearningMaterial, Lesson, LessonContent, LessonProgress, LessonProgressStatus,
+  |                                                                        ^^^^^^^^^^^^^^^^^^^^
+5 |     LessonWithContent, MaterialType, PaginatedResult,
+  |     ^^^^^^^^^^^^^^^^^                ^^^^^^^^^^^^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\lesson.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\lesson.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused import: `PaginatedResult`
+ --> crates\application\src\services\module.rs:3:45
+  |
+3 | use crate::common::{CourseModule, EntityId, PaginatedResult};
+  |                                             ^^^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\module.rs:6:22
+  |
+6 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `NotificationChannel`, `NotificationFilters`, `Pagination`, and `Sort`
+ --> crates\application\src\services\notification.rs:4:29
+  |
+4 |     EntityId, Notification, NotificationChannel, NotificationFilters, NotificationListParams,
+  |                             ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+5 |     NotificationType, PaginatedResult, Pagination, Sort,
+  |                                        ^^^^^^^^^^  ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\notification.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\notification.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `Pagination`, `ProgramFilters`, and `Sort`
+ --> crates\application\src\services\program.rs:4:44
+  |
+4 |     DegreeType, EntityId, PaginatedResult, Pagination, Program, ProgramFilters, ProgramListParams,
+  |                                            ^^^^^^^^^^           ^^^^^^^^^^^^^^
+5 |     ProgramWithDetails, Sort,
+  |                         ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\program.rs:8:14
+  |
+8 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\program.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `BankQuestion`, `Pagination`, `QuestionBankFilters`, and `Sort`
+ --> crates\application\src\services\question_bank.rs:4:5
+  |
+4 |     BankQuestion, EntityId, PaginatedResult, Pagination, QuestionBankFilters,
+  |     ^^^^^^^^^^^^                             ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+5 |     QuestionBankListParams, QuestionDifficulty, QuestionType, Sort,
+  |                                                               ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\question_bank.rs:9:14
+  |
+9 | use chrono::{DateTime, Utc};
+  |              ^^^^^^^^  ^^^
+
+warning: unused import: `ExaminationQuestion`
+  --> crates\application\src\services\question_bank.rs:12:5
+   |
+12 |     ExaminationQuestion, Question, QuestionBank, QuestionBankQuestion,
+   |     ^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+  --> crates\application\src\services\question_bank.rs:14:5
+   |
+14 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+
+warning: unused imports: `Pagination`, `QuizAnswer`, `QuizFilters`, and `Sort`
+ --> crates\application\src\services\quiz.rs:4:32
+  |
+4 |     EntityId, PaginatedResult, Pagination, QuestionOption, QuestionType, Quiz, QuizAnswer,
+  |                                ^^^^^^^^^^                                      ^^^^^^^^^^
+5 |     QuizAttempt, QuizFilters, QuizListParams, QuizQuestion, QuizStatusInfo, QuizType, Sort,
+  |                  ^^^^^^^^^^^                                                          ^^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\quiz.rs:9:22
+  |
+9 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `PaginatedResult`, `Pagination`, and `Sort`
+ --> crates\application\src\services\semester.rs:3:31
+  |
+3 | use crate::common::{EntityId, PaginatedResult, Pagination, Semester, SemesterType, Sort};
+  |                               ^^^^^^^^^^^^^^^  ^^^^^^^^^^                          ^^^^
+
+warning: unused imports: `DateTime` and `Utc`
+ --> crates\application\src\services\semester.rs:5:14
+  |
+5 | use chrono::{DateTime, NaiveDate, Utc};
+  |              ^^^^^^^^             ^^^
+
+warning: unused import: `DomainError`
+ --> crates\application\src\services\semester.rs:6:22
+  |
+6 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused imports: `GradeLetter`, `Grade`, `Percentage`, and `TimeRange`
+ --> crates\application\src\services\student.rs:4:77
+  |
+4 |     CourseEnrollment, EmergencyContact, EnrollmentStatus, EntityId, Gender, Grade, GradeLetter,
+  |                                                                             ^^^^^  ^^^^^^^^^^^
+5 |     PaginatedResult, Pagination, Percentage, RegistrationNumber, Sort, Student, StudentStatus,
+  |                                  ^^^^^^^^^^
+6 |     TimeRange, Transcript,
+  |     ^^^^^^^^^
+
+warning: unused import: `DomainError`
+  --> crates\application\src\services\student.rs:10:22
+   |
+10 | use domain::errors::{DomainError, DomainResult};
+   |                      ^^^^^^^^^^^
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:30:9
+   |
+30 | pub use announcement::*;
+   |         ^^^^^^^^^^^^^^^ the name `AnnouncementService` in the type namespace is first re-exported here
+...
+35 | pub use course::*;
+   |         --------- but the name `AnnouncementService` in the type namespace is also re-exported here
+   |
+   = note: `#[warn(ambiguous_glob_reexports)]` on by default
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:30:9
+   |
+30 | pub use announcement::*;
+   |         ^^^^^^^^^^^^^^^ the name `CreateAnnouncementCommand` in the type namespace is first re-exported here
+...
+35 | pub use course::*;
+   |         --------- but the name `CreateAnnouncementCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:30:9
+   |
+30 | pub use announcement::*;
+   |         ^^^^^^^^^^^^^^^ the name `UpdateAnnouncementCommand` in the type namespace is first re-exported here
+...
+35 | pub use course::*;
+   |         --------- but the name `UpdateAnnouncementCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:34:9
+   |
+34 | pub use calendar::*;
+   |         ^^^^^^^^^^^ the name `CalendarService` in the type namespace is first re-exported here
+35 | pub use course::*;
+36 | pub use deadline::*;
+   |         ----------- but the name `CalendarService` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `ModuleService` in the type namespace is first re-exported here
+...
+47 | pub use module::*;
+   |         --------- but the name `ModuleService` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `LessonService` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `LessonService` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `MaterialService` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `MaterialService` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `CreateModuleCommand` in the type namespace is first re-exported here
+...
+47 | pub use module::*;
+   |         --------- but the name `CreateModuleCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `UpdateModuleCommand` in the type namespace is first re-exported here
+...
+47 | pub use module::*;
+   |         --------- but the name `UpdateModuleCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `CreateLessonCommand` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `CreateLessonCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `UpdateLessonCommand` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `UpdateLessonCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `CreateMaterialCommand` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `CreateMaterialCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:35:9
+   |
+35 | pub use course::*;
+   |         ^^^^^^^^^ the name `UpdateMaterialCommand` in the type namespace is first re-exported here
+...
+46 | pub use lesson::*;
+   |         --------- but the name `UpdateMaterialCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:39:9
+   |
+39 | pub use enrollment::*;
+   |         ^^^^^^^^^^^^^ the name `EnrollStudentCommand` in the type namespace is first re-exported here
+...
+53 | pub use student::*;
+   |         ---------- but the name `EnrollStudentCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `QuizService` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `QuizService` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `CreateQuizCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `CreateQuizCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `UpdateQuizCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `UpdateQuizCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `AddQuizQuestionCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `AddQuizQuestionCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `UpdateQuizQuestionCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `UpdateQuizQuestionCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `StartQuizAttemptCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `StartQuizAttemptCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `SubmitQuizAttemptCommand` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `SubmitQuizAttemptCommand` in the type namespace is also re-exported here
+
+warning: ambiguous glob re-exports
+  --> crates\application\src\services.rs:40:9
+   |
+40 | pub use examination::*;
+   |         ^^^^^^^^^^^^^^ the name `QuizDetails` in the type namespace is first re-exported here
+...
+51 | pub use quiz::*;
+   |         ------- but the name `QuizDetails` in the type namespace is also re-exported here
+
+warning: unused import: `lesson::*`
+  --> crates\application\src\services.rs:46:9
+   |
+46 | pub use lesson::*;
+   |         ^^^^^^^^^
+
+warning: unused import: `module::*`
+  --> crates\application\src\services.rs:47:9
+   |
+47 | pub use module::*;
+   |         ^^^^^^^^^
+
+warning: unused variable: `e`
+   --> crates\application\src\services\auth.rs:698:23
+    |
+698 |             .map_err(|e| DomainError::TokenInvalid)?;
+    |                       ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `reason`
+   --> crates\application\src\services\deadline.rs:458:9
+    |
+458 |         reason: String,
+    |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_reason`
+
+warning: unused variable: `i`
+   --> crates\application\src\services\deadline.rs:504:22
+    |
+504 |                 for (i, reminder) in updated_reminders.iter_mut().enumerate() {
+    |                      ^ help: if this is intentional, prefix it with an underscore: `_i`
+
+warning: unused variable: `notification`
+   --> crates\application\src\services\deadline.rs:514:33
+    |
+514 | ...                   let notification = domain::entities::Notification {
+    |                           ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: 
+`_notification`
+
+warning: fields `notification_repo` and `email_service` are never read
+   --> crates\application\src\services\deadline.rs:136:5
+    |
+128 | pub struct DeadlineServiceImpl {
+    |            ------------------- fields in this struct
+...
+136 |     notification_repo: Arc<dyn crate::ports::NotificationRepository>,
+    |     ^^^^^^^^^^^^^^^^^
+137 |     email_service: Arc<dyn crate::ports::EmailService>,
+    |     ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `application` (lib) generated 110 warnings (run `cargo fix --lib -p application` to apply 87 suggestions)
+    Checking infrastructure v0.1.0 (C:\Users\FSD\Desktop\LMS\college-lms\crates\infrastructure)
+error: expected one of `!`, `+`, `::`, `where`, or `{`, found `(`
+   --> crates\infrastructure\src\repositories\discussion.rs:453:24
+    |
+ 27 | impl DiscussionRepository for DiscussionRepositoryImpl {
+    |                                                        - while parsing this item list starting here
+...
+453 |     ) -> DomainResult<>() {
+    |                        ^ expected one of `!`, `+`, `::`, `where`, or `{`
+...
+469 | }
+    | - the item list ends here
+
+error: expected curly braces
+   --> crates\infrastructure\src\repositories\discussion.rs:453:24
+    |
+453 |     ) -> DomainResult<>() {
+    |                        ^
+
+error[E0432]: unresolved import `domain::entities::BlogPost`
+ --> crates\infrastructure\src\repositories\blog.rs:7:16
+  |
+7 |     entities::{BlogPost},
+  |                ^^^^^^^^ no `BlogPost` in `entities`
+
+error[E0432]: unresolved import `domain::entities::Certificate`
+ --> crates\infrastructure\src\repositories\certificate.rs:6:16
+  |
+6 |     entities::{Certificate},
+  |                ^^^^^^^^^^^ no `Certificate` in `entities`
+
+warning: unused import: `rand::Rng`
+  --> crates\infrastructure\src\auth.rs:19:5
+   |
+19 | use rand::Rng;
+   |     ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::HashMap`
+  --> crates\infrastructure\src\auth.rs:20:5
+   |
+20 | use std::collections::HashMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `debug` and `error`
+ --> crates\infrastructure\src\cache.rs:7:15
+  |
+7 | use tracing::{debug, error};
+  |               ^^^^^  ^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\infrastructure\src\config.rs:3:22
+  |
+3 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused import: `warn`
+ --> crates\infrastructure\src\database.rs:6:21
+  |
+6 | use tracing::{info, warn};
+  |                     ^^^^
+
+warning: unused import: `error`
+  --> crates\infrastructure\src\email.rs:13:15
+   |
+13 | use tracing::{error, info};
+   |               ^^^^^
+
+warning: unused import: `application::ports::*`
+ --> crates\infrastructure\src\health.rs:5:5
+  |
+5 | use application::ports::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `info`
+  --> crates\infrastructure\src\health.rs:10:29
+   |
+10 | use tracing::{debug, error, info};
+   |                             ^^^^
+
+warning: unused import: `DomainError`
+ --> crates\infrastructure\src\messaging.rs:4:22
+  |
+4 | use domain::errors::{DomainError, DomainResult};
+  |                      ^^^^^^^^^^^
+
+warning: unused import: `AssignmentDetails`
+ --> crates\infrastructure\src\repositories\assignment.rs:4:26
+  |
+4 | use application::ports::{AssignmentDetails, AssignmentRepository};
+  |                          ^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DomainError` and `value_objects::*`
+ --> crates\infrastructure\src\repositories\assignment.rs:8:14
+  |
+8 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+9 |     value_objects::*,
+  |     ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DomainError` and `value_objects::*`
+  --> crates\infrastructure\src\repositories\blog.rs:9:14
+   |
+ 9 |     errors::{DomainError, DomainResult},
+   |              ^^^^^^^^^^^
+10 |     value_objects::*,
+   |     ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DomainError` and `value_objects::*`
+ --> crates\infrastructure\src\repositories\certificate.rs:8:14
+  |
+8 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+9 |     value_objects::*,
+  |     ^^^^^^^^^^^^^^^^
+
+warning: unused import: `CourseDetails`
+ --> crates\infrastructure\src\repositories\course.rs:4:26
+  |
+4 | use application::ports::{CourseDetails, CourseRepository};
+  |                          ^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\infrastructure\src\repositories\course.rs:8:14
+  |
+8 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+
+warning: unused imports: `PostListParams` and `ThreadListParams`
+ --> crates\infrastructure\src\repositories\discussion.rs:3:27
+  |
+3 | use application::common::{PostListParams, ThreadListParams};
+  |                           ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^
+
+warning: unused import: `application::ports::DiscussionRepository`
+ --> crates\infrastructure\src\repositories\discussion.rs:4:5
+  |
+4 | use application::ports::DiscussionRepository;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DomainError`, `DomainResult`, and `value_objects::*`
+ --> crates\infrastructure\src\repositories\discussion.rs:8:14
+  |
+8 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^  ^^^^^^^^^^^^
+9 |     value_objects::*,
+  |     ^^^^^^^^^^^^^^^^
+
+warning: unused import: `ExaminationDetails`
+ --> crates\infrastructure\src\repositories\examination.rs:4:26
+  |
+4 | use application::ports::{ExaminationDetails, ExaminationRepository};
+  |                          ^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `DomainError`, `ExaminationQuestion`, and `value_objects::*`
+ --> crates\infrastructure\src\repositories\examination.rs:7:29
+  |
+7 |     entities::{Examination, ExaminationQuestion},
+  |                             ^^^^^^^^^^^^^^^^^^^
+8 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+9 |     value_objects::*,
+  |     ^^^^^^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\infrastructure\src\repositories\lecturer.rs:7:14
+  |
+7 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+
+warning: unused import: `DomainError`
+ --> crates\infrastructure\src\repositories\student.rs:9:14
+  |
+9 |     errors::{DomainError, DomainResult},
+  |              ^^^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+ --> crates\infrastructure\src\sms.rs:8:5
+  |
+8 | use std::sync::Arc;
+  |     ^^^^^^^^^^^^^^
+
+warning: unused import: `BehaviorVersion`
+ --> crates\infrastructure\src\storage.rs:7:14
+  |
+7 |     config::{BehaviorVersion, Credentials, Region},
+  |              ^^^^^^^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+  --> crates\infrastructure\src\storage.rs:12:5
+   |
+12 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+
+warning: unused import: `error`
+  --> crates\infrastructure\src\storage.rs:13:15
+   |
+13 | use tracing::{error, info};
+   |               ^^^^^
+
+error[E0195]: lifetime parameters or bounds on method `hash_password` do not match the trait declaration
+   --> crates\infrastructure\src\auth.rs:224:27
+    |
+204 | #[async_trait]
+    | -------------- this bound might be missing in the impl
+205 | pub trait PasswordServiceTrait: Send + Sync {
+206 |     async fn hash_password(&self, password: &str) -> DomainResult<String>;
+    |              ------------------------------------
+    |              |             |                |
+    |              |             |                this bound might be missing in the impl
+    |              |             this bound might be missing in the impl
+    |              lifetimes in impl do not match this method in trait
+...
+224 |     async fn hash_password(&self, password: &str) -> DomainResult<String> {
+    |                           ^ lifetimes do not match method in trait
+
+error[E0195]: lifetime parameters or bounds on method `verify_password` do not match the trait declaration
+   --> crates\infrastructure\src\auth.rs:228:29
+    |
+204 | #[async_trait]
+    | -------------- this bound might be missing in the impl
+...
+207 |     async fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool>;
+    |              --------------------------------------------------
+    |              |               |                |           |
+    |              |               |                |           this bound might be missing in the impl
+    |              |               |                this bound might be missing in the impl
+    |              |               this bound might be missing in the impl
+    |              lifetimes in impl do not match this method in trait
+...
+228 |     async fn verify_password(&self, password: &str, hash: &str) -> DomainResult<bool> {
+    |                             ^ lifetimes do not match method in trait
+
+error[E0195]: lifetime parameters or bounds on method `validate_strength` do not match the trait declaration
+   --> crates\infrastructure\src\auth.rs:232:31
+    |
+204 | #[async_trait]
+    | -------------- this bound might be missing in the impl
+...
+208 |     async fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()>;
+    |              -----------------------------------------------------------
+    |              |                 |                |
+    |              |                 |                this bound might be missing in the impl
+    |              |                 this bound might be missing in the impl
+    |              lifetimes in impl do not match this method in trait
+...
+232 |     async fn validate_strength(&self, password: &str, min_length: usize) -> DomainResult<()> {
+    |                               ^ lifetimes do not match method in trait
+
+error[E0053]: method `send_with_attachments` has an incompatible type for trait
+   --> crates\infrastructure\src\email.rs:298:22
+    |
+298 |         attachments: Vec<EmailAttachment>,
+    |                      ^^^^^^^^^^^^^^^^^^^^ expected `application::ports::EmailAttachment`, found 
+`email::EmailAttachment`
+    |
+    = note: expected signature `fn(&'life0 EmailServiceImpl, &'life1 _, &'life2 _, &'life3 _, _, 
+Vec<application::ports::EmailAttachment>) -> Pin<_>`
+               found signature `fn(&'life0 EmailServiceImpl, &'life1 _, &'life2 _, &'life3 _, _, 
+Vec<email::EmailAttachment>) -> Pin<_>`
+help: change the parameter type to match the trait
+    |
+298 -         attachments: Vec<EmailAttachment>,
+298 +         attachments: std::vec::Vec<application::ports::EmailAttachment>,
+    |
+
+error[E0046]: not all trait items implemented, missing: `send`
+   --> crates\infrastructure\src\sms.rs:170:1
+    |
+170 | impl SmsService for SmsServiceImpl {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `send` in implementation
+    |
+    = help: implement the missing item: `fn send<'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 
+'async_trait>(&'life0 self, _: &'life1 str, _: &'life2 str) -> Pin<Box<(dyn std::future::Future<Output = Result<(), 
+DomainError>> + Send + 'async_trait)>> { todo!() }`
+
+error[E0053]: method `get_upload_url` has an incompatible type for trait
+   --> crates\infrastructure\src\storage.rs:309:1
+    |
+309 | #[async_trait]
+    | ^^^^^^^^^^^^^^ expected `std::string::String`, found `storage::UploadUrlResponse`
+    |
+    = note: expected signature `fn(&'life0 S3Storage, &'life1 _, &'life2 _, _) -> Pin<Box<(dyn 
+std::future::Future<Output = Result<std::string::String, DomainError>> + Send + 'async_trait)>>`
+               found signature `fn(&'life0 S3Storage, &'life1 _, &'life2 _, _) -> Pin<Box<(dyn 
+std::future::Future<Output = Result<storage::UploadUrlResponse, DomainError>> + Send + 'async_trait)>>`
+    = note: this error originates in the attribute macro `async_trait` (in Nightly builds, run with -Z macro-backtrace 
+for more info)
+help: change the output type to match the trait
+    |
+309 - #[async_trait]
+309 + Pin<Box<(dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send + 'async_trait)>>
+    |
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:411:38
+    |
+411 |             .setnx(&lock_key, owner, Some(ttl_seconds))
+    |              -----                   ^^^^^^^^^^^^^^^^^ expected `u64`, found `Option<u64>`
+    |              |
+    |              arguments to this method are incorrect
+    |
+    = note: expected type `u64`
+               found enum `std::option::Option<u64>`
+note: method defined here
+   --> crates\infrastructure\src\cache.rs:129:18
+    |
+129 |     pub async fn setnx(
+    |                  ^^^^^
+...
+133 |         ttl: u64,
+    |         --------
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:412:19
+    |
+409 |           let result = self
+    |  ______________________-
+410 | |             .redis
+411 | |             .setnx(&lock_key, owner, Some(ttl_seconds))
+412 | |             .await?;
+    | |                  -^ the trait `std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    | |__________________|
+    |                    this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:427:80
+    |
+427 |         let result: i64 = self.redis.eval(script, &[&lock_key], &[owner]).await?;
+    |                           -----------------------------------------------------^ the trait 
+`std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    |                           |
+    |                           this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:449:19
+    |
+446 |           let result: i64 = self
+    |  ___________________________-
+447 | |             .redis
+448 | |             .eval(script, &[&lock_key], &[owner, &ttl_seconds.to_string()])
+449 | |             .await?;
+    | |                  -^ the trait `std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    | |__________________|
+    |                    this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:456:9
+    |
+456 |         self.redis.get(&lock_key).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<Option<String>, DomainError>`, found 
+`Result<Option<String>, _>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0599]: no associated function or constant named `new` found for struct `deadpool_redis::Config` in the current 
+scope
+   --> crates\infrastructure\src\cache.rs:16:39
+    |
+ 16 |         let mut cfg = DeadpoolConfig::new(config.url.clone());
+    |                                       ^^^ associated function or constant not found in `deadpool_redis::Config`
+    |
+note: if you're trying to build a new `deadpool_redis::Config` consider using one of the following associated 
+functions:
+      deadpool_redis::Config::from_url
+      deadpool_redis::Config::from_connection_info
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deadpool-redis-0.14.0\src\config.rs:97:5
+    |
+ 97 |     pub fn from_url<T: Into<String>>(url: T) -> Config {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+108 |     pub fn from_connection_info<T: Into<ConnectionInfo>>(connection_info: T) -> Config {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+  --> crates\infrastructure\src\cache.rs:42:45
+   |
+42 |         let mut conn = self.pool.get().await?;
+   |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+   |                        |
+   |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+   |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+  --> crates\infrastructure\src\errors.rs:7:1
+   |
+ 7 | pub enum InfrastructureError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+  --> crates\infrastructure\src\errors.rs:6:10
+   |
+ 6 | #[derive(Error, Debug)]
+   |          ^^^^^
+   |          |
+   |          `std::convert::From<RedisError>`
+   |          `std::convert::From<sqlx::Error>`
+   = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+  --> crates\infrastructure\src\cache.rs:54:45
+   |
+54 |         let mut conn = self.pool.get().await?;
+   |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+   |                        |
+   |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+   |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+  --> crates\infrastructure\src\errors.rs:7:1
+   |
+ 7 | pub enum InfrastructureError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+  --> crates\infrastructure\src\errors.rs:6:10
+   |
+ 6 | #[derive(Error, Debug)]
+   |          ^^^^^
+   |          |
+   |          `std::convert::From<RedisError>`
+   |          `std::convert::From<sqlx::Error>`
+   = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+  --> crates\infrastructure\src\cache.rs:65:45
+   |
+65 |         let mut conn = self.pool.get().await?;
+   |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+   |                        |
+   |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+   |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+  --> crates\infrastructure\src\errors.rs:7:1
+   |
+ 7 | pub enum InfrastructureError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+  --> crates\infrastructure\src\errors.rs:6:10
+   |
+ 6 | #[derive(Error, Debug)]
+   |          ^^^^^
+   |          |
+   |          `std::convert::From<RedisError>`
+   |          `std::convert::From<sqlx::Error>`
+   = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+  --> crates\infrastructure\src\cache.rs:72:45
+   |
+72 |         let mut conn = self.pool.get().await?;
+   |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+   |                        |
+   |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+   |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+  --> crates\infrastructure\src\errors.rs:7:1
+   |
+ 7 | pub enum InfrastructureError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+  --> crates\infrastructure\src\errors.rs:6:10
+   |
+ 6 | #[derive(Error, Debug)]
+   |          ^^^^^
+   |          |
+   |          `std::convert::From<RedisError>`
+   |          `std::convert::From<sqlx::Error>`
+   = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+  --> crates\infrastructure\src\cache.rs:83:45
+   |
+83 |         let mut conn = self.pool.get().await?;
+   |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+   |                        |
+   |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+   |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+  --> crates\infrastructure\src\errors.rs:7:1
+   |
+ 7 | pub enum InfrastructureError {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+  --> crates\infrastructure\src\errors.rs:6:10
+   |
+ 6 | #[derive(Error, Debug)]
+   |          ^^^^^
+   |          |
+   |          `std::convert::From<RedisError>`
+   |          `std::convert::From<sqlx::Error>`
+   = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0061]: this method takes 2 arguments but 1 argument was supplied
+   --> crates\infrastructure\src\cache.rs:84:31
+    |
+ 84 |         let count: i64 = conn.incr(key).await?;
+    |                               ^^^^----- argument #2 is missing
+    |
+note: method defined here
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\redis-0.24.1\src\commands\mod.rs:209:8
+    |
+209 |     fn incr<K: ToRedisArgs, V: ToRedisArgs>(key: K, delta: V) {
+    |        ^^^^
+help: provide the argument
+    |
+ 84 |         let count: i64 = conn.incr(key, /* delta */).await?;
+    |                                       +++++++++++++
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:101:45
+    |
+101 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:112:45
+    |
+112 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\cache.rs:114:19
+    |
+114 |         conn.mset(&args).await?;
+    |              ---- ^^^^^ expected `&[(_, _)]`, found `&Vec<&str>`
+    |              |
+    |              arguments to this method are incorrect
+    |
+    = note: expected reference `&[(_, _)]`
+               found reference `&Vec<&str>`
+note: method defined here
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\redis-0.24.1\src\commands\mod.rs:78:8
+    |
+ 78 |     fn mset<K: ToRedisArgs, V: ToRedisArgs>(items: &'a [(K, V)]) {
+    |        ^^^^
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:123:45
+    |
+123 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:135:45
+    |
+135 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:145:45
+    |
+145 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:156:45
+    |
+156 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:166:45
+    |
+166 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:177:45
+    |
+177 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:204:45
+    |
+204 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0277]: `?` couldn't convert the error to `InfrastructureError`
+   --> crates\infrastructure\src\cache.rs:221:45
+    |
+221 |         let mut conn = self.pool.get().await?;
+    |                        ---------------------^ the trait 
+`std::convert::From<deadpool::managed::errors::PoolError<RedisError>>` is not implemented for `InfrastructureError`
+    |                        |
+    |                        this can't be annotated with `?` because it has type `Result<_, 
+deadpool::managed::errors::PoolError<RedisError>>`
+    |
+note: `InfrastructureError` needs to implement `From<deadpool::managed::errors::PoolError<RedisError>>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+help: `InfrastructureError` implements trait `std::convert::From<T>`
+   --> crates\infrastructure\src\errors.rs:6:10
+    |
+  6 | #[derive(Error, Debug)]
+    |          ^^^^^
+    |          |
+    |          `std::convert::From<RedisError>`
+    |          `std::convert::From<sqlx::Error>`
+    = note: this error originates in the derive macro `Error` (in Nightly builds, run with -Z macro-backtrace for more 
+info)
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\cache.rs:224:19
+    |
+222 |         let mut cmd = redis::Script::new(script);
+    |                       -------------------------- expected due to this value
+223 |         for key in keys {
+224 |             cmd = cmd.key(key);
+    |                   ^^^^^^^^^^^^ expected `Script`, found `ScriptInvocation<'_>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\cache.rs:227:19
+    |
+222 |         let mut cmd = redis::Script::new(script);
+    |                       -------------------------- expected due to this value
+...
+227 |             cmd = cmd.arg(arg);
+    |                   ^^^^^^^^^^^^ expected `Script`, found `ScriptInvocation<'_>`
+
+error[E0382]: use of moved value: `f`
+   --> crates\infrastructure\src\database.rs:163:58
+    |
+152 |     f: F,
+    |     - move occurs because `f` has type `F`, which does not implement the `Copy` trait
+...
+162 |     loop {
+    |     ---- inside of this loop
+163 |         match with_transaction_isolated(pool, isolation, |tx| Box::pin(f(tx))).await {
+    |                                                          ^^^^          - use occurs due to use in closure
+    |                                                          |
+    |                                                          value moved into closure here, in previous iteration of 
+loop
+    |
+help: if `F` implemented `Clone`, you could clone the value
+   --> crates\infrastructure\src\database.rs:148:37
+    |
+148 | pub async fn with_transaction_retry<F, T>(
+    |                                     ^ consider constraining this type parameter with `Clone`
+...
+163 |         match with_transaction_isolated(pool, isolation, |tx| Box::pin(f(tx))).await {
+    |                                                                        - you could clone this value
+help: consider moving the expression out of the loop so it is only moved once
+    |
+162 ~     let mut value = f(tx);
+163 ~     loop {
+164 ~         match with_transaction_isolated(pool, isolation, |tx| Box::pin(value)).await {
+    |
+
+error[E0310]: the parameter type `T` may not live long enough
+   --> crates\infrastructure\src\database.rs:163:63
+    |
+163 |         match with_transaction_isolated(pool, isolation, |tx| Box::pin(f(tx))).await {
+    |                                                               ^^^^^^^^^^^^^^^
+    |                                                               |
+    |                                                               the parameter type `T` must be valid for the 
+static lifetime...
+    |                                                               ...so that the type `T` will meet its required 
+lifetime bounds
+    |
+help: consider adding an explicit lifetime bound
+    |
+148 | pub async fn with_transaction_retry<F, T: 'static>(
+    |                                         +++++++++
+
+error[E0282]: type annotations needed
+   --> crates\infrastructure\src\email.rs:167:31
+    |
+167 |                     .map_err(|e| DomainError::Internal(e.to_string()))?,
+    |                               ^                        - type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+167 |                     .map_err(|e: /* Type */| DomainError::Internal(e.to_string()))?,
+    |                                ++++++++++++
+
+error[E0599]: no method named `build` found for enum `Result<T, E>` in the current scope
+   --> crates\infrastructure\src\email.rs:182:14
+    |
+181 |         let email = email
+182 |             .build()
+    |              ^^^^^ method not found in `Result<lettre::Message, lettre::error::Error>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\email.rs:209:25
+    |
+205 |         let mut multipart = MultiPart::mixed();
+    |                             ------------------ expected due to this value
+...
+209 |             multipart = multipart.singlepart(SinglePart::html(body.to_string()));
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `MultiPartBuilder`, 
+found `MultiPart`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\email.rs:211:25
+    |
+205 |         let mut multipart = MultiPart::mixed();
+    |                             ------------------ expected due to this value
+...
+211 |             multipart = multipart.singlepart(SinglePart::plain(body.to_string()));
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `MultiPartBuilder`, 
+found `MultiPart`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\email.rs:218:64
+    |
+218 |                 .header(header::ContentDisposition::attachment(attachment.filename))
+    |                         -------------------------------------- ^^^^^^^^^^^^^^^^^^^ expected `&str`, found 
+`String`
+    |                         |
+    |                         arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\lettre-0.11.26\src\message\header\content_disp
+osition.rs:31:12
+    |
+ 31 |     pub fn attachment(file_name: &str) -> Self {
+    |            ^^^^^^^^^^
+help: consider borrowing here
+    |
+218 |                 .header(header::ContentDisposition::attachment(&attachment.filename))
+    |                                                                +
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\email.rs:220:25
+    |
+205 |         let mut multipart = MultiPart::mixed();
+    |                             ------------------ expected due to this value
+...
+220 |             multipart = multipart.singlepart(part);
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `MultiPartBuilder`, found `MultiPart`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\email.rs:231:24
+    |
+231 |             .multipart(multipart)
+    |              --------- ^^^^^^^^^ expected `MultiPart`, found `MultiPartBuilder`
+    |              |
+    |              arguments to this method are incorrect
+    |
+note: method defined here
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\lettre-0.11.26\src\message\mod.rs:495:12
+    |
+495 |     pub fn multipart(self, part: MultiPart) -> Result<Message, EmailError> {
+    |            ^^^^^^^^^
+
+error[E0599]: no method named `status` found for struct `sqlx::Pool<DB>` in the current scope
+   --> crates\infrastructure\src\health.rs:134:31
+    |
+134 |         let stats = self.pool.status();
+    |                               ^^^^^^ method not found in `sqlx::Pool<Postgres>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\sms.rs:113:59
+    |
+113 |         let params = [("src", &self.from_number), ("dst", to), ("text", message)];
+    |                                                           ^^ expected `&String`, found `&str`
+    |
+    = note: expected reference `&std::string::String`
+               found reference `&str`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\sms.rs:113:73
+    |
+113 |         let params = [("src", &self.from_number), ("dst", to), ("text", message)];
+    |                                                                         ^^^^^^^ expected `&String`, found `&str`
+    |
+    = note: expected reference `&std::string::String`
+               found reference `&str`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\sms.rs:143:20
+    |
+143 |             ("to", to),
+    |                    ^^ expected `&String`, found `&str`
+    |
+    = note: expected reference `&std::string::String`
+               found reference `&str`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\sms.rs:145:22
+    |
+145 |             ("text", message),
+    |                      ^^^^^^^ expected `&String`, found `&str`
+    |
+    = note: expected reference `&std::string::String`
+               found reference `&str`
+
+error[E0599]: no method named `to_str` found for reference `&str` in the current scope
+   --> crates\infrastructure\src\storage.rs:204:23
+    |
+204 |                 value.to_str().unwrap_or_default().to_string(),
+    |                       ^^^^^^
+    |
+help: there is a method `to_string` with a similar name
+    |
+204 |                 value.to_string().unwrap_or_default().to_string(),
+    |                             +++
+
+error[E0599]: no method named `unwrap_or_default` found for reference `&[aws_sdk_s3::types::Object]` in the current 
+scope
+   --> crates\infrastructure\src\storage.rs:292:44
+    |
+292 |             for obj in response.contents().unwrap_or_default() {
+    |                                            ^^^^^^^^^^^^^^^^^ method not found in `&[aws_sdk_s3::types::Object]`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\storage.rs:298:16
+    |
+298 |             if response.is_truncated() {
+    |                ^^^^^^^^^^^^^^^^^^^^^^^ expected `bool`, found `Option<bool>`
+    |
+    = note: expected type `bool`
+               found enum `std::option::Option<bool>`
+help: consider using `Option::expect` to unwrap the `std::option::Option<bool>` value, panicking if the value is an 
+`Option::None`
+    |
+298 |             if response.is_truncated().expect("REASON") {
+    |                                       +++++++++++++++++
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:258:9
+    |
+258 |         self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found 
+`Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:266:19
+    |
+263 |           let user_id_str = self
+    |  ___________________________-
+264 | |             .redis
+265 | |             .get(&key)
+266 | |             .await?
+    | |                  -^ the trait `std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    | |__________________|
+    |                    this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:273:9
+    |
+273 |         self.redis.delete(&key).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found `Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:304:9
+    |
+304 |         self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found 
+`Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:312:19
+    |
+309 |           let user_id_str = self
+    |  ___________________________-
+310 | |             .redis
+311 | |             .get(&key)
+312 | |             .await?
+    | |                  -^ the trait `std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    | |__________________|
+    |                    this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:319:9
+    |
+319 |         self.redis.delete(&key).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found `Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:344:9
+    |
+344 |         self.redis.set(&key, &user_id.to_string(), Some(ttl)).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found 
+`Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:352:19
+    |
+349 |           let user_id_str = self
+    |  ___________________________-
+350 | |             .redis
+351 | |             .get(&key)
+352 | |             .await?
+    | |                  -^ the trait `std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    | |__________________|
+    |                    this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:359:9
+    |
+359 |         self.redis.delete(&key).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found `Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0277]: `?` couldn't convert the error to `DomainError`
+   --> crates\infrastructure\src\auth.rs:382:70
+    |
+382 |         let current = self.redis.increment(key, window_seconds).await?;
+    |                       -----------------------------------------------^ the trait 
+`std::convert::From<InfrastructureError>` is not implemented for `DomainError`
+    |                       |
+    |                       this can't be annotated with `?` because it has type `Result<_, InfrastructureError>`
+    |
+note: `InfrastructureError` needs to implement `Into<DomainError>`
+   --> crates\infrastructure\src\errors.rs:7:1
+    |
+  7 | pub enum InfrastructureError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` 
+trait
+    = help: `DomainError` implements trait `std::convert::From<T>`:
+              std::convert::From<chrono::ParseError>
+              std::convert::From<serde_json::error::Error>
+              std::convert::From<sqlx::Error>
+              std::convert::From<std::io::Error>
+              std::convert::From<url::parser::ParseError>
+              std::convert::From<validator::types::ValidationErrors>
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:387:9
+    |
+387 |         self.redis.increment(key, window_seconds).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<u32, DomainError>`, found `Result<i64, 
+InfrastructureError>`
+    |
+    = note: expected enum `Result<u32, DomainError>`
+               found enum `Result<i64, InfrastructureError>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\auth.rs:391:9
+    |
+391 |         self.redis.delete(key).await
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<(), DomainError>`, found `Result<(), InfrastructureError>`
+    |
+    = note: expected enum `Result<_, DomainError>`
+               found enum `Result<_, InfrastructureError>`
+
+error[E0599]: no variant, associated function, or constant named `RateLimited` found for enum `DomainError` in the 
+current scope
+   --> crates\infrastructure\src\auth.rs:580:37
+    |
+580 |             return Err(DomainError::RateLimited(
+    |                                     ^^^^^^^^^^^ variant, associated function, or constant not found in 
+`DomainError`
+
+error[E0599]: no method named `send_verification_email` found for struct `Arc<(dyn application::ports::EmailService + 
+'static)>` in the current scope
+   --> crates\infrastructure\src\auth.rs:612:18
+    |
+611 |             self.email_service
+612 |                 .send_verification_email(&user.email, &token)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<(dyn application::ports::EmailService + 
+'static)>`
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:617:28
+    |
+617 |         let access_token = self.jwt_service.generate_access_token(&user)?;
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied to 
+type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+617 |         let access_token = self.jwt_service.generate_access_token(&user).await?;
+    |                                                                         ++++++
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:618:29
+    |
+618 |         let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied 
+to type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+618 |         let refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
+    |                                                                             ++++++
+
+warning: method call on a diverging inference variable
+   --> crates\infrastructure\src\auth.rs:623:57
+    |
+623 |             .store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at)
+    |                                                         ^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a 
+future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+    = note: `#[warn(method_call_on_diverging_infer_var)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:623:66
+    |
+623 |             .store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at)
+    |                                           ---------------------  ^^^^^^^^^^^^^^^^^^ unreachable expression
+    |                                           |
+    |                                           any code following this expression is unreachable
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:638:13
+    |
+637 |             refresh_token,
+    |             ------------- any code following this expression is unreachable
+638 |             expires_in,
+    |             ^^^^^^^^^^ unreachable expression
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:672:28
+    |
+672 |         let access_token = self.jwt_service.generate_access_token(&user)?;
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied to 
+type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+672 |         let access_token = self.jwt_service.generate_access_token(&user).await?;
+    |                                                                         ++++++
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:673:29
+    |
+673 |         let refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied 
+to type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+673 |         let refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
+    |                                                                             ++++++
+
+warning: method call on a diverging inference variable
+   --> crates\infrastructure\src\auth.rs:678:57
+    |
+678 |             .store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at)
+    |                                                         ^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a 
+future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:678:66
+    |
+678 |             .store_refresh_token(user.id, refresh_token.clone(), refresh_expires_at)
+    |                                           ---------------------  ^^^^^^^^^^^^^^^^^^ unreachable expression
+    |                                           |
+    |                                           any code following this expression is unreachable
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:693:13
+    |
+692 |             refresh_token,
+    |             ------------- any code following this expression is unreachable
+693 |             expires_in,
+    |             ^^^^^^^^^^ unreachable expression
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:716:28
+    |
+716 |         let access_token = self.jwt_service.generate_access_token(&user)?;
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be applied to 
+type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+716 |         let access_token = self.jwt_service.generate_access_token(&user).await?;
+    |                                                                         ++++++
+
+error[E0277]: the `?` operator can only be applied to values that implement `Try`
+   --> crates\infrastructure\src\auth.rs:717:33
+    |
+717 |         let new_refresh_token = self.jwt_service.generate_refresh_token(user.id)?;
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the `?` operator cannot be 
+applied to type `Pin<Box<dyn std::future::Future<Output = Result<std::string::String, DomainError>> + Send>>`
+    |
+    = help: the nightly-only, unstable trait `Try` is not implemented for `Pin<Box<dyn std::future::Future<Output = 
+Result<std::string::String, DomainError>> + Send>>`
+help: consider `await`ing on the `Future`
+    |
+717 |         let new_refresh_token = self.jwt_service.generate_refresh_token(user.id).await?;
+    |                                                                                 ++++++
+
+warning: method call on a diverging inference variable
+   --> crates\infrastructure\src\auth.rs:722:61
+    |
+722 |             .store_refresh_token(user.id, new_refresh_token.clone(), refresh_expires_at)
+    |                                                             ^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a 
+future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:722:70
+    |
+722 |             .store_refresh_token(user.id, new_refresh_token.clone(), refresh_expires_at)
+    |                                           -------------------------  ^^^^^^^^^^^^^^^^^^ unreachable expression
+    |                                           |
+    |                                           any code following this expression is unreachable
+
+warning: unreachable expression
+   --> crates\infrastructure\src\auth.rs:737:13
+    |
+736 |             refresh_token: new_refresh_token,
+    |                            ----------------- any code following this expression is unreachable
+737 |             expires_in,
+    |             ^^^^^^^^^^ unreachable expression
+
+error[E0599]: no method named `send_password_reset_email` found for struct `Arc<(dyn application::ports::EmailService 
++ 'static)>` in the current scope
+   --> crates\infrastructure\src\auth.rs:757:18
+    |
+756 |             self.email_service
+757 |                 .send_password_reset_email(&user.email, &token)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^ method not found in `Arc<(dyn application::ports::EmailService + 
+'static)>`
+
+error[E0308]: mismatched types
+   --> crates\infrastructure\src\cache.rs:211:9
+    |
+210 |     pub fn pool_stats(&self) -> deadpool::managed::Status {
+    |                                 ------------------------- expected `deadpool::Status` because of return type
+211 |         self.pool.status()
+    |         ^^^^^^^^^^^^^^^^^^ expected `deadpool::Status`, found `deadpool_redis::Status`
+    |
+note: there are multiple different versions of crate `deadpool` in the dependency graph
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deadpool-0.12.3\src\lib.rs:44:1
+    |
+ 44 | pub struct Status {
+    | ^^^^^^^^^^^^^^^^^ this is the expected type
+    |
+   ::: C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\deadpool-0.10.0\src\lib.rs:41:1
+    |
+ 41 | pub struct Status {
+    | ----------------- this is the found type
+    = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0560]: struct `AssignmentAttachment` has no field named `uploaded_by`
+   --> crates\infrastructure\src\repositories\assignment.rs:229:9
+    |
+229 |         uploaded_by: EntityId::from(Ulid::from_bytes(
+    |         ^^^^^^^^^^^ `AssignmentAttachment` does not have this field
+    |
+    = note: available fields are: `updated_at`, `version`
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Encode<'_, Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:32:246
+   |
+32 | ...ile_image).bind(user.role as UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user....
+   |               ---- ^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Encode<'_, Postgres>` is not implemented for 
+`domain::UserRole`
+   |               |
+   |               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Encode<'q, DB>`:
+             `&'a str` implements `sqlx::Encode<'a, sqlx::Any>`
+             `&'q [u8]` implements `sqlx::Encode<'q, sqlx::Any>`
+             `&T` implements `sqlx::Encode<'q, DB>`
+             `&[T]` implements `sqlx::Encode<'q, Postgres>`
+             `&[u8]` implements `sqlx::Encode<'_, Postgres>`
+             `&str` implements `sqlx::Encode<'_, Postgres>`
+             `Box<[u8]>` implements `sqlx::Encode<'_, Postgres>`
+             `Box<str>` implements `sqlx::Encode<'_, Postgres>`
+           and 58 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:25
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                         ^^^^^^^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Type<Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:32:246
+   |
+32 | ...rofile_image).bind(user.role as UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(us...
+   |                  ---- ^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Type<Postgres>` is not implemented for 
+`domain::UserRole`
+   |                  |
+   |                  required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Type<DB>`:
+             ()
+             (T1,)
+             (T1, T2)
+             (T1, T2, T3)
+             (T1, T2, T3, T4)
+             (T1, T2, T3, T4, T5)
+             (T1, T2, T3, T4, T5, T6)
+             (T1, T2, T3, T4, T5, T6, T7)
+           and 46 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:42
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                                          ^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+help: use a unary tuple instead
+   |
+32 |             ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_has
+h.as_str()).bind(user.first_name).bind(user.last_name).bind(user.phone.as_ref().map(|p| 
+p.as_str())).bind(user.profile_image).bind((user.role as UserRole,)).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as 
+i32).bind(user.locked_until).bind(user.created_at).bind(user.updated_at)
+   |                                                                                                                   
+                                                                                                                       
+            +                     ++
+
+error[E0277]: the trait bound `domain::UserStatus: sqlx::Encode<'_, Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:32:274
+   |
+32 | ...erRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32).b...
+   |            ---- ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Encode<'_, Postgres>` is not implemented for 
+`domain::UserStatus`
+   |            |
+   |            required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Encode<'q, DB>`:
+             `&'a str` implements `sqlx::Encode<'a, sqlx::Any>`
+             `&'q [u8]` implements `sqlx::Encode<'q, sqlx::Any>`
+             `&T` implements `sqlx::Encode<'q, DB>`
+             `&[T]` implements `sqlx::Encode<'q, Postgres>`
+             `&[u8]` implements `sqlx::Encode<'_, Postgres>`
+             `&str` implements `sqlx::Encode<'_, Postgres>`
+             `Box<[u8]>` implements `sqlx::Encode<'_, Postgres>`
+             `Box<str>` implements `sqlx::Encode<'_, Postgres>`
+           and 58 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:25
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                         ^^^^^^^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+
+error[E0277]: the trait bound `domain::UserStatus: sqlx::Type<Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:32:274
+   |
+32 | ... UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32...
+   |               ---- ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Type<Postgres>` is not implemented for 
+`domain::UserStatus`
+   |               |
+   |               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Type<DB>`:
+             ()
+             (T1,)
+             (T1, T2)
+             (T1, T2, T3)
+             (T1, T2, T3, T4)
+             (T1, T2, T3, T4, T5)
+             (T1, T2, T3, T4, T5, T6)
+             (T1, T2, T3, T4, T5, T6, T7)
+           and 46 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:42
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                                          ^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+help: use a unary tuple instead
+   |
+32 |             ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_has
+h.as_str()).bind(user.first_name).bind(user.last_name).bind(user.phone.as_ref().map(|p| 
+p.as_str())).bind(user.profile_image).bind(user.role as UserRole).bind((user.status as 
+UserStatus,)).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as 
+i32).bind(user.locked_until).bind(user.created_at).bind(user.updated_at)
+   |                                                                                                                   
+                                                                                                                       
+                                        +                         ++
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Encode<'_, Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:64:246
+   |
+64 | ...ile_image).bind(user.role as UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user....
+   |               ---- ^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Encode<'_, Postgres>` is not implemented for 
+`domain::UserRole`
+   |               |
+   |               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Encode<'q, DB>`:
+             `&'a str` implements `sqlx::Encode<'a, sqlx::Any>`
+             `&'q [u8]` implements `sqlx::Encode<'q, sqlx::Any>`
+             `&T` implements `sqlx::Encode<'q, DB>`
+             `&[T]` implements `sqlx::Encode<'q, Postgres>`
+             `&[u8]` implements `sqlx::Encode<'_, Postgres>`
+             `&str` implements `sqlx::Encode<'_, Postgres>`
+             `Box<[u8]>` implements `sqlx::Encode<'_, Postgres>`
+             `Box<str>` implements `sqlx::Encode<'_, Postgres>`
+           and 58 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:25
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                         ^^^^^^^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Type<Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:64:246
+   |
+64 | ...rofile_image).bind(user.role as UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(us...
+   |                  ---- ^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Type<Postgres>` is not implemented for 
+`domain::UserRole`
+   |                  |
+   |                  required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Type<DB>`:
+             ()
+             (T1,)
+             (T1, T2)
+             (T1, T2, T3)
+             (T1, T2, T3, T4)
+             (T1, T2, T3, T4, T5)
+             (T1, T2, T3, T4, T5, T6)
+             (T1, T2, T3, T4, T5, T6, T7)
+           and 46 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:42
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                                          ^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+help: use a unary tuple instead
+   |
+64 |             ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_has
+h.as_str()).bind(user.first_name).bind(user.last_name).bind(user.phone.as_ref().map(|p| 
+p.as_str())).bind(user.profile_image).bind((user.role as UserRole,)).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as 
+i32).bind(user.locked_until).bind(user.updated_at).bind(user.version as i64)
+   |                                                                                                                   
+                                                                                                                       
+            +                     ++
+
+error[E0277]: the trait bound `domain::UserStatus: sqlx::Encode<'_, Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:64:274
+   |
+64 | ...erRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32).b...
+   |            ---- ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Encode<'_, Postgres>` is not implemented for 
+`domain::UserStatus`
+   |            |
+   |            required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Encode<'q, DB>`:
+             `&'a str` implements `sqlx::Encode<'a, sqlx::Any>`
+             `&'q [u8]` implements `sqlx::Encode<'q, sqlx::Any>`
+             `&T` implements `sqlx::Encode<'q, DB>`
+             `&[T]` implements `sqlx::Encode<'q, Postgres>`
+             `&[u8]` implements `sqlx::Encode<'_, Postgres>`
+             `&str` implements `sqlx::Encode<'_, Postgres>`
+             `Box<[u8]>` implements `sqlx::Encode<'_, Postgres>`
+             `Box<str>` implements `sqlx::Encode<'_, Postgres>`
+           and 58 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:25
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                         ^^^^^^^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+
+error[E0277]: the trait bound `domain::UserStatus: sqlx::Type<Postgres>` is not satisfied
+  --> crates\infrastructure\src\repositories\user.rs:64:274
+   |
+64 | ... UserRole).bind(user.status as 
+UserStatus).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as i32...
+   |               ---- ^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `sqlx::Type<Postgres>` is not implemented for 
+`domain::UserStatus`
+   |               |
+   |               required by a bound introduced by this call
+   |
+   = help: the following other types implement trait `sqlx::Type<DB>`:
+             ()
+             (T1,)
+             (T1, T2)
+             (T1, T2, T3)
+             (T1, T2, T3, T4)
+             (T1, T2, T3, T4, T5)
+             (T1, T2, T3, T4, T5, T6)
+             (T1, T2, T3, T4, T5, T6, T7)
+           and 46 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+  --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:42
+   |
+75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+   |                                          ^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+help: use a unary tuple instead
+   |
+64 |             ").bind(uuid::Uuid::from_bytes(user.id.0.to_bytes())).bind(user.email.as_str()).bind(user.password_has
+h.as_str()).bind(user.first_name).bind(user.last_name).bind(user.phone.as_ref().map(|p| 
+p.as_str())).bind(user.profile_image).bind(user.role as UserRole).bind((user.status as 
+UserStatus,)).bind(user.email_verified).bind(user.last_login).bind(user.failed_login_attempts as 
+i32).bind(user.locked_until).bind(user.updated_at).bind(user.version as i64)
+   |                                                                                                                   
+                                                                                                                       
+                                        +                         ++
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Encode<'_, _>` is not satisfied
+   --> crates\infrastructure\src\repositories\user.rs:130:21
+    |
+130 |             ").bind(role as UserRole)
+    |                ---- ^^^^^^^^^^^^^^^^ the trait `sqlx::Encode<'_, _>` is not implemented for `domain::UserRole`
+    |                |
+    |                required by a bound introduced by this call
+    |
+    = help: the following other types implement trait `sqlx::Encode<'q, DB>`:
+              `&'a str` implements `sqlx::Encode<'a, sqlx::Any>`
+              `&'q [u8]` implements `sqlx::Encode<'q, sqlx::Any>`
+              `&T` implements `sqlx::Encode<'q, DB>`
+              `&[T]` implements `sqlx::Encode<'q, Postgres>`
+              `&[u8]` implements `sqlx::Encode<'_, Postgres>`
+              `&str` implements `sqlx::Encode<'_, Postgres>`
+              `Box<[u8]>` implements `sqlx::Encode<'_, Postgres>`
+              `Box<str>` implements `sqlx::Encode<'_, Postgres>`
+            and 58 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:25
+    |
+ 75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+ 86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+    |                         ^^^^^^^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+
+error[E0277]: the trait bound `domain::UserRole: sqlx::Type<_>` is not satisfied
+   --> crates\infrastructure\src\repositories\user.rs:130:21
+    |
+130 |             ").bind(role as UserRole)
+    |                ---- ^^^^^^^^^^^^^^^^ the trait `sqlx::Type<_>` is not implemented for `domain::UserRole`
+    |                |
+    |                required by a bound introduced by this call
+    |
+    = help: the following other types implement trait `sqlx::Type<DB>`:
+              `&T` implements `sqlx::Type<DB>`
+              `()` implements `sqlx::Type<Postgres>`
+              `(T1, T2)` implements `sqlx::Type<Postgres>`
+              `(T1, T2, T3)` implements `sqlx::Type<Postgres>`
+              `(T1, T2, T3, T4)` implements `sqlx::Type<Postgres>`
+              `(T1, T2, T3, T4, T5)` implements `sqlx::Type<Postgres>`
+              `(T1, T2, T3, T4, T5, T6)` implements `sqlx::Type<Postgres>`
+              `(T1, T2, T3, T4, T5, T6, T7)` implements `sqlx::Type<Postgres>`
+            and 68 others
+note: required by a bound in `sqlx::query::Query::<'q, DB, <DB as sqlx::Database>::Arguments<'q>>::bind`
+   --> C:\Users\FSD\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\sqlx-core-0.8.6\src\query.rs:86:42
+    |
+ 75 | impl<'q, DB: Database> Query<'q, DB, <DB as Database>::Arguments<'q>> {
+...
+ 86 |     pub fn bind<T: 'q + Encode<'q, DB> + Type<DB>>(mut self, value: T) -> Self {
+    |                                          ^^^^^^^^ required by this bound in `Query::<'q, DB, <DB as 
+Database>::Arguments<'q>>::bind`
+help: use a unary tuple instead
+    |
+130 |             ").bind((role as UserRole,))
+    |                     +                ++
+
+warning: unused variable: `e`
+   --> crates\infrastructure\src\auth.rs:141:23
+    |
+141 |             .map_err(|e| DomainError::TokenInvalid)?;
+    |                       ^ help: if this is intentional, prefix it with an underscore: `_e`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `user_id`
+   --> crates\infrastructure\src\auth.rs:276:44
+    |
+276 |     async fn revoke_all_user_tokens(&self, user_id: EntityId) -> DomainResult<()> {
+    |                                            ^^^^^^^ help: if this is intentional, prefix it with an underscore: 
+`_user_id`
+
+warning: unused variable: `department_id`
+   --> crates\infrastructure\src\repositories\student.rs:162:39
+    |
+162 |     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Student>> {
+    |                                       ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: 
+`_department_id`
+
+warning: variable does not need to be mutable
+  --> crates\infrastructure\src\repositories\user.rs:97:13
+   |
+97 |         let mut conditions: Vec<String> = Vec::new();
+   |             ----^^^^^^^^^^
+   |             |
+   |             help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates\infrastructure\src\repositories\user.rs:98:13
+   |
+98 |         let mut param_count = 0;
+   |             ----^^^^^^^^^^^
+   |             |
+   |             help: remove this `mut`
+
+warning: unused variable: `param_count`
+  --> crates\infrastructure\src\repositories\user.rs:98:13
+   |
+98 |         let mut param_count = 0;
+   |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_param_count`
+
+Some errors have detailed explanations: E0046, E0053, E0061, E0195, E0277, E0282, E0308, E0310, E0382...
+For more information about an error, try `rustc --explain E0046`.
+warning: `infrastructure` (lib) generated 41 warnings
+error: could not compile `infrastructure` (lib) due to 85 previous errors; 44 warnings emitted
+warning: unused dependency `password-hash`
+  --> crates\infrastructure\Cargo.toml:35:1
+   |
+35 | password-hash = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `password-hash`
+warning: unused dependency `secrecy`
+  --> crates\infrastructure\Cargo.toml:37:1
+   |
+37 | secrecy = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `secrecy`
+warning: unused dependency `tower`
+  --> crates\infrastructure\Cargo.toml:24:1
+   |
+24 | tower = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tower`
+warning: `infrastructure` (manifest) generated 3 warnings

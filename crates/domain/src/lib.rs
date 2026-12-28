@@ -39,14 +39,14 @@ pub use blog::*;
 // Explicitly re-export enums
 pub use enums::{
     AcademicStanding, AcademicTitle, AcademicYearStatus, AccountStatus, AssignmentRole,
-    AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, CalendarEventType,
-    CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus, DeadlineType, DegreeType,
-    DiscussionSortBy, DiscussionStatus, EmploymentStatus, EnrollmentStatus, ExaminationStatus,
-    ExportFormat, FacultyStatus, FeeType, FileType, GroupMemberRole, LatePenaltyType,
-    ProgramType, QuestionDifficulty, QuestionType, QuizStatus, QuizType, ReactionType,
-    ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole, UserStatus,
-    LessonProgressStatus, MaterialType, NotificationType, PaymentMethod, PaymentStatus,
-    CertificateStatus,
+    AssignmentStatus, AssignmentType, AttemptStatus, AttendanceStatus, BlogPostStatus,
+    CalendarEventType, CourseLevel, CourseStatus, CourseType, DeadlineExtensionStatus,
+    DeadlineType, DegreeType, DiscussionSortBy, DiscussionStatus, EmploymentStatus,
+    EnrollmentStatus, ExaminationStatus, ExportFormat, FacultyStatus, FeeType, FileType,
+    GroupMemberRole, LatePenaltyType, ProgramType, QuestionDifficulty, QuestionType, QuizStatus,
+    QuizType, ReactionType, ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole,
+    UserStatus, LessonProgressStatus, MaterialType, NotificationType, PaymentMethod,
+    PaymentStatus, CertificateStatus,
 };
 
 // Explicitly re-export value objects

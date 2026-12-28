@@ -9,6 +9,7 @@ use application::services::blog::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 use uuid::Uuid;
+use crate::common::*;
 
 /// List blog posts
 pub async fn list_blog_posts(
@@ -53,7 +54,7 @@ pub async fn create_blog_post(
 ) -> ApiResult<(StatusCode, Json<ApiResponse<BlogPost>>)> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::BlogCreate,
+        application::services::auth::Permission::BlogCreate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -71,7 +72,7 @@ pub async fn update_blog_post(
 ) -> ApiResult<Json<ApiResponse<BlogPost>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::BlogUpdate,
+        application::services::auth::Permission::BlogUpdate,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -88,7 +89,7 @@ pub async fn delete_blog_post(
 ) -> ApiResult<StatusCode> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::BlogDelete,
+        application::services::auth::Permission::BlogDelete,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -105,7 +106,7 @@ pub async fn publish_blog_post(
 ) -> ApiResult<Json<ApiResponse<BlogPost>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::BlogPublish,
+        application::services::auth::Permission::BlogPublish,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -122,7 +123,7 @@ pub async fn archive_blog_post(
 ) -> ApiResult<Json<ApiResponse<BlogPost>>> {
     if !state.has_permission(
         &[auth_user.role],
-        domain::services::auth::Permission::BlogArchive,
+        application::services::auth::Permission::BlogArchive,
     ) {
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
@@ -130,5 +131,3 @@ pub async fn archive_blog_post(
     let post = state.blog_service.archive_post(id.into()).await?;
     Ok(Json(ApiResponse::success(post)))
 }
-
-use uuid::Uuid;

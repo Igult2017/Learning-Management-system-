@@ -167,6 +167,7 @@ pub async fn get_student_progress(
 use domain::value_objects::EntityId;
 /// Reorder lessons command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderLessonsCommand {

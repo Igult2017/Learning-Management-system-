@@ -1,12 +1,13 @@
 //! Application State
 
 use application::ports::*;
+use application::services::auth::Permission;
 use application::services::discussion::DiscussionService;
-use application::services::auth::AuthConfig;
-use config::Settings;
+use config::AppConfig;
 use infrastructure::auth::{AuthServiceImpl, JwtService, PasswordService, TokenStoreImpl, PasswordResetStoreImpl, EmailVerificationStoreImpl, RateLimiterImpl};
 use infrastructure::{
-    cache::RedisCache, email::EmailServiceImpl, file::S3Storage, repositories::*,
+    cache::RedisCache, email::EmailServiceImpl, storage::S3Storage, repositories,
+    repositories::*,
     sms::SmsServiceImpl, database,
 };
 use sqlx::PgPool;
@@ -119,7 +120,7 @@ impl AppState {
     pub fn has_permission(
         &self,
         user_roles: &[domain::enums::UserRole],
-        permission: domain::services::auth::Permission,
+        permission: application::services::auth::Permission,
     ) -> bool {
         domain::services::auth::has_permission(user_roles, permission)
     }
@@ -151,7 +152,7 @@ impl AppState {
 }
 
 /// Build application state from configuration
-pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
+pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     // Create database pool
     let pool = database::init_pool(&settings.database).await?;
 
@@ -301,18 +302,18 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         ),
     );
     let course_service = Arc::new(
-        application::services::course::CourseServiceImpl::new(course_repo.clone()),
+        application::services::cms::CourseServiceImpl::new(course_repo.clone()),
     );
     let lesson_service = Arc::new(
-        application::services::course::LessonServiceImpl::new(lesson_repo.clone()),
+        application::services::cms::LessonServiceImpl::new(lesson_repo.clone()),
     );
     let material_service = Arc::new(
-        application::services::course::MaterialServiceImpl::new(
+        application::services::cms::MaterialServiceImpl::new(
             learning_material_repo.clone(),
         ),
     );
     let module_service = Arc::new(
-        application::services::course::ModuleServiceImpl::new(course_module_repo.clone()),
+        application::services::cms::ModuleServiceImpl::new(course_module_repo.clone()),
     );
     let blog_service = Arc::new(
         application::services::blog::BlogServiceImpl::new(blog_repo.clone()),
@@ -385,5 +386,4 @@ pub async fn build_state(settings: &Settings) -> anyhow::Result<AppState> {
         sms_service,
         file_storage,
     })
-}
 }

@@ -12,19 +12,23 @@ use application::services::{
     announcement::AnnouncementService, deadline::DeadlineService, grade::GradingService,
     notification::NotificationService,
 };
+use application::ports::{
+    EmailVerificationStore, PasswordResetStore, RateLimiter, TokenStore,
+};
+use config::AppConfig;
 use infrastructure::{
     auth::{
-        AuthService, EmailVerificationStore, JwtService, PasswordResetStore, PasswordService,
-        RateLimiter, TokenStore,
+        AuthConfig, AuthServiceImpl, JwtService, PasswordService, TokenStoreImpl,
+        PasswordResetStoreImpl, EmailVerificationStoreImpl, RateLimiterImpl,
     },
     cache::RedisCache,
-    config::{AppConfig, AuthConfig, DatabaseConfig, RedisConfig, S3Config},
+    config::{DatabaseConfig, RedisConfig, S3Config},
     database::init_pool,
     email::EmailServiceImpl,
-    file::S3Storage,
     health::HealthCheck,
     repositories::*,
     sms::SmsServiceImpl,
+    storage::S3Storage,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -35,8 +39,8 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 mod jobs;
 
 use jobs::{
-    AnnouncementNotificationJob, DeadlineReminderJob, ExaminationReminderJob, ExtensionExpiryJob,
-    GradeNotificationJob, NotificationCleanupJob,
+    BackgroundJob, AnnouncementNotificationJob, DeadlineReminderJob, ExaminationReminderJob,
+    ExtensionExpiryJob, GradeNotificationJob, NotificationCleanupJob,
 };
 
 #[tokio::main]
@@ -62,17 +66,30 @@ async fn main() -> anyhow::Result<()> {
     info!("Configuration loaded successfully");
 
     // Create database pool
-    let pool = init_pool(&config.database).await?;
+    let db_config = infrastructure::config::DatabaseConfig {
+        url: config.database.url.clone(),
+        max_connections: config.database.max_connections,
+        min_connections: config.database.min_connections,
+        acquire_timeout_seconds: config.database.acquire_timeout_seconds,
+        idle_timeout_seconds: config.database.idle_timeout_seconds,
+        max_lifetime_seconds: config.database.max_lifetime_seconds,
+    };
+    let pool = init_pool(&db_config).await?;
     info!("Database connection pool and migrations ready");
 
     // Create Redis cache
-    let redis = RedisCache::new(&config.redis).await?;
+    let redis_config = infrastructure::config::RedisConfig {
+        url: config.redis.url.clone(),
+        max_connections: config.redis.max_connections as usize,
+        connection_timeout_seconds: config.redis.connection_timeout_seconds,
+    };
+    let redis = RedisCache::new(&redis_config).await?;
     info!("Redis cache connected");
 
     // Create repositories
     let user_repo = Arc::new(UserRepositoryImpl::new(pool.clone()));
     let student_repo = Arc::new(StudentRepositoryImpl::new(pool.clone()));
-    let lecturer_repo = Arc::new(LecturerRepositoryImpl::new(pool.clone()));
+    let lecturer_repo = Arc::new(LecturerRepositoryImpl::new(pool.clone().into()));
     let course_repo = Arc::new(CourseRepositoryImpl::new(pool.clone()));
     let assignment_repo = Arc::new(AssignmentRepositoryImpl::new(pool.clone()));
     let assignment_attachment_repo =

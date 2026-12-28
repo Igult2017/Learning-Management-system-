@@ -241,6 +241,7 @@ pub async fn validate_scheme(
 use domain::value_objects::EntityId;
 /// Reject results command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RejectResultsCommand {

@@ -2,6 +2,8 @@
 
 use thiserror::Error;
 
+use domain::errors::DomainError;
+
 /// Infrastructure layer errors
 #[derive(Error, Debug)]
 pub enum InfrastructureError {
@@ -21,4 +23,12 @@ pub enum InfrastructureError {
     Email(String),
 }
 
+impl From<DomainError> for InfrastructureError {
+    fn from(err: DomainError) -> Self {
+        InfrastructureError::Internal(err.to_string())
+    }
+}
+
 pub type InfrastructureResult<T> = Result<T, InfrastructureError>;
+
+

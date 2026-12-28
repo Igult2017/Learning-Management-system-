@@ -152,6 +152,7 @@ dependencies = [
  "infrastructure",
  "serde",
  "serde_json",
+ "sqlx",
  "thiserror 1.0.69",
  "tokio",
  "tower 0.4.13",
@@ -2959,6 +2960,7 @@ dependencies = [
  "deadpool 0.12.3",
  "deadpool-redis",
  "domain",
+ "jsonwebtoken",
  "lettre",
  "password-hash 0.6.1",
  "pglite-oxide",
@@ -7570,6 +7572,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "ulid",
  "uuid",
 ]
 

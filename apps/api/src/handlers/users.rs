@@ -8,6 +8,7 @@ use api_common::{
 use application::services::auth::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// List users
 pub async fn list_users(

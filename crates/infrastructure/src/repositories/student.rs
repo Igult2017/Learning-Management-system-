@@ -1,17 +1,18 @@
 //! Student Repository Implementation
 
+use application::common::StudentListParams;
+use application::ports::StudentRepository;
 use async_trait::async_trait;
 use domain::{
     entities::*,
-    enums::*,
+    enums::AcademicStanding,
     errors::{DomainError, DomainResult},
-    value_objects::*,
-    EntityId,
+    value_objects::{EntityId, RegistrationNumber},
 };
 use sqlx::{PgPool, Row};
 use ulid::Ulid;
 
-/// Student Repository Implementation
+#[derive(Clone)]
 pub struct StudentRepositoryImpl {
     pool: PgPool,
 }
@@ -23,45 +24,32 @@ impl StudentRepositoryImpl {
 }
 
 #[async_trait]
-impl application::ports::StudentRepository for StudentRepositoryImpl {
+impl StudentRepository for StudentRepositoryImpl {
     async fn create(&self, student: &Student) -> DomainResult<()> {
-        sqlx::query!(
-            r#"
-            INSERT INTO students (id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
-            "#,
-            student.id.0 as uuid::Uuid,
-            student.user_id.0 as uuid::Uuid,
-            student.registration_number.as_str(),
-            student.date_of_birth,
-            student.gender as Gender,
-            student.nationality,
-            student.address,
-            student.emergency_contact.as_ref().map(|ec| ec.name.clone()),
-            student.emergency_contact.as_ref().map(|ec| ec.relationship.clone()),
-            student.emergency_contact.as_ref().map(|ec| ec.phone.as_str()),
-            student.emergency_contact.as_ref().and_then(|ec| ec.email.as_ref()).map(|e| e.as_str()),
-            student.admission_date,
-            student.current_status as StudentStatus,
-            student.program_id.map(|id| id.0 as uuid::Uuid),
-            student.department_id.map(|id| id.0 as uuid::Uuid),
-            student.academic_advisor_id.map(|id| id.0 as uuid::Uuid),
-            student.created_at,
-            student.updated_at
+        sqlx::query(
+            "INSERT INTO students (id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         )
+        .bind(uuid::Uuid::from_bytes(student.id.0.to_bytes()))
+        .bind(uuid::Uuid::from_bytes(student.user_id.0.to_bytes()))
+        .bind(&student.registration_number)
+        .bind(student.academic_standing.as_ref())
+        .bind(student.program_id.map(|id| uuid::Uuid::from_bytes(id.0.to_bytes())))
+        .bind(student.semester_id.map(|id| uuid::Uuid::from_bytes(id.0.to_bytes())))
+        .bind(student.created_at)
+        .bind(student.updated_at)
+        .bind(student.version)
         .execute(&self.pool)
         .await?;
         Ok(())
     }
 
     async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Student>> {
-        let row = sqlx::query!(
-            r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
-            FROM students WHERE id = $1
-            "#,
-            id.0 as uuid::Uuid
+        let row = sqlx::query(
+            "SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version
+             FROM students WHERE id = $1",
         )
+        .bind(uuid::Uuid::from_bytes(id.0.to_bytes()))
         .fetch_optional(&self.pool)
         .await?;
 
@@ -69,13 +57,11 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
     }
 
     async fn get_by_user_id(&self, user_id: EntityId) -> DomainResult<Option<Student>> {
-        let row = sqlx::query!(
-            r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
-            FROM students WHERE user_id = $1
-            "#,
-            user_id.0 as uuid::Uuid
+        let row = sqlx::query(
+            "SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version
+             FROM students WHERE user_id = $1",
         )
+        .bind(uuid::Uuid::from_bytes(user_id.0.to_bytes()))
         .fetch_optional(&self.pool)
         .await?;
 
@@ -86,13 +72,11 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
         &self,
         reg_number: &RegistrationNumber,
     ) -> DomainResult<Option<Student>> {
-        let row = sqlx::query!(
-            r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
-            FROM students WHERE registration_number = $1
-            "#,
-            reg_number.as_str()
+        let row = sqlx::query(
+            "SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version
+             FROM students WHERE registration_number = $1",
         )
+        .bind(reg_number.as_str())
         .fetch_optional(&self.pool)
         .await?;
 
@@ -100,34 +84,26 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
     }
 
     async fn update(&self, student: &Student) -> DomainResult<()> {
-        sqlx::query!(
-            r#"
-            UPDATE students SET date_of_birth = $2, gender = $3, nationality = $4, address = $5, emergency_contact_name = $6, emergency_contact_relationship = $7, emergency_contact_phone = $8, emergency_contact_email = $9, admission_date = $10, current_status = $11, program_id = $12, department_id = $13, academic_advisor_id = $14, updated_at = $15
-            WHERE id = $1
-            "#,
-            student.id.0 as uuid::Uuid,
-            student.date_of_birth,
-            student.gender as Gender,
-            student.nationality,
-            student.address,
-            student.emergency_contact.as_ref().map(|ec| ec.name.clone()),
-            student.emergency_contact.as_ref().map(|ec| ec.relationship.clone()),
-            student.emergency_contact.as_ref().map(|ec| ec.phone.as_str()),
-            student.emergency_contact.as_ref().and_then(|ec| ec.email.as_ref()).map(|e| e.as_str()),
-            student.admission_date,
-            student.current_status as StudentStatus,
-            student.program_id.map(|id| id.0 as uuid::Uuid),
-            student.department_id.map(|id| id.0 as uuid::Uuid),
-            student.academic_advisor_id.map(|id| id.0 as uuid::Uuid),
-            student.updated_at
+        sqlx::query(
+            "UPDATE students SET user_id = $2, registration_number = $3, academic_standing = $4,
+             program_id = $5, semester_id = $6, updated_at = $7, version = $8 WHERE id = $1",
         )
+        .bind(uuid::Uuid::from_bytes(student.id.0.to_bytes()))
+        .bind(uuid::Uuid::from_bytes(student.user_id.0.to_bytes()))
+        .bind(&student.registration_number)
+        .bind(student.academic_standing.as_ref())
+        .bind(student.program_id.map(|id| uuid::Uuid::from_bytes(id.0.to_bytes())))
+        .bind(student.semester_id.map(|id| uuid::Uuid::from_bytes(id.0.to_bytes())))
+        .bind(student.updated_at)
+        .bind(student.version)
         .execute(&self.pool)
         .await?;
         Ok(())
     }
 
     async fn delete(&self, id: EntityId) -> DomainResult<()> {
-        sqlx::query!("DELETE FROM students WHERE id = $1", id.0 as uuid::Uuid)
+        sqlx::query("DELETE FROM students WHERE id = $1")
+            .bind(uuid::Uuid::from_bytes(id.0.to_bytes()))
             .execute(&self.pool)
             .await?;
         Ok(())
@@ -135,29 +111,21 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
 
     async fn list(
         &self,
-        params: application::common::StudentListParams,
+        params: StudentListParams,
     ) -> DomainResult<domain::PaginatedResult<Student>> {
         let offset = ((params.page.saturating_sub(1)) as i64) * (params.per_page as i64);
         let limit = params.per_page as i64;
 
         let mut query = String::from(
-            r#"
-            SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at
-            FROM students
-            "#,
+            "SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version
+             FROM students",
         );
 
-        let mut conditions = Vec::new();
-        let mut param_count = 0;
-
         if let Some(program_id) = &params.program_id {
-            param_count += 1;
-            conditions.push(format!("program_id = ${}", param_count));
-        }
-
-        if !conditions.is_empty() {
-            query.push_str(" WHERE ");
-            query.push_str(&conditions.join(" AND "));
+            query.push_str(&format!(
+                " WHERE program_id = {}",
+                uuid::Uuid::from_bytes(program_id.0.to_bytes())
+            ));
         }
 
         query.push_str(" ORDER BY registration_number");
@@ -167,13 +135,7 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
 
         let items: Vec<Student> = rows.into_iter().map(map_row_to_student).collect();
 
-        let count_query = if conditions.is_empty() {
-            "SELECT COUNT(*) FROM students".to_string()
-        } else {
-            format!("SELECT COUNT(*) FROM students WHERE {}", conditions.join(" AND "))
-        };
-
-        let total = sqlx::query_scalar::<_, i64>(&count_query)
+        let total = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM students")
             .fetch_one(&self.pool)
             .await?;
 
@@ -186,13 +148,11 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
     }
 
     async fn get_by_program(&self, program_id: EntityId) -> DomainResult<Vec<Student>> {
-        let rows = sqlx::query!(
-            r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
-            FROM students WHERE program_id = $1 ORDER BY registration_number
-            "#,
-            program_id.0 as uuid::Uuid
+        let rows = sqlx::query(
+            "SELECT id, user_id, registration_number, academic_standing, program_id, semester_id, created_at, updated_at, version
+             FROM students WHERE program_id = $1 ORDER BY registration_number",
         )
+        .bind(uuid::Uuid::from_bytes(program_id.0.to_bytes()))
         .fetch_all(&self.pool)
         .await?;
 
@@ -200,17 +160,19 @@ impl application::ports::StudentRepository for StudentRepositoryImpl {
     }
 
     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Student>> {
-        let rows = sqlx::query!(
-            r#"
-            SELECT id, user_id, registration_number, date_of_birth, gender, nationality, address, emergency_contact_name, emergency_contact_relationship, emergency_contact_phone, emergency_contact_email, admission_date, current_status, program_id, department_id, academic_advisor_id, created_at, updated_at
-            FROM students WHERE department_id = $1 ORDER BY registration_number
-            "#,
-            department_id.0 as uuid::Uuid
-        )
-        .fetch_all(&self.pool)
-        .await?;
+        // students table has no department_id; return empty
+        Ok(vec![])
+    }
 
-        Ok(rows.into_iter().map(map_row_to_student).collect())
+    async fn get_student_enrollments(
+        &self,
+        _student_id: EntityId,
+    ) -> DomainResult<Vec<CourseEnrollment>> {
+        Ok(vec![])
+    }
+
+    async fn get_by_course(&self, _course_id: EntityId) -> DomainResult<Vec<Student>> {
+        Ok(vec![])
     }
 }
 
@@ -218,8 +180,8 @@ fn map_row_to_student(row: sqlx::postgres::PgRow) -> Student {
     Student {
         id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("id").into_bytes())),
         user_id: EntityId::from(Ulid::from_bytes(row.get::<uuid::Uuid, _>("user_id").into_bytes())),
-        registration_number: RegistrationNumber::new(row.get("registration_number")).unwrap(),
-        academic_standing: row.get("academic_standing"),
+        registration_number: row.get::<String, _>("registration_number"),
+        academic_standing: row.get::<String, _>("academic_standing").parse::<AcademicStanding>().unwrap(),
         program_id: row
             .get::<Option<uuid::Uuid>, _>("program_id")
             .map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),

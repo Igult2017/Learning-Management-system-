@@ -110,7 +110,7 @@ impl SmsServiceImpl {
     async fn send_plivo(&self, to: &str, message: &str) -> DomainResult<()> {
         let url = format!("https://api.plivo.com/v1/Account/{}/Message/", self.api_key);
 
-        let params = [("src", &self.from_number), ("dst", to), ("text", message)];
+        let params = [("src", self.from_number.as_str()), ("dst", to), ("text", message)];
 
         let response = self
             .client
@@ -138,10 +138,10 @@ impl SmsServiceImpl {
         let url = "https://rest.nexmo.com/sms/json";
 
         let params = [
-            ("api_key", &self.api_key),
-            ("api_secret", &self.api_secret),
+            ("api_key", self.api_key.as_str()),
+            ("api_secret", self.api_secret.as_str()),
             ("to", to),
-            ("from", &self.from_number),
+            ("from", self.from_number.as_str()),
             ("text", message),
         ];
 
@@ -168,6 +168,10 @@ impl SmsServiceImpl {
 
 #[async_trait]
 impl SmsService for SmsServiceImpl {
+    async fn send(&self, to: &str, message: &str) -> DomainResult<()> {
+        self.send_sms(to, message).await
+    }
+
     async fn send_bulk(&self, recipients: &[(String, String)], message: &str) -> DomainResult<()> {
         for (to, _) in recipients {
             self.send_sms(to, message).await?;
@@ -182,3 +186,5 @@ pub struct SmsRecipient {
     pub phone: String,
     pub name: Option<String>,
 }
+
+

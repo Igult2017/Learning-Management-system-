@@ -115,6 +115,7 @@ pub async fn get_course_modules(
 use domain::value_objects::EntityId;
 /// Reorder modules command
 use serde::{Deserialize, Serialize};
+use crate::common::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReorderModulesCommand {

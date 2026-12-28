@@ -9,6 +9,7 @@ use api_common::{
 use application::services::lecturer::*;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
+use crate::common::*;
 
 /// List lecturers
 pub async fn list_lecturers(

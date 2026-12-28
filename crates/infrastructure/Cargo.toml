@@ -30,6 +30,7 @@ aws-config = { workspace = true }
 aws-credential-types = { workspace = true }
 lettre = { workspace = true }
 tera = { workspace = true }
+jsonwebtoken = { workspace = true }
 argon2 = { workspace = true }
 password-hash = { workspace = true }
 rand = { workspace = true }
