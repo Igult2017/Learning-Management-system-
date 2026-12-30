@@ -15,8 +15,8 @@ import {
   StudentAccount,
 } from "@/lib/api";
 
-const CurrencyFormatter = ({ amount, currency = "₦" }: { amount: number; currency?: string }) => (
-  <span>{currency} {amount.toLocaleString()}</span>
+const CurrencyFormatter = ({ amount, currency = "$" }: { amount: number; currency?: string }) => (
+  <span>{currency}{amount.toLocaleString()}</span>
 );
 
 const StatusBadge = ({ status }: { status: string }) => {

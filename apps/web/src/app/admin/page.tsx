@@ -180,18 +180,18 @@ export default function AdminDashboardPage() {
             <div className="stat-value">{stats.totalClasses}</div>
             <div className="stat-label">Active Classes</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-value">
-              ₦{stats.feeCollection.toLocaleString()}
+            <div className="stat-card">
+              <div className="stat-value">
+                ${stats.feeCollection.toLocaleString()}
+              </div>
+              <div className="stat-label">Fee Collection</div>
             </div>
-            <div className="stat-label">Fee Collection</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-value">
-              ₦{stats.outstandingBalances.toLocaleString()}
+            <div className="stat-card">
+              <div className="stat-value">
+                ${stats.outstandingBalances.toLocaleString()}
+              </div>
+              <div className="stat-label">Outstanding Balances</div>
             </div>
-            <div className="stat-label">Outstanding Balances</div>
-          </div>
         </div>
 
         <section className="dashboard-section">
