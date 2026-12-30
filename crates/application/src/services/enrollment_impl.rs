@@ -47,6 +47,25 @@ impl EnrollmentServiceImpl {
         }
     }
 
+    /// Get course details for enrollment (price, enrollment_type, etc.)
+    async fn get_course_for_enrollment(&self, course_id: EntityId) -> DomainResult<CourseEnrollmentInfo> {
+        // TODO: Query from database
+        // For now return mock data
+        Ok(CourseEnrollmentInfo {
+            id: course_id,
+            enrollment_type: Some("Paid".to_string()),
+            price: Some(10000), // $100 in cents
+        })
+    }
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CourseEnrollmentInfo {
+    pub id: EntityId,
+    pub enrollment_type: Option<String>,
+    pub price: Option<i64>,
+}
+
     /// Generate username and temporary password for a student
     fn generate_credentials(&self, first_name: &str, last_name: &str, student_id: &str) -> (String, String) {
         let base = format!("{}{}", first_name.to_lowercase(), last_name.to_lowercase());
@@ -179,25 +198,64 @@ impl EnrollmentService for EnrollmentServiceImpl {
         cmd: SubmitApplicationCommand,
     ) -> DomainResult<CourseApplicationResponse> {
         let now = Utc::now();
+        
+        // Check eligibility first
+        let is_eligible = self.check_eligibility(cmd.student_id, cmd.course_id).await?;
+        
+        // Get course to determine enrollment type and price
+        let course = self.get_course_for_enrollment(cmd.course_id).await?;
+        let enrollment_type = course.enrollment_type.unwrap_or("Free".to_string());
+        let course_price = course.price.unwrap_or(0);
+        
+        let (status, reviewed_at, payment_reference) = if is_eligible {
+            if enrollment_type == "Free" {
+                (ApplicationStatus::Approved.to_string(), Some(now), None)
+            } else {
+                (ApplicationStatus::Approved.to_string(), Some(now), None)
+            }
+        } else {
+            (ApplicationStatus::Rejected.to_string(), Some(now), None)
+        };
+        
         let application = CourseApplicationResponse {
             id: EntityId::new(),
             student_id: cmd.student_id,
             course_id: cmd.course_id,
             semester_id: cmd.semester_id,
-            enrollment_type: "Free".to_string(), // Default, would come from course config
-            status: ApplicationStatus::Submitted.to_string(),
+            enrollment_type: enrollment_type.clone(),
+            status: status.clone(),
             personal_details: cmd.personal_details,
             required_documents: cmd.required_documents,
             applied_at: now,
-            reviewed_at: None,
-            reviewed_by: None,
-            rejection_reason: None,
+            reviewed_at,
+            reviewed_by: if is_eligible { Some(EntityId::new()) } else { None }, // System user
+            rejection_reason: if !is_eligible { Some("Does not meet course requirements".to_string()) } else { None },
             payment_reference: None,
-            payment_deadline: None,
+            payment_deadline: if enrollment_type == "Paid" && is_eligible { 
+                Some(now + chrono::Duration::days(7)) 
+            } else { None },
             created_at: now,
         };
-
+        
         // TODO: Insert into database
+        
+        // If eligible and Paid, auto-request payment
+        if is_eligible && enrollment_type == "Paid" {
+            let _ = self.request_payment(RequestPaymentCommand {
+                application_id: application.id,
+                amount: course_price,
+                currency: "USD".to_string(),
+                payment_deadline: Some((now + chrono::Duration::days(7)).to_rfc3339()),
+            }).await;
+        }
+        
+        // If eligible and Free, auto-enroll
+        if is_eligible && enrollment_type == "Free" {
+            if let Some(semester_id) = cmd.semester_id {
+                let _ = self.auto_enroll_student(cmd.student_id, cmd.course_id, Some(semester_id)).await;
+            }
+        }
+        
         Ok(application)
     }
 
@@ -312,21 +370,30 @@ impl EnrollmentService for EnrollmentServiceImpl {
         
         let updated = if payment_verified {
             // AUTO-ENROLLMENT LOGIC for PAID courses after payment verification
-            let enrollment_type = "Paid"; // Would come from course config
-            
-            if enrollment_type == "Paid" {
-                // Auto-enroll the student
-                if let Some(semester_id) = application.semester_id {
-                    let _ = self.auto_enroll_student(application.student_id, application.course_id, Some(semester_id)).await;
-                }
+            // Auto-enroll the student
+            if let Some(semester_id) = application.semester_id {
+                let enrollment = self.auto_enroll_student(application.student_id, application.course_id, Some(semester_id)).await?;
                 
-                CourseApplicationResponse {
-                    status: ApplicationStatus::Approved.to_string(),
-                    reviewed_at: Some(Utc::now()),
-                    ..application
+                // Generate credentials for student
+                let student = self.get_student_for_credentials(application.student_id).await?;
+                let course_name = self.get_course_name(application.course_id).await?;
+                let (username, password) = self.generate_credentials(&student.first_name, &student.last_name, &application.student_id.to_string());
+                
+                // Store credentials (password should be hashed in real implementation)
+                self.store_student_credentials(application.student_id, &username, &password).await?;
+                
+                // Send credentials to student
+                let _ = self.send_credentials_email(&student.email, &username, &password, &course_name).await;
+                if let Some(phone) = student.phone {
+                    let _ = self.send_credentials_whatsapp(&phone, &username, &password, &course_name).await;
                 }
-            } else {
-                application
+            }
+            
+            CourseApplicationResponse {
+                status: ApplicationStatus::Approved.to_string(),
+                reviewed_at: Some(Utc::now()),
+                payment_reference: Some(cmd.payment_reference.clone()),
+                ..application
             }
         } else {
             CourseApplicationResponse {
@@ -582,4 +649,35 @@ impl EnrollmentServiceImpl {
             credentials_generated: true,
         })
     }
+
+    // Helper methods for student payment flow
+    async fn get_student_for_credentials(&self, student_id: EntityId) -> DomainResult<StudentCredentialsInfo> {
+        // TODO: Query from database
+        Ok(StudentCredentialsInfo {
+            id: student_id,
+            email: "student@example.com".to_string(),
+            first_name: "John".to_string(),
+            last_name: "Doe".to_string(),
+            phone: Some("+1234567890".to_string()),
+        })
+    }
+
+    async fn get_course_name(&self, course_id: EntityId) -> DomainResult<String> {
+        // TODO: Query from database
+        Ok("Course Name".to_string())
+    }
+
+    async fn store_student_credentials(&self, student_id: EntityId, username: &str, password: &str) -> DomainResult<()> {
+        // TODO: Store in database (password should be hashed)
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct StudentCredentialsInfo {
+    pub id: EntityId,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub phone: Option<String>,
 }

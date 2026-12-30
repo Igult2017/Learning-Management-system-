@@ -87,6 +87,9 @@ export type {
   StudentAssignment,
   StudentDiscussionThread,
   StudentDiscussionPost,
+  StudentApplicationStatus,
+  StudentPaymentVerifyData,
+  StudentSetPasswordData,
 } from "./student";
 export {
   listStudentCourses,
@@ -99,6 +102,9 @@ export {
   createDiscussionThread,
   listDiscussionPosts,
   createDiscussionPost,
+  getStudentApplicationStatus,
+  studentVerifyPayment,
+  studentSetPassword,
 } from "./student";
 
 // Bank (Question Bank)

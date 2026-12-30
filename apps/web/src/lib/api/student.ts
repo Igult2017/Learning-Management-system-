@@ -204,3 +204,62 @@ export async function createDiscussionPost(
     },
   );
 }
+
+// Enrollment application functions
+export interface StudentApplicationStatus {
+  id: string;
+  course_id: string;
+  course_name: string;
+  enrollment_type: "Free" | "Paid";
+  status: string;
+  payment_reference?: string;
+  payment_deadline?: string;
+  applied_at: string;
+  reviewed_at?: string;
+}
+
+export interface StudentPaymentVerifyData {
+  application_id: string;
+  payment_reference: string;
+  payment_status: string;
+  payment_gateway: string;
+  amount: number;
+}
+
+export interface StudentSetPasswordData {
+  student_id: string;
+  username: string;
+  temporary_password: string;
+  new_password: string;
+}
+
+/**
+ * Get student's application status for a course
+ */
+export async function getStudentApplicationStatus(courseId: string): Promise<{ data: StudentApplicationStatus | null }> {
+  return apiFetch(`/enrollment-applications/student/applications/course/${courseId}`);
+}
+
+/**
+ * Verify payment (payment gateway callback)
+ */
+export async function studentVerifyPayment(
+  data: StudentPaymentVerifyData,
+): Promise<{ data: any }> {
+  return apiFetch("/enrollment-applications/student/payment/verify", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+/**
+ * Set password after payment
+ */
+export async function studentSetPassword(
+  data: StudentSetPasswordData,
+): Promise<{ data: string }> {
+  return apiFetch("/enrollment-applications/student/password/set", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

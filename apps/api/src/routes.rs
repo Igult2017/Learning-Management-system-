@@ -117,6 +117,19 @@ pub fn enrollment_application_routes() -> Router<AppState> {
             "/admin/manual-enroll",
             post(handlers::enrollment_applications::admin_manual_enroll),
         )
+        // Student-facing routes
+        .route(
+            "/student/payment/verify",
+            post(handlers::enrollment_applications::student_verify_payment),
+        )
+        .route(
+            "/student/password/set",
+            post(handlers::enrollment_applications::student_set_password),
+        )
+        .route(
+            "/student/applications/course/:course_id",
+            get(handlers::enrollment_applications::get_student_application_status),
+        )
 }
 
 /// Lecturer routes

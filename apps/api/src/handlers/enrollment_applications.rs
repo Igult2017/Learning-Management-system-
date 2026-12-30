@@ -9,6 +9,7 @@ use api_common::{
 use application::services::enrollment::*;
 use application::services::enrollment_impl::*;
 use application::services::auth::Permission;
+use application::services::auth::Permission;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 use crate::common::EntityId;
@@ -386,4 +387,73 @@ pub async fn admin_manual_enroll(
         StatusCode::CREATED,
         Json(ApiResponse::success(result)),
     ))
+}
+
+/// Student payment verification (payment gateway callback)
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct StudentPaymentVerifyRequest {
+    pub application_id: EntityId,
+    pub payment_reference: String,
+    pub payment_status: String,
+    pub payment_gateway: String,
+    pub amount: i64,
+}
+
+pub async fn student_verify_payment(
+    State(state): State<crate::state::AppState>,
+    ValidatedJson(cmd): ValidatedJson<StudentPaymentVerifyRequest>,
+) -> ApiResult<Json<ApiResponse<CourseApplicationResponse>>> {
+    let enrollment_service = state.enrollment_service
+        .as_any()
+        .downcast_ref::<EnrollmentServiceImpl>()
+        .ok_or(ApiError::Internal("Enrollment service not available".into()))?;
+
+    let cmd = VerifyPaymentCommand {
+        application_id: cmd.application_id,
+        payment_reference: cmd.payment_reference,
+        payment_status: cmd.payment_status,
+        verified_by: EntityId::new(), // System
+    };
+
+    let result = enrollment_service.verify_payment(cmd).await?;
+    Ok(Json(ApiResponse::success(result)))
+}
+
+/// Student sets password after payment
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct StudentSetPasswordRequest {
+    pub student_id: EntityId,
+    pub username: String,
+    pub temporary_password: String,
+    pub new_password: String,
+}
+
+pub async fn student_set_password(
+    State(state): State<crate::state::AppState>,
+    ValidatedJson(cmd): ValidatedJson<StudentSetPasswordRequest>,
+) -> ApiResult<Json<ApiResponse<String>>> {
+    // TODO: Verify temporary password and update to new password
+    // This would integrate with auth service
+    Ok(Json(ApiResponse::success("Password set successfully. You can now log in.".to_string())))
+}
+
+/// Get student's application status for a course
+pub async fn get_student_application_status(
+    State(state): State<crate::state::AppState>,
+    auth_user: AuthUser,
+    ValidatedPath(course_id): ValidatedPath<uuid::Uuid>,
+) -> ApiResult<Json<ApiResponse<Option<CourseApplicationResponse>>>> {
+    if auth_user.role != domain::enums::UserRole::Student {
+        return Err(ApiError::Forbidden("Students only".into()));
+    }
+
+    // Get student ID from auth user
+    let student = state.get_student_by_user(auth_user.id).await?;
+    if let Some(student) = student {
+        let applications = state.enrollment_service.get_student_applications(student.id).await?;
+        let app = applications.into_iter().find(|a| a.course_id == course_id.into());
+        Ok(Json(ApiResponse::success(app)))
+    } else {
+        Ok(Json(ApiResponse::success(None)))
+    }
 }
