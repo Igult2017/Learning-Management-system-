@@ -256,6 +256,10 @@ export async function listCourses(
   return apiFetch(`/admin/courses?page=${page}&per_page=${perPage}`);
 }
 
+export async function getCourse(id: string): Promise<{ data: CourseData }> {
+  return apiFetch(`/admin/courses/${id}`);
+}
+
 export async function createCourse(
   data: CourseCreateData,
 ): Promise<{ data: CourseData }> {

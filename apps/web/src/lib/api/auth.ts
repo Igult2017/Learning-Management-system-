@@ -4,7 +4,12 @@ import { tokenStore } from "./client";
 import type { AuthResponse } from "./client";
 
 export type UserRole =
-  "SystemAdmin" | "Lecturer" | "Student" | "FinanceOfficer";
+  | "SystemAdmin"
+  | "Lecturer"
+  | "Student"
+  | "FinanceOfficer"
+  | "Worker"
+  | "CollegePrincipal";
 
 export interface Me {
   id: string;

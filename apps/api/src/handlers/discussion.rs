@@ -9,6 +9,13 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use crate::common::*;
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UserResponse {
+    pub id: String,
+    pub email: String,
+    pub role: String,
+}
+
 #[derive(Deserialize)]
 pub struct ListThreadsQuery {
     pub page: Option<u32>,

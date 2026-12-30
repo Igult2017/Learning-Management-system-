@@ -1,7 +1,7 @@
 //! Academic entities - students, courses, departments, faculty, programs
 
 use crate::{
-    enums::{AcademicStanding, DegreeType, EnrollmentStatus},
+    enums::{AcademicStanding, ApplicationStatus, DegreeType, EnrollmentStatus, EnrollmentType},
     traits::{Entity, VersionedEntity},
     value_objects::EntityId,
 };
@@ -386,8 +386,160 @@ impl Entity for LecturerCourseAssignment {
         self.updated_at
     }
 }
-
 impl VersionedEntity for LecturerCourseAssignment {
+    fn version(&self) -> i64 {
+        self.version
+    }
+
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// CourseApplication entity - a student's request to join a course
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseApplication {
+    pub id: EntityId,
+    pub student_id: EntityId,
+    pub course_id: EntityId,
+    pub semester_id: Option<EntityId>,
+    pub enrollment_type: EnrollmentType,
+    pub status: ApplicationStatus,
+    pub personal_details: Option<String>,
+    pub required_documents: Option<String>,
+    pub applied_at: DateTime<Utc>,
+    pub reviewed_at: Option<DateTime<Utc>>,
+    pub reviewed_by: Option<EntityId>,
+    pub rejection_reason: Option<String>,
+    pub payment_reference: Option<String>,
+    pub payment_deadline: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseApplication {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseApplication {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// ApplicationDocument entity - uploaded supporting documents for an application
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApplicationDocument {
+    pub id: EntityId,
+    pub application_id: EntityId,
+    pub document_type: String,
+    pub document_name: String,
+    pub file_url: String,
+    pub uploaded_at: DateTime<Utc>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for ApplicationDocument {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for ApplicationDocument {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// EligibilityRule entity - automated admission rules for a course
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EligibilityRule {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub rule_type: String,
+    pub rule_value: String,
+    pub is_required: bool,
+    pub description: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for EligibilityRule {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for EligibilityRule {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// CourseRequirement entity - admission requirements configured per course
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseRequirement {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub requirement_type: String,
+    pub requirement_value: String,
+    pub is_mandatory: bool,
+    pub description: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseRequirement {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseRequirement {
     fn version(&self) -> i64 {
         self.version
     }

@@ -147,13 +147,6 @@ pub struct UpdateAcademicEventCommand {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct UserResponse {
-    pub id: String,
-    pub email: String,
-    pub role: String,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ExaminationListParams {
     pub page: u32,
     pub per_page: u32,

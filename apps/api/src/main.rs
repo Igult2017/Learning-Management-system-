@@ -60,6 +60,7 @@ async fn build_app(settings: Settings) -> Router<AppState> {
     let protected_routes = Router::new()
         .nest("/users", user_routes())
         .nest("/students", student_routes())
+        .nest("/enrollment-applications", enrollment_application_routes())
         .nest("/lecturers", lecturer_routes())
         .nest("/faculties", faculty_routes())
         .nest("/departments", department_routes())
@@ -87,6 +88,8 @@ async fn build_app(settings: Settings) -> Router<AppState> {
         .nest("/notifications", notification_routes())
         .nest("/files", file_routes())
         .nest("/discussions", discussion_routes())
+        .nest("/instructor", instructor_communication_routes())
+        .nest("/worker", worker_routes())
         .layer(from_fn_with_state(
             app_state.clone(),
             move |state, req, next| {

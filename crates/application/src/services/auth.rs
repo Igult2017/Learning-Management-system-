@@ -260,6 +260,19 @@ pub enum Permission {
     ReportRead,
     AnalyticsView,
 
+    // Instructor Communication
+    InstructorCommunicationRead,
+    InstructorCommunicationCreate,
+    InstructorCommunicationUpdate,
+    InstructorCommunicationDelete,
+
+    // Worker
+    WorkerRead,
+    WorkerUpdate,
+    WorkerDashboardView,
+    WorkerTaskView,
+    WorkerScheduleView,
+
     // System
     SystemConfig,
     AuditLogRead,
@@ -487,6 +500,10 @@ pub fn role_permissions(role: UserRole) -> Vec<Permission> {
             Permission::AttendanceRecord,
             Permission::AttendanceRead,
             Permission::ReportGenerate,
+            Permission::InstructorCommunicationRead,
+            Permission::InstructorCommunicationCreate,
+            Permission::InstructorCommunicationUpdate,
+            Permission::InstructorCommunicationDelete,
         ],
         UserRole::Student => vec![
             Permission::CourseRead,
@@ -520,6 +537,27 @@ pub fn role_permissions(role: UserRole) -> Vec<Permission> {
             Permission::FinanceReport,
             Permission::ReportGenerate,
             Permission::ReportRead,
+        ],
+        UserRole::Worker => vec![
+            Permission::WorkerRead,
+            Permission::WorkerUpdate,
+            Permission::WorkerDashboardView,
+            Permission::WorkerTaskView,
+            Permission::WorkerScheduleView,
+            Permission::CourseRead,
+            Permission::ModuleRead,
+            Permission::LessonRead,
+            Permission::MaterialRead,
+            Permission::AssignmentRead,
+            Permission::ExaminationRead,
+            Permission::QuizRead,
+            Permission::DeadlineRead,
+            Permission::GradeRead,
+            Permission::AttendanceRead,
+            Permission::AnnouncementRead,
+            Permission::NotificationRead,
+            Permission::FileRead,
+            Permission::CalendarRead,
         ],
         _ => vec![],
     }

@@ -36,8 +36,8 @@ export default function Footer({ config = defaultSiteContent.footer }: FooterPro
             <h4>{column.title}</h4>
             <ul>
               {column.links.map((link) => (
-                <li key={link}>
-                  <a href="#">{link}</a>
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
                 </li>
               ))}
             </ul>
@@ -50,7 +50,7 @@ export default function Footer({ config = defaultSiteContent.footer }: FooterPro
         <p>{config.copyright}</p>
         <nav className="footer-bottom-links" aria-label="Legal links">
           {config.bottomLinks.map((link) => (
-            <a key={link} href="#">{link}</a>
+            <a key={link.label} href={link.href}>{link.label}</a>
           ))}
         </nav>
       </div>

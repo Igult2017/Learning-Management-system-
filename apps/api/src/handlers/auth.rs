@@ -11,6 +11,13 @@ use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
 use crate::common::*;
 
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UserResponse {
+    pub id: String,
+    pub email: String,
+    pub role: String,
+}
+
 /// Register a new user
 pub async fn register(
     State(state): State<crate::state::AppState>,

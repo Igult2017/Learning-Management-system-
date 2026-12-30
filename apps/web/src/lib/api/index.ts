@@ -227,3 +227,93 @@ export {
   createDiscussionSettings,
   updateDiscussionSettings,
 } from "./group";
+
+// Instructor API
+export type {
+  InstructorCourse,
+  InstructorStudent,
+  InstructorCommunication,
+  SendInstructorCommunicationData,
+  InstructorCommunicationTemplate,
+  InstructorCommunicationTemplateCreateData,
+} from "./instructor";
+export {
+  listInstructorCourses,
+  listCourseStudents,
+  listAllInstructorStudents,
+  sendInstructorCommunication,
+  listInstructorCommunicationHistory,
+  listInstructorCommunicationTemplates,
+  createInstructorCommunicationTemplate,
+} from "./instructor";
+
+// Worker API
+export type {
+  Worker,
+  WorkerDashboard,
+  WorkerTask,
+  WorkerScheduleItem,
+  WorkerProfile,
+  WorkerTaskUpdateData,
+} from "./worker";
+export {
+  getWorkerDashboard,
+  getWorkerProfile,
+  updateWorkerProfile,
+  listWorkerTasks,
+  updateWorkerTask,
+  listWorkerSchedule,
+  listWorkerNotifications,
+} from "./worker";
+
+// Finance API
+export type {
+  FeeStructure,
+  FeeStructureCreateData,
+  Invoice,
+  InvoiceCreateData,
+  Payment,
+  PaymentCreateData,
+  Receipt,
+  FinancialReport,
+  StudentAccount,
+} from "./finance";
+export {
+  listFeeStructures,
+  createFeeStructure,
+  listInvoices,
+  generateInvoices,
+  listPayments,
+  recordPayment,
+  listReceipts,
+  getFinancialReport,
+  listStudentAccounts,
+  getStudentBalance,
+  getOutstandingInvoices,
+  generateReceipt,
+  processRefund,
+  applyFeeWaiver,
+  exportFinancialData,
+} from "./finance";
+
+// Blog API
+export type {
+  BlogPost,
+  BlogPostCreateData,
+  BlogPostUpdateData,
+  BlogPostListParams,
+  PaginatedBlogPosts,
+} from "./blog";
+export {
+  listPublishedBlogPosts,
+  listBlogPosts,
+  getBlogPost,
+  getBlogPostBySlug,
+  createBlogPost,
+  updateBlogPost,
+  deleteBlogPost,
+  publishBlogPost,
+  archiveBlogPost,
+  listInstructorBlogPosts,
+  createInstructorBlogPost,
+} from "./blog";

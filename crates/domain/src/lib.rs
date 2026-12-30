@@ -45,8 +45,8 @@ pub use enums::{
     EnrollmentStatus, ExaminationStatus, ExportFormat, FacultyStatus, FeeType, FileType,
     GroupMemberRole, LatePenaltyType, ProgramType, QuestionDifficulty, QuestionType, QuizStatus,
     QuizType, ReactionType, ResultApprovalStatus, SemesterType, SubmissionStatus, UserRole,
-    UserStatus, LessonProgressStatus, MaterialType, NotificationType, PaymentMethod,
-    PaymentStatus, CertificateStatus,
+    UserStatus,     LessonProgressStatus, MaterialType, NotificationType, PaymentMethod,
+    PaymentStatus, CertificateStatus, ApplicationStatus, EnrollmentType,
 };
 
 // Explicitly re-export value objects

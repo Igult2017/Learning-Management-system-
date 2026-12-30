@@ -51,6 +51,8 @@ pub trait EmailService: Send + Sync {
 pub trait SmsService: Send + Sync {
     async fn send_sms(&self, cmd: SendSmsCommand) -> DomainResult<()>;
     async fn send_bulk_sms(&self, cmd: SendBulkSmsCommand) -> DomainResult<()>;
+    async fn send_whatsapp(&self, cmd: SendSmsCommand) -> DomainResult<()>;
+    async fn send_bulk_whatsapp(&self, cmd: SendBulkSmsCommand) -> DomainResult<()>;
 }
 
 /// Commands
@@ -84,6 +86,7 @@ pub struct SendCustomNotificationCommand {
     pub reference_type: Option<String>,
     pub send_email: bool,
     pub send_sms: bool,
+    pub send_whatsapp: bool,
     pub send_push: bool,
 }
 
@@ -141,6 +144,18 @@ pub struct SendBulkSmsCommand {
 pub struct SmsRecipient {
     pub phone: String,
     pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SendWhatsAppCommand {
+    pub to: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SendBulkWhatsAppCommand {
+    pub recipients: Vec<SmsRecipient>,
+    pub message: String,
 }
 
 /// Notification preferences

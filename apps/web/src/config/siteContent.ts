@@ -32,9 +32,14 @@ export interface HeaderConfig {
   ctaButtons: NavItem[];
 }
 
+export interface FooterLink {
+  label: string;
+  href: string;
+}
+
 export interface FooterColumn {
   title: string;
-  links: string[];
+  links: FooterLink[];
 }
 
 export interface FooterConfig {
@@ -47,7 +52,7 @@ export interface FooterConfig {
     socialIcons: Array<{ name: string; href: string; path: string }>;
   };
   columns: FooterColumn[];
-  bottomLinks: string[];
+  bottomLinks: FooterLink[];
   copyright: string;
 }
 
@@ -108,6 +113,8 @@ export const defaultSiteContent: SiteContent = {
     },
     navigation: [
       { label: 'Courses', href: '/courses' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Announcements', href: '/announcements' },
       { label: 'Programs', href: '/programs' },
       { label: 'Admissions', href: '/admissions' },
       { label: 'Tuition & Financial Aid', href: '/tuition' },
@@ -137,26 +144,57 @@ export const defaultSiteContent: SiteContent = {
     columns: [
       {
         title: 'Courses',
-        links: ['Browse All Courses', 'Single Courses', 'Certificate Programs', 'Course Catalog'],
+        links: [
+          { label: 'Browse All Courses', href: '/courses' },
+          { label: 'Single Courses', href: '/courses' },
+          { label: 'Certificate Programs', href: '/courses?category=certificate' },
+          { label: 'Course Catalog', href: '/courses' },
+        ],
       },
       {
-        title: 'Degrees',
-        links: ["Bachelor's Degrees", "Master's Degrees", 'By College', 'Accreditation'],
+        title: 'Resources',
+        links: [
+          { label: 'Blog', href: '/blog' },
+          { label: 'Announcements', href: '/announcements' },
+          { label: 'Academic Calendar', href: '/calendar' },
+          { label: 'Library', href: '/library' },
+        ],
       },
       {
         title: 'Admissions',
-        links: ['Requirements', 'Transfer Credits', 'Enrollment Process', 'FAQ'],
+        links: [
+          { label: 'Requirements', href: '/admissions/requirements' },
+          { label: 'Transfer Credits', href: '/admissions/transcripts' },
+          { label: 'Enrollment Process', href: '/admissions/process' },
+          { label: 'FAQ', href: '/admissions/faq' },
+        ],
       },
       {
         title: 'Tuition & Aid',
-        links: ['Tuition & Fees', 'Scholarships', 'Financial Aid', 'Military Benefits'],
+        links: [
+          { label: 'Tuition & Fees', href: '/tuition' },
+          { label: 'Scholarships', href: '/tuition/scholarships' },
+          { label: 'Financial Aid', href: '/tuition/aid' },
+          { label: 'Military Benefits', href: '/tuition/military' },
+        ],
       },
       {
         title: 'About INTLS',
-        links: ['Our Story', 'Leadership', 'Newsroom', 'Careers'],
+        links: [
+          { label: 'Our Story', href: '/about' },
+          { label: 'Leadership', href: '/about/leadership' },
+          { label: 'Newsroom', href: '/blog?category=news' },
+          { label: 'Careers', href: '/careers' },
+        ],
       },
     ],
-    bottomLinks: ['Privacy Policy', 'Terms of Use', 'Accessibility', 'Sitemap', 'Consumer Information'],
+    bottomLinks: [
+      { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'Terms of Use', href: '/terms' },
+      { label: 'Accessibility', href: '/accessibility' },
+      { label: 'Sitemap', href: '/sitemap' },
+      { label: 'Consumer Information', href: '/consumer-info' },
+    ],
     copyright: '© 2025 INTLS Institution. All rights reserved.',
   },
   hero: {
@@ -164,8 +202,8 @@ export const defaultSiteContent: SiteContent = {
     subtitle: 'Take individual courses from INTLS\'s accredited degree programs. No application required. Start any month. Finish at your pace.',
     backgroundImage: 'https://www.wgu.edu/content/dam/wgu-65-assets/web-sites/academy/FY26-academy-courses-header-1440x520.jpg',
     ctaButtons: [
-      { label: 'Browse All Courses', href: '#featured-courses', variant: 'primary' },
-      { label: 'How It Works', href: '#', variant: 'secondary' },
+      { label: 'Browse Courses', href: '/courses', variant: 'primary' },
+      { label: 'Read Our Blog', href: '/blog', variant: 'secondary' },
     ],
   },
   courseSections: [

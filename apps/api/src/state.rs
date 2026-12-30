@@ -3,7 +3,18 @@
 use application::ports::*;
 use application::services::auth::Permission;
 use application::services::discussion::DiscussionService;
+use application::services::finance::{
+    ApplyFeeWaiverCommand, CreateFeeStructureCommand, FinancialExportParams,
+    FinancialReport, FinancialReportParams, FinanceService, GenerateInvoicesCommand,
+    ProcessRefundCommand, RecordPaymentCommand, UpdateFeeStructureCommand,
+};
+use application::services::instructor_communication::InstructorCommunicationService;
+use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
+use async_trait::async_trait;
 use config::AppConfig;
+use domain::errors::{DomainError, DomainResult};
+use domain::entities::{FeeStructure, Invoice, Payment, Receipt, StudentAccount};
+use domain::value_objects::{EntityId, Money};
 use infrastructure::auth::{AuthServiceImpl, JwtService, PasswordService, TokenStoreImpl, PasswordResetStoreImpl, EmailVerificationStoreImpl, RateLimiterImpl};
 use infrastructure::{
     cache::RedisCache, email::EmailServiceImpl, storage::S3Storage, repositories,
@@ -57,6 +68,19 @@ pub struct AppState {
     pub receipt_repo: Arc<dyn ReceiptRepository>,
     pub audit_log_repo: Arc<dyn AuditLogRepository>,
     pub discussion_repo: Arc<dyn DiscussionRepository>,
+    pub financial_category_repo: Arc<dyn FinancialCategoryRepository>,
+    pub financial_item_repo: Arc<dyn FinancialItemRepository>,
+    pub income_source_repo: Arc<dyn IncomeSourceRepository>,
+    pub chart_of_accounts_repo: Arc<dyn ChartOfAccountsRepository>,
+    pub journal_entry_repo: Arc<dyn JournalEntryRepository>,
+    pub budget_repo: Arc<dyn BudgetRepository>,
+    pub budget_allocation_repo: Arc<dyn BudgetAllocationRepository>,
+    pub scholarship_repo: Arc<dyn ScholarshipRepository>,
+    pub sponsor_repo: Arc<dyn SponsorRepository>,
+    pub sponsorship_allocation_repo: Arc<dyn SponsorshipAllocationRepository>,
+    pub payroll_record_repo: Arc<dyn PayrollRecordRepository>,
+    pub supplier_repo: Arc<dyn SupplierRepository>,
+    pub purchase_order_repo: Arc<dyn PurchaseOrderRepository>,
 
     // Services
     pub auth_service: Arc<dyn AuthService>,
@@ -84,6 +108,8 @@ pub struct AppState {
     pub material_service: Arc<dyn application::services::course::MaterialService>,
     pub module_service: Arc<dyn application::services::course::ModuleService>,
     pub blog_service: Arc<dyn application::services::blog::BlogService>,
+    pub finance_service: Arc<dyn application::services::finance::FinanceService>,
+    pub instructor_communication_service: Arc<dyn InstructorCommunicationService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -199,6 +225,19 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let discussion_repo = Arc::new(repositories::DiscussionRepositoryImpl::new(pool.clone())) as Arc<dyn DiscussionRepository>;
     let certificate_repo = Arc::new(repositories::CertificateRepositoryImpl::new(pool.clone())) as Arc<dyn CertificateRepository>;
     let blog_repo = Arc::new(repositories::BlogRepositoryImpl::new(pool.clone())) as Arc<dyn BlogRepository>;
+    let financial_category_repo = Arc::new(repositories::stubs::FinancialCategoryRepositoryImpl::new(pool.clone())) as Arc<dyn FinancialCategoryRepository>;
+    let financial_item_repo = Arc::new(repositories::stubs::FinancialItemRepositoryImpl::new(pool.clone())) as Arc<dyn FinancialItemRepository>;
+    let income_source_repo = Arc::new(repositories::stubs::IncomeSourceRepositoryImpl::new(pool.clone())) as Arc<dyn IncomeSourceRepository>;
+    let chart_of_accounts_repo = Arc::new(repositories::stubs::ChartOfAccountsRepositoryImpl::new(pool.clone())) as Arc<dyn ChartOfAccountsRepository>;
+    let journal_entry_repo = Arc::new(repositories::stubs::JournalEntryRepositoryImpl::new(pool.clone())) as Arc<dyn JournalEntryRepository>;
+    let budget_repo = Arc::new(repositories::stubs::BudgetRepositoryImpl::new(pool.clone())) as Arc<dyn BudgetRepository>;
+    let budget_allocation_repo = Arc::new(repositories::stubs::BudgetAllocationRepositoryImpl::new(pool.clone())) as Arc<dyn BudgetAllocationRepository>;
+    let scholarship_repo = Arc::new(repositories::stubs::ScholarshipRepositoryImpl::new(pool.clone())) as Arc<dyn ScholarshipRepository>;
+    let sponsor_repo = Arc::new(repositories::stubs::SponsorRepositoryImpl::new(pool.clone())) as Arc<dyn SponsorRepository>;
+    let sponsorship_allocation_repo = Arc::new(repositories::stubs::SponsorshipAllocationRepositoryImpl::new(pool.clone())) as Arc<dyn SponsorshipAllocationRepository>;
+    let payroll_record_repo = Arc::new(repositories::stubs::PayrollRecordRepositoryImpl::new(pool.clone())) as Arc<dyn PayrollRecordRepository>;
+    let supplier_repo = Arc::new(repositories::stubs::SupplierRepositoryImpl::new(pool.clone())) as Arc<dyn SupplierRepository>;
+    let purchase_order_repo = Arc::new(repositories::stubs::PurchaseOrderRepositoryImpl::new(pool.clone())) as Arc<dyn PurchaseOrderRepository>;
 
     // Create infrastructure services
     let redis_arc = Arc::new(redis);
@@ -319,6 +358,14 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         application::services::blog::BlogServiceImpl::new(blog_repo.clone()),
     );
 
+    // Create stub instructor communication service
+    let instructor_communication_service: Arc<dyn InstructorCommunicationService> =
+        Arc::new(InstructorCommunicationServiceStub);
+
+    // Create stub finance service
+    let finance_service: Arc<dyn application::services::finance::FinanceService> =
+        Arc::new(FinanceServiceStub);
+
     Ok(AppState {
         pool,
         redis: redis_arc,
@@ -360,6 +407,19 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         receipt_repo,
         audit_log_repo,
         discussion_repo,
+        financial_category_repo,
+        financial_item_repo,
+        income_source_repo,
+        chart_of_accounts_repo,
+        journal_entry_repo,
+        budget_repo,
+        budget_allocation_repo,
+        scholarship_repo,
+        sponsor_repo,
+        sponsorship_allocation_repo,
+        payroll_record_repo,
+        supplier_repo,
+        purchase_order_repo,
 
         auth_service,
         jwt_service,
@@ -381,9 +441,171 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         blog_service,
         question_service,
         question_library_service,
+        instructor_communication_service,
+        finance_service,
 
         email_service,
         sms_service,
         file_storage,
     })
+}
+
+/// Stub Instructor Communication Service implementation
+/// Returns NotImplemented for all methods until full implementation is added
+struct InstructorCommunicationServiceStub;
+
+#[async_trait::async_trait]
+impl InstructorCommunicationService for InstructorCommunicationServiceStub {
+    async fn get_course_students(
+        &self,
+        _course_id: EntityId,
+        _params: application::common::InstructorStudentListParams,
+    ) -> DomainResult<application::common::PaginatedResult<application::common::InstructorStudent>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+
+    async fn get_all_instructor_students(
+        &self,
+        _instructor_id: EntityId,
+        _params: application::common::InstructorStudentListParams,
+    ) -> DomainResult<application::common::PaginatedResult<application::common::InstructorStudent>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+
+    async fn send_communication(
+        &self,
+        _instructor_id: EntityId,
+        _cmd: application::services::instructor_communication::SendInstructorCommunicationCommand,
+    ) -> DomainResult<application::common::InstructorCommunication> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+
+    async fn list_communication_history(
+        &self,
+        _instructor_id: EntityId,
+        _params: application::common::InstructorCommunicationListParams,
+    ) -> DomainResult<application::common::PaginatedResult<application::common::InstructorCommunication>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+
+    async fn list_templates(
+        &self,
+        _instructor_id: EntityId,
+        _params: application::common::InstructorCommunicationListParams,
+    ) -> DomainResult<application::common::PaginatedResult<application::common::InstructorCommunicationTemplate>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+
+    async fn create_template(
+        &self,
+        _instructor_id: EntityId,
+        _cmd: application::services::instructor_communication::CreateInstructorCommunicationTemplateCommand,
+    ) -> DomainResult<application::common::InstructorCommunicationTemplate> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+}
+
+/// Stub Finance Service implementation
+/// Returns NotImplemented for all methods until full implementation is added
+struct FinanceServiceStub;
+
+#[async_trait::async_trait]
+impl application::services::finance::FinanceService for FinanceServiceStub {
+    async fn create_fee_structure(
+        &self,
+        _cmd: application::services::finance::CreateFeeStructureCommand,
+    ) -> DomainResult<FeeStructure> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_fee_structure(&self, _id: EntityId) -> DomainResult<FeeStructure> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn update_fee_structure(
+        &self,
+        _id: EntityId,
+        _cmd: application::services::finance::UpdateFeeStructureCommand,
+    ) -> DomainResult<FeeStructure> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn delete_fee_structure(&self, _id: EntityId) -> DomainResult<()> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn list_fee_structures(
+        &self,
+        _params: application::common::FeeStructureListParams,
+    ) -> DomainResult<PaginatedResult<FeeStructure>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn generate_invoices(
+        &self,
+        _cmd: application::services::finance::GenerateInvoicesCommand,
+    ) -> DomainResult<Vec<Invoice>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_invoice(&self, _id: EntityId) -> DomainResult<Invoice> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn list_invoices(
+        &self,
+        _params: application::common::InvoiceListParams,
+    ) -> DomainResult<PaginatedResult<Invoice>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn record_payment(
+        &self,
+        _cmd: application::services::finance::RecordPaymentCommand,
+    ) -> DomainResult<Payment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_payment(&self, _id: EntityId) -> DomainResult<Payment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn list_payments(
+        &self,
+        _params: application::common::PaymentListParams,
+    ) -> DomainResult<PaginatedResult<Payment>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_account(&self, _student_id: EntityId) -> DomainResult<StudentAccount> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_balance(&self, _student_id: EntityId) -> DomainResult<Money> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_outstanding_invoices(
+        &self,
+        _student_id: EntityId,
+    ) -> DomainResult<Vec<Invoice>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn generate_receipt(&self, _payment_id: EntityId) -> DomainResult<Receipt> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_receipt(&self, _id: EntityId) -> DomainResult<Receipt> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn apply_fee_waiver(
+        &self,
+        _cmd: application::services::finance::ApplyFeeWaiverCommand,
+    ) -> DomainResult<()> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_financial_report(
+        &self,
+        _params: application::services::finance::FinancialReportParams,
+    ) -> DomainResult<FinancialReport> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn export_financial_data(
+        &self,
+        _params: application::services::finance::FinancialExportParams,
+    ) -> DomainResult<Vec<u8>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn process_refund(
+        &self,
+        _cmd: application::services::finance::ProcessRefundCommand,
+    ) -> DomainResult<Payment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
 }

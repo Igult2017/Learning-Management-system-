@@ -6,12 +6,13 @@ use serde::{Deserialize, Serialize};
 pub use domain::{
     AcademicEvent, AcademicStanding, AcademicTitle, AcademicYear, AcademicYearStatus,
     AccountStatus, Assignment, AssignmentRole, AssignmentStatus, AssignmentType, AttemptStatus,
-    AttendanceRecord, AttendanceStatus, BankQuestion, CalendarEventType, Course,
+    AttendanceRecord, AttendanceStatus, ApplicationStatus, BankQuestion, CalendarEventType, Course,
     CourseAnnouncement, CourseCode, CourseEnrollment, CourseLevel, CourseModule,
     CoursePrerequisite, CourseStatus, CourseType, CreditHours, Deadline, DeadlineExtension,
     DeadlineExtensionStatus, DeadlineType, DegreeType, Department, DiscussionPost,
     DiscussionReaction, DiscussionStatus, DiscussionThread, Email, EmployeeNumber,
-    EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId, Examination,
+    EnrollmentType, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
+    Examination,
     ExaminationStatus, ExportFormat, Faculty, FacultyStatus, FeeStructure, FeeType, FileMetadata,
     FileType, Grade, GradeLetter, Invoice, LearningMaterial, Lecturer, LecturerCourseAssignment,
     Lesson, LessonProgress, LessonProgressStatus, MaterialType, Money, Notification,
@@ -843,4 +844,589 @@ pub struct StudentStatus {
     pub status: String,
     pub reason: Option<String>,
     pub effective_date: String,
+}
+
+// ============================================================================
+// Finance Common Types — Dynamic configuration, accounting, budgets, payroll,
+// procurement, scholarships
+// ============================================================================
+
+// --- FinancialCategory ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateFinancialCategoryCommand {
+    pub name: String,
+    pub code: String,
+    pub category_type: String,
+    pub parent_id: Option<EntityId>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateFinancialCategoryCommand {
+    pub name: Option<String>,
+    pub code: Option<String>,
+    pub category_type: Option<String>,
+    pub parent_id: Option<EntityId>,
+    pub description: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialCategoryFilters {
+    pub search: Option<String>,
+    pub category_type: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialCategoryListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- FinancialItem ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateFinancialItemCommand {
+    pub category_id: Option<EntityId>,
+    pub name: String,
+    pub code: String,
+    pub description: Option<String>,
+    pub default_amount: Option<i64>,
+    pub currency: Option<String>,
+    pub is_mandatory: Option<bool>,
+    pub is_recurring: Option<bool>,
+    pub is_one_time: Option<bool>,
+    pub is_optional: Option<bool>,
+    pub charge_rule: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateFinancialItemCommand {
+    pub category_id: Option<EntityId>,
+    pub name: Option<String>,
+    pub code: Option<String>,
+    pub description: Option<String>,
+    pub default_amount: Option<i64>,
+    pub currency: Option<String>,
+    pub is_mandatory: Option<bool>,
+    pub is_recurring: Option<bool>,
+    pub is_one_time: Option<bool>,
+    pub is_optional: Option<bool>,
+    pub charge_rule: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialItemFilters {
+    pub search: Option<String>,
+    pub category_id: Option<EntityId>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialItemListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- IncomeSource ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateIncomeSourceCommand {
+    pub name: String,
+    pub source_type: String,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateIncomeSourceCommand {
+    pub name: Option<String>,
+    pub source_type: Option<String>,
+    pub description: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IncomeSourceFilters {
+    pub search: Option<String>,
+    pub source_type: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IncomeSourceListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- ChartOfAccounts ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateChartOfAccountsCommand {
+    pub account_code: String,
+    pub account_name: String,
+    pub account_type: String,
+    pub parent_id: Option<EntityId>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateChartOfAccountsCommand {
+    pub account_code: Option<String>,
+    pub account_name: Option<String>,
+    pub account_type: Option<String>,
+    pub parent_id: Option<EntityId>,
+    pub description: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ChartOfAccountsFilters {
+    pub search: Option<String>,
+    pub account_type: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ChartOfAccountsListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- JournalEntry ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateJournalEntryCommand {
+    pub entry_number: String,
+    pub account_id: EntityId,
+    pub transaction_type: String,
+    pub amount: i64,
+    pub description: String,
+    pub reference_id: Option<EntityId>,
+    pub reference_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct JournalEntryFilters {
+    pub search: Option<String>,
+    pub account_id: Option<EntityId>,
+    pub transaction_type: Option<String>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct JournalEntryListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- Budget ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateBudgetCommand {
+    pub name: String,
+    pub budget_year: i32,
+    pub department_id: Option<EntityId>,
+    pub program_id: Option<EntityId>,
+    pub total_amount: i64,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateBudgetCommand {
+    pub name: Option<String>,
+    pub total_amount: Option<i64>,
+    pub status: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BudgetFilters {
+    pub search: Option<String>,
+    pub budget_year: Option<i32>,
+    pub department_id: Option<EntityId>,
+    pub program_id: Option<EntityId>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct BudgetListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- BudgetAllocation ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateBudgetAllocationCommand {
+    pub budget_id: EntityId,
+    pub category_id: Option<EntityId>,
+    pub account_id: Option<EntityId>,
+    pub allocated_amount: i64,
+    pub description: Option<String>,
+}
+
+// --- Scholarship ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateScholarshipCommand {
+    pub name: String,
+    pub code: String,
+    pub description: Option<String>,
+    pub total_amount: i64,
+    pub start_date: String,
+    pub end_date: String,
+    pub eligibility_criteria: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateScholarshipCommand {
+    pub name: Option<String>,
+    pub total_amount: Option<i64>,
+    pub status: Option<String>,
+    pub end_date: Option<String>,
+    pub eligibility_criteria: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScholarshipFilters {
+    pub search: Option<String>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScholarshipListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- Sponsor ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateSponsorCommand {
+    pub name: String,
+    pub sponsor_type: String,
+    pub contact_email: Option<String>,
+    pub contact_phone: Option<String>,
+    pub address: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateSponsorCommand {
+    pub name: Option<String>,
+    pub sponsor_type: Option<String>,
+    pub contact_email: Option<String>,
+    pub contact_phone: Option<String>,
+    pub address: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SponsorFilters {
+    pub search: Option<String>,
+    pub sponsor_type: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SponsorListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- SponsorshipAllocation ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateSponsorshipAllocationCommand {
+    pub sponsor_id: EntityId,
+    pub scholarship_id: Option<EntityId>,
+    pub student_id: EntityId,
+    pub amount: i64,
+    pub description: Option<String>,
+}
+
+// --- PayrollRecord ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreatePayrollRecordCommand {
+    pub staff_id: EntityId,
+    pub pay_period_start: String,
+    pub pay_period_end: String,
+    pub basic_salary: i64,
+    pub allowances: i64,
+    pub deductions: i64,
+    pub net_pay: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdatePayrollRecordCommand {
+    pub basic_salary: Option<i64>,
+    pub allowances: Option<i64>,
+    pub deductions: Option<i64>,
+    pub net_pay: Option<i64>,
+    pub status: Option<String>,
+    pub paid_at: Option<String>,
+    pub payment_reference: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayrollRecordFilters {
+    pub search: Option<String>,
+    pub staff_id: Option<EntityId>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PayrollRecordListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- Supplier ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateSupplierCommand {
+    pub name: String,
+    pub supplier_type: String,
+    pub contact_email: Option<String>,
+    pub contact_phone: Option<String>,
+    pub address: Option<String>,
+    pub tax_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateSupplierCommand {
+    pub name: Option<String>,
+    pub supplier_type: Option<String>,
+    pub contact_email: Option<String>,
+    pub contact_phone: Option<String>,
+    pub address: Option<String>,
+    pub tax_id: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SupplierFilters {
+    pub search: Option<String>,
+    pub supplier_type: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SupplierListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// --- PurchaseOrder ---
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreatePurchaseOrderCommand {
+    pub supplier_id: EntityId,
+    pub total_amount: i64,
+    pub order_date: String,
+    pub expected_delivery: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdatePurchaseOrderCommand {
+    pub supplier_id: Option<EntityId>,
+    pub total_amount: Option<i64>,
+    pub status: Option<String>,
+    pub expected_delivery: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PurchaseOrderFilters {
+    pub search: Option<String>,
+    pub supplier_id: Option<EntityId>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PurchaseOrderListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+// ============================================================================
+// Course Application Common Types
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubmitApplicationCommand {
+    pub student_id: EntityId,
+    pub course_id: EntityId,
+    pub semester_id: Option<EntityId>,
+    pub personal_details: Option<String>,
+    pub required_documents: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReviewApplicationCommand {
+    pub application_id: EntityId,
+    pub status: ApplicationStatus,
+    pub rejection_reason: Option<String>,
+    pub reviewed_by: EntityId,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RequestPaymentCommand {
+    pub application_id: EntityId,
+    pub amount: i64,
+    pub currency: String,
+    pub payment_deadline: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifyPaymentCommand {
+    pub application_id: EntityId,
+    pub payment_reference: String,
+    pub payment_status: String,
+    pub verified_by: EntityId,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ApplicationFilters {
+    pub search: Option<String>,
+    pub status: Option<String>,
+    pub course_id: Option<EntityId>,
+    pub student_id: Option<EntityId>,
+    pub enrollment_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ApplicationListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateCourseRequirementCommand {
+    pub course_id: EntityId,
+    pub requirement_type: String,
+    pub requirement_value: String,
+    pub is_mandatory: bool,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateCourseRequirementCommand {
+    pub requirement_type: Option<String>,
+    pub requirement_value: Option<String>,
+    pub is_mandatory: Option<bool>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CourseRequirementFilters {
+    pub search: Option<String>,
+    pub course_id: Option<EntityId>,
+    pub is_mandatory: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CourseRequirementListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateEligibilityRuleCommand {
+    pub course_id: EntityId,
+    pub rule_type: String,
+    pub rule_value: String,
+    pub is_required: bool,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateEligibilityRuleCommand {
+    pub rule_type: Option<String>,
+    pub rule_value: Option<String>,
+    pub is_required: Option<bool>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EligibilityRuleFilters {
+    pub search: Option<String>,
+    pub course_id: Option<EntityId>,
+    pub is_required: Option<bool>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EligibilityRuleListParams {
+    pub page: u32,
+    pub per_page: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstructorStudent {
+    pub id: EntityId,
+    pub user_id: EntityId,
+    pub registration_number: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub phone: Option<String>,
+    pub status: String,
+    pub course_id: Option<EntityId>,
+    pub course_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InstructorStudentFilters {
+    pub search: Option<String>,
+    pub status: Option<String>,
+    pub course_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InstructorStudentListParams {
+    pub pagination: Pagination,
+    pub filters: InstructorStudentFilters,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstructorCommunication {
+    pub id: EntityId,
+    pub instructor_id: EntityId,
+    pub course_id: Option<EntityId>,
+    pub recipient_type: String,
+    pub recipient_ids: Option<Vec<EntityId>>,
+    pub subject: String,
+    pub message: String,
+    pub channel: String,
+    pub sent_at: String,
+    pub status: String,
+    pub sent_count: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstructorCommunicationTemplate {
+    pub id: EntityId,
+    pub instructor_id: EntityId,
+    pub name: String,
+    pub subject: String,
+    pub body: String,
+    pub channel: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InstructorCommunicationFilters {
+    pub search: Option<String>,
+    pub channel: Option<String>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InstructorCommunicationListParams {
+    pub pagination: Pagination,
+    pub filters: InstructorCommunicationFilters,
 }

@@ -200,6 +200,12 @@ export default function InstructorDashboard() {
           >
             <span>📝</span> Blog Posts
           </Link>
+          <Link
+            href="/instructor/communication"
+            className="btn btn-secondary btn-large"
+          >
+            <span>📤</span> Bulk Communication
+          </Link>
         </div>
       </div>
     </div>

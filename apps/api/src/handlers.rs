@@ -10,12 +10,15 @@ pub mod courses;
 pub mod deadlines;
 pub mod departments;
 pub mod discussion;
+pub mod enrollment_applications;
 pub mod examinations;
 pub mod faculties;
 pub mod files;
 pub mod finance;
 pub mod grades;
 pub mod group_discussion_management;
+pub mod instructor_blog;
+pub mod instructor_communication;
 pub mod lecturers;
 pub mod certificate;
 pub mod blog;
@@ -30,6 +33,7 @@ pub mod quizzes;
 pub mod semesters;
 pub mod students;
 pub mod users;
+pub mod worker;
 
 use api_common::{
     errors::ApiResult,
@@ -55,12 +59,15 @@ pub use calendar::*;
 pub use courses::*;
 pub use deadlines::*;
 pub use departments::*;
+pub use enrollment_applications::*;
 pub use discussion::*;
 pub use examinations::*;
 pub use faculties::*;
 pub use files::*;
 pub use finance::*;
 pub use grades::*;
+pub use instructor_blog::*;
+pub use instructor_communication::*;
 pub use lecturers::*;
 pub use lessons::*;
 pub use materials::*;
@@ -72,6 +79,7 @@ pub use quizzes::*;
 pub use semesters::*;
 pub use students::*;
 pub use users::*;
+pub use worker::*;
 
 /// Common handler response wrapper
 pub fn success<T>(data: T) -> ApiResult<Json<ApiResponse<T>>> {

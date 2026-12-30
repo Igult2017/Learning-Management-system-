@@ -60,6 +60,61 @@ pub fn student_routes() -> Router<AppState> {
         .route("/:id/status", put(handlers::students::update_status))
 }
 
+/// Enrollment application routes
+pub fn enrollment_application_routes() -> Router<AppState> {
+    Router::new()
+        .route("/applications", post(handlers::enrollment_applications::submit_application))
+        .route("/applications", get(handlers::enrollment_applications::list_applications))
+        .route(
+            "/applications/:id",
+            get(handlers::enrollment_applications::get_application),
+        )
+        .route(
+            "/applications/:id/review",
+            post(handlers::enrollment_applications::review_application),
+        )
+        .route(
+            "/applications/:id/approve",
+            post(handlers::enrollment_applications::approve_application),
+        )
+        .route(
+            "/applications/:id/reject",
+            post(handlers::enrollment_applications::reject_application),
+        )
+        .route(
+            "/applications/:id/payment/request",
+            post(handlers::enrollment_applications::request_payment),
+        )
+        .route(
+            "/applications/:id/payment/verify",
+            post(handlers::enrollment_applications::verify_payment),
+        )
+        .route(
+            "/students/:student_id/applications",
+            get(handlers::enrollment_applications::get_student_applications),
+        )
+        .route(
+            "/courses/:course_id/applications",
+            get(handlers::enrollment_applications::get_course_applications),
+        )
+        .route(
+            "/applications/by-status",
+            get(handlers::enrollment_applications::get_applications_by_status),
+        )
+        .route(
+            "/applications/eligibility",
+            get(handlers::enrollment_applications::evaluate_eligibility),
+        )
+        .route(
+            "/applications/:id/documents",
+            post(handlers::enrollment_applications::upload_application_document),
+        )
+        .route(
+            "/applications/:id/documents",
+            get(handlers::enrollment_applications::get_application_documents),
+        )
+}
+
 /// Lecturer routes
 pub fn lecturer_routes() -> Router<AppState> {
     Router::new()
@@ -72,6 +127,78 @@ pub fn lecturer_routes() -> Router<AppState> {
             "/:id/assignments",
             get(handlers::lecturers::get_assignments),
         )
+}
+
+/// Instructor Communication routes
+pub fn instructor_communication_routes() -> Router<AppState> {
+    Router::new()
+        .route(
+            "/courses",
+            get(handlers::instructor_communication::list_instructor_courses),
+        )
+        .route(
+            "/courses/:course_id/students",
+            get(handlers::instructor_communication::list_course_students),
+        )
+        .route(
+            "/students",
+            get(handlers::instructor_communication::list_all_instructor_students),
+        )
+        .route(
+            "/communication/send",
+            post(handlers::instructor_communication::send_communication),
+        )
+        .route(
+            "/communication/history",
+            get(handlers::instructor_communication::list_communication_history),
+        )
+        .route(
+            "/communication/templates",
+            get(handlers::instructor_communication::list_templates),
+        )
+        .route(
+            "/communication/templates",
+            post(handlers::instructor_communication::create_template),
+        )
+        // Instructor Blog routes
+        .route("/blogs", get(handlers::instructor_blog::list_blogs))
+        .route("/blogs", post(handlers::instructor_blog::create_blog))
+        .route("/blogs/:blog_id", put(handlers::instructor_blog::update_blog))
+        .route("/blogs/:blog_id", delete(handlers::instructor_blog::delete_blog))
+        .route("/blogs/:blog_id/publish", post(handlers::instructor_blog::publish_blog))
+        .route("/blogs/:blog_id/archive", post(handlers::instructor_blog::archive_blog))
+}
+
+/// Worker routes
+pub fn worker_routes() -> Router<AppState> {
+    Router::new()
+        .route("/dashboard", get(handlers::worker::get_dashboard))
+        .route("/profile", get(handlers::worker::get_profile))
+        .route("/profile", put(handlers::worker::update_profile))
+        .route("/tasks", get(handlers::worker::list_tasks))
+        .route("/tasks/:task_id", put(handlers::worker::update_task))
+        .route("/schedule", get(handlers::worker::list_schedule))
+        .route("/notifications", get(handlers::worker::list_notifications))
+}
+
+/// Finance routes
+pub fn finance_routes() -> Router<AppState> {
+    Router::new()
+        .route("/fee-structures", get(handlers::finance::list_fee_structures))
+        .route("/fee-structures", post(handlers::finance::create_fee_structure))
+        .route("/invoices", get(handlers::finance::list_invoices))
+        .route("/invoices/generate", post(handlers::finance::generate_invoices))
+        .route("/payments", get(handlers::finance::list_payments))
+        .route("/payments", post(handlers::finance::record_payment))
+        .route("/payments/:payment_id/receipt", post(handlers::finance::generate_receipt))
+        .route("/receipts", get(handlers::finance::list_receipts))
+        .route("/reports", get(handlers::finance::get_financial_report))
+        .route("/student-accounts", get(handlers::finance::list_student_accounts))
+        .route("/student/:student_id/balance", get(handlers::finance::get_student_balance))
+        .route("/student/:student_id/outstanding", get(handlers::finance::get_outstanding_invoices))
+        .route("/refund", post(handlers::finance::process_refund))
+        .route("/fee-waiver", post(handlers::finance::apply_fee_waiver))
+        .route("/export", get(handlers::finance::export_financial_data))
 }
 
 /// Faculty routes

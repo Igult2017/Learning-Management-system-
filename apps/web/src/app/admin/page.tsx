@@ -136,14 +136,20 @@ export default function AdminDashboardPage() {
             <h1>Admin Dashboard</h1>
             <p>System overview and management</p>
           </div>
-          <div className="header-actions">
-            <button className="btn btn-primary">
-              <span>+</span> Create New
-            </button>
-            <button className="btn btn-outline">
-              <span>⚙</span> Settings
-            </button>
-          </div>
+            <div className="header-actions">
+              <button className="btn btn-primary">
+                <span>+</span> Create New
+              </button>
+              <a href="/admin/communication-history" className="btn btn-secondary">
+                <span>📤</span> Communication
+              </a>
+              <a href="/finance/dashboard" className="btn btn-secondary">
+                <span>💰</span> Finance
+              </a>
+              <button className="btn btn-outline">
+                <span>⚙</span> Settings
+              </button>
+            </div>
         </div>
       </div>
 

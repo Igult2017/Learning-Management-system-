@@ -145,6 +145,7 @@ dependencies = [
  "anyhow",
  "api-common",
  "application",
+ "async-trait",
  "axum",
  "chrono",
  "config",

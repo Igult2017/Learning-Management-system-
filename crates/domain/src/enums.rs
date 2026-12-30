@@ -29,6 +29,7 @@ pub enum UserRole {
     Registrar,
     HeadOfDepartment,
     FinanceOfficer,
+    Worker,
 }
 
 /// User account status
@@ -181,6 +182,55 @@ pub enum EnrollmentStatus {
     Dropped,
     Graduated,
     Withdrawn,
+}
+
+/// Application status - tracks a student's course application through the enrollment workflow
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
+#[strum(serialize_all = "snake_case")]
+pub enum ApplicationStatus {
+    Submitted,
+    UnderReview,
+    Approved,
+    Rejected,
+    PaymentPending,
+    PaymentProcessing,
+    PaymentFailed,
+    PaymentExpired,
+    Enrolled,
+    Waitlisted,
+    Cancelled,
+}
+
+/// Enrollment type - whether a course is free or paid
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+    Display,
+    EnumIter,
+    EnumString,
+    AsRefStr,
+)]
+#[strum(serialize_all = "snake_case")]
+pub enum EnrollmentType {
+    Free,
+    Paid,
 }
 
 /// Course status
