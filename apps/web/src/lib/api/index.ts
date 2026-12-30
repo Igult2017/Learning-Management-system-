@@ -37,6 +37,8 @@ export type {
   MessageTemplate,
   MessageTemplateCreateData,
   CommunicationHistory,
+  AdminManualEnrollmentRequest,
+  AdminManualEnrollmentResponse,
 } from "./admin";
 export {
   getAdminStats,
@@ -55,6 +57,7 @@ export {
   listDepartments,
   createDepartment,
   listCourses,
+  getCourse,
   createCourse,
   listAcademicYears,
   createAcademicYear,
@@ -73,6 +76,7 @@ export {
   createMessageTemplate,
   listCommunicationHistory,
   sendCommunication,
+  adminManualEnroll,
 } from "./admin";
 
 // Student

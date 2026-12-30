@@ -113,6 +113,10 @@ pub fn enrollment_application_routes() -> Router<AppState> {
             "/applications/:id/documents",
             get(handlers::enrollment_applications::get_application_documents),
         )
+        .route(
+            "/admin/manual-enroll",
+            post(handlers::enrollment_applications::admin_manual_enroll),
+        )
 }
 
 /// Lecturer routes

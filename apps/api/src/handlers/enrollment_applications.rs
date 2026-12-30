@@ -7,6 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::services::enrollment::*;
+use application::services::enrollment_impl::*;
 use application::services::auth::Permission;
 use axum::{extract::State, http::StatusCode, response::Json};
 use std::sync::Arc;
@@ -363,4 +364,26 @@ pub struct UploadApplicationDocumentCommand {
     pub document_type: String,
     pub document_name: String,
     pub file_url: String,
+}
+
+/// Admin manual enrollment handler
+pub async fn admin_manual_enroll(
+    State(state): State<crate::state::AppState>,
+    auth_user: AuthUser,
+    ValidatedJson(cmd): ValidatedJson<AdminManualEnrollmentCommand>,
+) -> ApiResult<(StatusCode, Json<ApiResponse<AdminManualEnrollmentResponse>>)> {
+    if !state.has_permission(&[auth_user.role], Permission::EnrollmentApprove) {
+        return Err(ApiError::Forbidden("Insufficient permissions".into()));
+    }
+
+    let enrollment_service = state.enrollment_service
+        .as_any()
+        .downcast_ref::<EnrollmentServiceImpl>()
+        .ok_or(ApiError::Internal("Enrollment service not available".into()))?;
+
+    let result = enrollment_service.admin_manual_enroll(cmd).await?;
+    Ok((
+        StatusCode::CREATED,
+        Json(ApiResponse::success(result)),
+    ))
 }

@@ -3,11 +3,13 @@
 use application::ports::*;
 use application::services::auth::Permission;
 use application::services::discussion::DiscussionService;
+use application::services::enrollment_impl::EnrollmentServiceImpl;
 use application::services::finance::{
     ApplyFeeWaiverCommand, CreateFeeStructureCommand, FinancialExportParams,
     FinancialReport, FinancialReportParams, FinanceService, GenerateInvoicesCommand,
     ProcessRefundCommand, RecordPaymentCommand, UpdateFeeStructureCommand,
 };
+use application::services::enrollment::EnrollmentService;
 use application::services::instructor_communication::InstructorCommunicationService;
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
@@ -110,6 +112,7 @@ pub struct AppState {
     pub blog_service: Arc<dyn application::services::blog::BlogService>,
     pub finance_service: Arc<dyn application::services::finance::FinanceService>,
     pub instructor_communication_service: Arc<dyn InstructorCommunicationService>,
+    pub enrollment_service: Arc<dyn EnrollmentService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -362,6 +365,10 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let instructor_communication_service: Arc<dyn InstructorCommunicationService> =
         Arc::new(InstructorCommunicationServiceStub);
 
+    // Create enrollment service
+    let enrollment_service: Arc<dyn EnrollmentService> =
+        Arc::new(EnrollmentServiceImpl::new(pool.clone()));
+
     // Create stub finance service
     let finance_service: Arc<dyn application::services::finance::FinanceService> =
         Arc::new(FinanceServiceStub);
@@ -442,6 +449,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         question_service,
         question_library_service,
         instructor_communication_service,
+        enrollment_service,
         finance_service,
 
         email_service,

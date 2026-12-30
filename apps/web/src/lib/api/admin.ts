@@ -555,3 +555,35 @@ export async function sendCommunication(data: {
     body: JSON.stringify(data),
   });
 }
+
+export interface AdminManualEnrollmentRequest {
+  student_id: string;
+  course_id: string;
+  semester_id?: string;
+  enrollment_type: "Free" | "Paid";
+  send_credentials: boolean;
+  send_via_email: boolean;
+  send_via_whatsapp: boolean;
+  payment_verified: boolean;
+  payment_amount?: number;
+  payment_reference?: string;
+  notes?: string;
+}
+
+export interface AdminManualEnrollmentResponse {
+  enrollment_id: string;
+  username: string;
+  temporary_password: string;
+  email_sent: boolean;
+  whatsapp_sent: boolean;
+  credentials_generated: boolean;
+}
+
+export async function adminManualEnroll(
+  data: AdminManualEnrollmentRequest,
+): Promise<{ data: AdminManualEnrollmentResponse }> {
+  return apiFetch("/admin/enrollment-applications/admin/manual-enroll", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

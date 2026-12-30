@@ -14,6 +14,7 @@ pub mod deadline;
 pub mod department;
 pub mod discussion;
 pub mod enrollment;
+pub mod enrollment_impl;
 pub mod examination;
 pub mod faculty;
 pub mod file;
@@ -43,6 +44,7 @@ pub use deadline::*;
 pub use department::*;
 pub use discussion::*;
 pub use enrollment::*;
+pub use enrollment_impl::*;
 pub use examination::{
     AvailabilityInfo, CreateBankQuestionCommand, CreateExaminationCommand, CreateQuizCommand,
     Difficulty, ExaminationDetails, ExaminationService, ExaminationStatistics,
