@@ -31,6 +31,7 @@ pub mod question_bank;
 pub mod quiz;
 pub mod semester;
 pub mod student;
+pub mod student_impl;
 
 pub use academic_year::*;
 pub use announcement::*;
@@ -70,3 +71,4 @@ pub use question_bank::*;
 pub use quiz::*;
 pub use semester::*;
 pub use student::*;
+pub use student_impl::*;
