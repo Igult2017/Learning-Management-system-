@@ -20,9 +20,9 @@ thiserror = "1.0"
 anyhow = "1.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
-axum = { version = "0.7", features = ["macros", "default"] }
-tower = { version = "0.4", features = ["limit", "timeout", "util", "make"] }
-tower-http = { version = "0.5", features = ["cors", "trace", "limit", "timeout"] }
+axum = { version = "0.8", features = ["macros", "default"] }
+tower = { version = "0.5", features = ["limit", "timeout", "util", "make"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "limit", "timeout"] }
 validator = { version = "0.17", features = ["derive"] }
 async-trait = "0.1"
 uuid = { version = "1.8", features = ["v4", "serde"] }
@@ -35,7 +35,7 @@ rand = { version = "0.8", features = ["std"] }
 secrecy = "0.8"
 zeroize = "1.6"
 jsonwebtoken = { version = "9.2" }
-axum-extra = { version = "0.9", features = ["cookie", "cookie-signed"] }
+axum-extra = { version = "0.12", features = ["cookie", "cookie-signed"] }
 cookie = { version = "0.18", features = ["secure", "percent-encode"] }
 mime = "0.3"
 mime_guess = "2.0"
