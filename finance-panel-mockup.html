@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Dashboard | College LMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        jost: ['Jost', 'sans-serif'],
+                    },
+                    colors: {
+                        'dark-blue': '#001731',
+                        'blue-ribbon': '#0070f0',
+                        'blue-ribbon-hover': '#005ac0',
+                        'light-blue': 'rgba(45, 142, 255, 0.2)',
+                        'light-gray': '#a7a7a7',
+                        'gray': '#f1f1f1',
+                        'dark-gray': '#757575',
+                        'green': '#97e152',
+                        'sky-blue': '#46b1ef',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Jost', sans-serif; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-error { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-secondary { background: #e5e7eb; color: #374151; }
+        .status-badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+        .priority-badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+    </style>
+</head>
+<body class="bg-gray-50 font-jost antialiased">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-xl font-bold text-gray-900 tracking-tight">LMS</span>
+                        <span class="ml-2 text-sm font-medium text-gray-500">Finance Portal</span>
+                    </div>
+                    <nav class="ml-10 flex items-baseline space-x-4" aria-label="Finance navigation">
+                        <a href="#dashboard" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium bg-green-50">Dashboard</a>
+                        <a href="#fee-structures" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Fee Structures</a>
+                        <a href="#invoices" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Invoices</a>
+                        <a href="#payments" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Payments</a>
+                        <a href="#student-accounts" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Student Accounts</a>
+                        <a href="#reports" class="text-gray-900 hover:text-green-600 px-3 py-2 rounded-md text-sm font-medium">Reports</a>
+                    </nav>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-700">John Doe</span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">FinanceOfficer</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Page Header -->
+            <div class="page-header mb-8">
+                <div class="header-content flex justify-between items-start">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Finance Dashboard</h1>
+                        <p class="text-gray-600 mt-1">Financial overview, fee management, and payment tracking</p>
+                    </div>
+                    <div class="header-actions flex space-x-3">
+                        <a href="#" class="btn btn-primary inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-bold rounded-full text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <span class="mr-2">➕</span> Add Fee Structure
+                        </a>
+                        <a href="#" class="btn btn-secondary inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-bold rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <span class="mr-2">📄</span> Generate Invoices
+                        </a>
+                        <button class="btn btn-outline inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-bold rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <span class="mr-2">📥</span> Export Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center">
+                        <div class="stat-icon bg-green-100 text-green-600 p-3 rounded-full mr-4">💰</div>
+                        <div class="stat-info">
+                            <h3 class="text-sm font-medium text-gray-500">Total Revenue</h3>
+                            <p class="text-2xl font-bold text-gray-900 mt-1">$1,245,670</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center">
+                        <div class="stat-icon bg-yellow-100 text-yellow-600 p-3 rounded-full mr-4">⚠️</div>
+                        <div class="stat-info">
+                            <h3 class="text-sm font-medium text-gray-500">Outstanding</h3>
+                            <p class="text-2xl font-bold text-yellow-600 mt-1">$187,430</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center">
+                        <div class="stat-icon bg-red-100 text-red-600 p-3 rounded-full mr-4">↩️</div>
+                        <div class="stat-info">
+                            <h3 class="text-sm font-medium text-gray-500">Refunds</h3>
+                            <p class="text-2xl font-bold text-red-600 mt-1">$23,150</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center">
+                        <div class="stat-icon bg-blue-100 text-blue-600 p-3 rounded-full mr-4">📊</div>
+                        <div class="stat-info">
+                            <h3 class="text-sm font-medium text-gray-500">Collection Rate</h3>
+                            <p class="text-2xl font-bold text-blue-600 mt-1">87.3%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Fee Structures -->
+                <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="section-header px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900">Fee Structures</h2>
+                        <a href="#" class="view-all text-sm text-green-600 hover:text-green-700 font-medium">View All</a>
+                    </div>
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Fee Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Program</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Academic Year</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Tuition</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">All Programs</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$15,000</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2024-2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-success">Active</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Registration</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">All Programs</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$500</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2024-2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-success">Active</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Lab Fee</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Engineering</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$1,200</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2024-2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-success">Active</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Library</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">All Programs</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$300</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2024-2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-success">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Students with Outstanding Balance -->
+                <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="section-header px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900">Students with Outstanding Balance</h2>
+                        <a href="#" class="view-all text-sm text-green-600 hover:text-green-700 font-medium">View All</a>
+                    </div>
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Outstanding</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Invoices</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Sarah Johnson</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">sarah.j@student.edu</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-medium">$2,450</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">3</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="btn btn-sm btn-primary text-xs px-3 py-1">View</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Michael Chen</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">m.chen@student.edu</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-medium">$1,800</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="btn btn-sm btn-primary text-xs px-3 py-1">View</a></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Emily Rodriguez</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">e.rodriguez@student.edu</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-medium">$3,200</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">4</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><a href="#" class="btn btn-sm btn-primary text-xs px-3 py-1">View</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="dashboard-grid grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Recent Invoices -->
+                <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="section-header px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900">Recent Invoices</h2>
+                        <a href="#" class="view-all text-sm text-green-600 hover:text-green-700 font-medium">View All</a>
+                    </div>
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Invoice #</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Student</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Due Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">INV-2024-001234</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Sarah Johnson</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$5,000</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-warning">Pending</span></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 15, 2025</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">INV-2024-001235</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Michael Chen</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$3,000</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-success">Paid</span></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 10, 2025</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">INV-2024-001236</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Emily Rodriguez</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$4,500</td>
+                                    <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge badge-warning">Pending</span></td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 20, 2025</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Recent Payments -->
+                <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="section-header px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900">Recent Payments</h2>
+                        <a href="#" class="view-all text-sm text-green-600 hover:text-green-700 font-medium">View All</a>
+                    </div>
+                    <div class="table-container overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Payment #</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Invoice</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Method</th>
+                                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">PAY-2024-00567</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">INV-2024-001230</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">$5,000</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Credit Card</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 12, 2025</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">PAY-2024-00568</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">INV-2024-001228</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">$2,500</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Bank Transfer</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 11, 2025</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">PAY-2024-00569</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">INV-2024-001229</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">$1,200</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Cash</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Jan 10, 2025</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Revenue by Fee Type -->
+            <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-900">Revenue by Fee Type</h2>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Fee Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Collected</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Outstanding</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Collection Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Tuition</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$980,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$120,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">89.1%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Registration</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$145,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$15,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">90.6%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Lab Fee</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$78,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$22,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-yellow-600 font-medium">78.0%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Library</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$42,670</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$30,430</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-yellow-600 font-medium">58.4%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Revenue by Program -->
+            <section class="dashboard-section bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-900">Revenue by Program</h2>
+                </div>
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Program</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Collected</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Outstanding</th>
+                                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Collection Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Computer Science</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$425,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$45,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">90.4%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Business Administration</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$380,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$38,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">90.9%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Engineering</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$295,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$52,000</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-yellow-600 font-medium">85.0%</td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Arts & Humanities</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$145,670</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600">$52,430</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-yellow-600 font-medium">73.5%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-baseline">
+                        <span class="text-2xl font-bold text-white">LMS</span>
+                        <span class="ml-2 text-sm font-medium text-green-400">Finance</span>
+                    </div>
+                    <p class="mt-4 text-gray-400 text-sm max-w-xs">College LMS Finance Portal - Financial management and reporting system.</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Finance</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white">Dashboard</a></li>
+                        <li><a href="#" class="hover:text-white">Fee Structures</a></li>
+                        <li><a href="#" class="hover:text-white">Invoices</a></li>
+                        <li><a href="#" class="hover:text-white">Payments</a></li>
+                        <li><a href="#" class="hover:text-white">Reports</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Accounts</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white">Student Accounts</a></li>
+                        <li><a href="#" class="hover:text-white">Fee Waivers</a></li>
+                        <li><a href="#" class="hover:text-white">Refunds</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Support</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white">Contact Finance</a></li>
+                        <li><a href="#" class="hover:text-white">Documentation</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-sm text-gray-400">© 2025 College LMS. All rights reserved.</p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <a href="#" class="text-sm text-gray-400 hover:text-white">Privacy Policy</a>
+                        <a href="#" class="text-sm text-gray-400 hover:text-white">Terms of Use</a>
+                        <a href="#" class="text-sm text-gray-400 hover:text-white">Accessibility</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

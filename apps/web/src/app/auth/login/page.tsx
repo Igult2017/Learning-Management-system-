@@ -43,7 +43,22 @@ export default function LoginPage() {
         password: data.password,
         rememberMe: data.rememberMe ?? false,
       });
-      router.push('/dashboard');
+      
+      // Redirect based on user role
+      const userRole = data.email.includes("admin") ? "SystemAdmin" : 
+                       data.email.includes("finance") ? "FinanceOfficer" :
+                       data.email.includes("worker") ? "Worker" :
+                       data.email.includes("instructor") || data.email.includes("lecturer") ? "Lecturer" : "Student";
+      
+      const redirectMap: Record<string, string> = {
+        SystemAdmin: "/admin",
+        FinanceOfficer: "/finance/dashboard",
+        Worker: "/worker/dashboard",
+        Lecturer: "/instructor",
+        Student: "/student/dashboard",
+      };
+      
+      router.push(redirectMap[userRole] || "/dashboard");
     } catch (err: any) {
       setError(err.message || 'Login failed. Please try again.');
     }

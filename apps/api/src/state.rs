@@ -11,6 +11,7 @@ use application::services::finance::{
 };
 use application::services::enrollment::EnrollmentService;
 use application::services::instructor_communication::InstructorCommunicationService;
+use application::services::student::StudentService;
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
 use config::AppConfig;
@@ -113,6 +114,7 @@ pub struct AppState {
     pub finance_service: Arc<dyn application::services::finance::FinanceService>,
     pub instructor_communication_service: Arc<dyn InstructorCommunicationService>,
     pub enrollment_service: Arc<dyn EnrollmentService>,
+    pub student_service: Arc<dyn StudentService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -369,6 +371,10 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let enrollment_service: Arc<dyn EnrollmentService> =
         Arc::new(EnrollmentServiceImpl::new(pool.clone()));
 
+    // Create student service
+    let student_service: Arc<dyn StudentService> =
+        Arc::new(StudentServiceStub);
+
     // Create stub finance service
     let finance_service: Arc<dyn application::services::finance::FinanceService> =
         Arc::new(FinanceServiceStub);
@@ -450,6 +456,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         question_library_service,
         instructor_communication_service,
         enrollment_service,
+        student_service,
         finance_service,
 
         email_service,
@@ -614,6 +621,52 @@ impl application::services::finance::FinanceService for FinanceServiceStub {
         &self,
         _cmd: application::services::finance::ProcessRefundCommand,
     ) -> DomainResult<Payment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+}
+
+/// Stub Student Service implementation
+struct StudentServiceStub;
+
+#[async_trait::async_trait]
+impl application::services::student::StudentService for StudentServiceStub {
+    async fn create_student(&self, _cmd: application::services::student::CreateStudentCommand) -> DomainResult<application::common::Student> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student(&self, _id: EntityId) -> DomainResult<application::common::Student> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_by_user_id(&self, _user_id: EntityId) -> DomainResult<application::common::Student> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_by_registration(&self, _reg_number: &domain::value_objects::RegistrationNumber) -> DomainResult<application::common::Student> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn update_student(&self, _id: EntityId, _cmd: application::services::student::UpdateStudentCommand) -> DomainResult<application::common::Student> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn delete_student(&self, _id: EntityId) -> DomainResult<()> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn list_students(&self, _params: application::services::student::StudentListParams) -> DomainResult<application::common::PaginatedResult<application::common::Student>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn enroll_student(&self, _cmd: application::services::student::EnrollStudentCommand) -> DomainResult<application::common::CourseEnrollment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn drop_student(&self, _enrollment_id: EntityId, _reason: String) -> DomainResult<application::common::CourseEnrollment> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_enrollments(&self, _student_id: EntityId, _semester_id: Option<EntityId>) -> DomainResult<Vec<application::common::CourseEnrollment>> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_transcript(&self, _student_id: EntityId) -> DomainResult<application::services::student::Transcript> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn get_student_progress(&self, _student_id: EntityId, _course_id: EntityId) -> DomainResult<application::services::student::StudentProgress> {
+        Err(DomainError::Validation("Not implemented yet".into()))
+    }
+    async fn update_student_status(&self, _id: EntityId, _status: application::services::student::StudentStatus) -> DomainResult<application::common::Student> {
         Err(DomainError::Validation("Not implemented yet".into()))
     }
 }
