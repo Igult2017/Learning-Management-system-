@@ -3,6 +3,7 @@
 use application::ports::StudentAccountRepository;
 
 pub mod assignment;
+pub mod assignment_question;
 pub mod blog;
 pub mod certificate;
 pub mod course;
@@ -11,7 +12,6 @@ pub mod discussion;
 pub mod eligibility_rule;
 pub mod enrollment;
 pub mod examination;
-pub mod fee_structure;
 pub mod grade;
 pub mod invoice;
 pub mod lecturer;
@@ -23,6 +23,7 @@ pub mod stubs;
 pub mod user;
 
 pub use assignment::*;
+pub use assignment_question::*;
 pub use blog::*;
 pub use certificate::*;
 pub use course::*;
@@ -31,7 +32,6 @@ pub use discussion::*;
 pub use eligibility_rule::*;
 pub use enrollment::*;
 pub use examination::*;
-pub use fee_structure::*;
 pub use grade::*;
 pub use invoice::*;
 pub use lecturer::*;

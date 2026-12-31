@@ -45,7 +45,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use domain::{
     errors::{DomainError, DomainResult},
     AcademicEvent, AcademicTitle, AcademicYear, AcademicYearStatus, AccountStatus, Assignment,
-    AssignmentAttachment, AssignmentStatus, AssignmentSubmission, AttendanceRecord,
+    AssignmentAttachment, AssignmentQuestion, AssignmentQuestionType, AssignmentStatus, AssignmentSubmission, AttendanceRecord,
     AttendanceStatus, AuditLog, BankQuestion, CalendarEventType, Course, CourseAnnouncement,
     CourseCode, CourseEnrollment, CourseLevel, CourseModule, CoursePrerequisite, CourseStatus,
     CourseType, CreditHours, Deadline, DeadlineExtension, DeadlineExtensionStatus, DeadlineType,
@@ -526,6 +526,16 @@ pub trait AssignmentSubmissionRepository: Send + Sync {
         student_id: EntityId,
         assignment_id: EntityId,
     ) -> DomainResult<Option<AssignmentSubmission>>;
+}
+
+/// Assignment Question Repository Port
+#[async_trait]
+pub trait AssignmentQuestionRepository: Send + Sync {
+    async fn create(&self, question: &AssignmentQuestion) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<AssignmentQuestion>>;
+    async fn update(&self, question: &AssignmentQuestion) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list_by_assignment(&self, assignment_id: EntityId) -> DomainResult<Vec<AssignmentQuestion>>;
 }
 
 /// Submission File Repository Port
@@ -1499,6 +1509,7 @@ pub struct LessonWithContent {
 pub struct AssignmentDetails {
     pub assignment: Assignment,
     pub attachments: Vec<AssignmentAttachment>,
+    pub questions: Vec<AssignmentQuestion>,
     pub submission_count: u32,
 }
 

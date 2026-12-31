@@ -20,7 +20,7 @@ use application::services::student::StudentService;
 use application::services::student_impl::StudentServiceImpl;
 use application::services::worker::WorkerService;
 use application::services::worker_impl::WorkerServiceImpl;
-use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, FeeStructureRepository, GradeRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository, WorkerRepository};
+use infrastructure::repositories::{AssignmentQuestionRepository, AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, FeeStructureRepository, GradeRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository, WorkerRepository};
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
 use config::AppConfig;
@@ -59,6 +59,7 @@ pub struct AppState {
     pub course_announcement_repo: Arc<dyn CourseAnnouncementRepository>,
     pub assignment_repo: Arc<dyn AssignmentRepository>,
     pub assignment_attachment_repo: Arc<dyn AssignmentAttachmentRepository>,
+    pub assignment_question_repo: Arc<dyn AssignmentQuestionRepository>,
     pub assignment_submission_repo: Arc<dyn AssignmentSubmissionRepository>,
     pub examination_repo: Arc<dyn ExaminationRepository>,
     pub examination_question_repo: Arc<dyn ExaminationQuestionRepository>,
@@ -218,6 +219,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let course_announcement_repo = Arc::new(repositories::CourseAnnouncementRepositoryImpl::new(pool.clone())) as Arc<dyn CourseAnnouncementRepository>;
     let assignment_repo = Arc::new(repositories::AssignmentRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentRepository>;
     let assignment_attachment_repo = Arc::new(repositories::AssignmentAttachmentRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentAttachmentRepository>;
+    let assignment_question_repo = Arc::new(repositories::AssignmentQuestionRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentQuestionRepository>;
     let assignment_submission_repo = Arc::new(repositories::AssignmentSubmissionRepositoryImpl::new(pool.clone())) as Arc<dyn AssignmentSubmissionRepository>;
     let examination_repo = Arc::new(repositories::ExaminationRepositoryImpl::new(pool.clone())) as Arc<dyn ExaminationRepository>;
     let examination_question_repo = Arc::new(repositories::ExaminationQuestionRepositoryImpl::new(pool.clone())) as Arc<dyn ExaminationQuestionRepository>;
@@ -435,6 +437,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         course_announcement_repo,
         assignment_repo,
         assignment_attachment_repo,
+        assignment_question_repo,
         assignment_submission_repo,
         examination_repo,
         examination_question_repo,

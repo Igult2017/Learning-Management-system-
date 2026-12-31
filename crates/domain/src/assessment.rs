@@ -13,10 +13,27 @@ pub struct Assignment {
     pub course_id: EntityId,
     pub title: String,
     pub description: Option<String>,
+    pub instructions: Option<String>,
     pub max_score: f64,
     pub weight: f64,
     pub due_date: Option<DateTime<Utc>>,
+    pub late_deadline: Option<DateTime<Utc>>,
+    pub grace_period_minutes: u32,
+    pub late_penalty_per_day: f64,
+    pub allowed_file_types: Vec<String>,
+    pub max_file_size_mb: u32,
+    pub max_submission_attempts: u8,
+    pub allow_resubmission: bool,
+    pub resubmission_deadline: Option<DateTime<Utc>>,
+    pub plagiarism_check: bool,
+    pub grade_publish_date: Option<DateTime<Utc>>,
+    pub is_group_assignment: bool,
+    pub max_group_size: u8,
     pub status: String,
+    pub release_date: Option<DateTime<Utc>>,
+    pub auto_open_date: Option<DateTime<Utc>>,
+    pub auto_close_date: Option<DateTime<Utc>>,
+    pub is_scheduled: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub version: i64,
@@ -483,6 +500,62 @@ impl VersionedEntity for SubmissionFile {
     fn increment_version(&mut self) {
         self.version += 1;
         self.updated_at = Utc::now();
+    }
+}
+
+/// AssignmentQuestion entity - questions for assignments (essay, short answer, multiple choice, file upload)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentQuestion {
+    pub id: EntityId,
+    pub assignment_id: EntityId,
+    pub question_text: String,
+    pub question_type: AssignmentQuestionType,
+    pub options: Option<serde_json::Value>, // For multiple choice: array of options
+    pub correct_answer: Option<String>, // For auto-graded questions
+    pub points: u32,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for AssignmentQuestion {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for AssignmentQuestion {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// AssignmentQuestionType enum
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum AssignmentQuestionType {
+    Essay,
+    ShortAnswer,
+    MultipleChoice,
+    TrueFalse,
+    FileUpload,
+    FillInTheBlank,
+}
+
+impl Default for AssignmentQuestionType {
+    fn default() -> Self {
+        AssignmentQuestionType::Essay
     }
 }
 

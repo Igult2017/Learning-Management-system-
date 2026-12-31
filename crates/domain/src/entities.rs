@@ -18,7 +18,7 @@
 // Re-export all public items so existing imports continue to work
 pub use crate::academic::*;
 pub use crate::assessment::*;
-pub use crate::assessment::{Assignment, AssignmentAttachment, Examination, ExaminationQuestion};
+pub use crate::assessment::{Assignment, AssignmentAttachment, Examination, ExaminationQuestion, AssignmentQuestion, AssignmentQuestionType};
 pub use crate::audit::*;
 pub use crate::communication::*;
 pub use crate::deadline::*;

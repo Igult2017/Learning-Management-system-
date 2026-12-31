@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::{
-    Assignment, AssignmentAttachment, AssignmentStatus, AssignmentSubmission, AssignmentType,
+    Assignment, AssignmentAttachment, AssignmentQuestion, AssignmentQuestionType, AssignmentStatus, AssignmentSubmission, AssignmentType,
     SubmissionFile, SubmissionStatus,
 };
 
@@ -59,6 +59,14 @@ pub trait AssignmentService: Send + Sync {
         student_id: EntityId,
         assignment_id: EntityId,
     ) -> DomainResult<AssignmentStatusInfo>;
+    // Question management
+    async fn add_question(&self, cmd: CreateAssignmentQuestionCommand) -> DomainResult<AssignmentQuestion>;
+    async fn update_question(&self, question_id: EntityId, cmd: UpdateAssignmentQuestionCommand) -> DomainResult<AssignmentQuestion>;
+    async fn delete_question(&self, question_id: EntityId) -> DomainResult<()>;
+    async fn list_questions(&self, assignment_id: EntityId) -> DomainResult<Vec<AssignmentQuestion>>;
+    // Scheduling
+    async fn schedule_assignment(&self, assignment_id: EntityId, auto_open: Option<DateTime<Utc>>, auto_close: Option<DateTime<Utc>>) -> DomainResult<Assignment>;
+    async fn check_and_update_scheduled_assignments(&self) -> DomainResult<()>;
 }
 
 /// Assignment Attachment Service
@@ -96,6 +104,47 @@ pub struct CreateAssignmentCommand {
     pub grade_publish_date: Option<DateTime<Utc>>,
     pub is_group_assignment: bool,
     pub max_group_size: u8,
+    // Scheduling
+    pub auto_open_date: Option<DateTime<Utc>>,
+    pub auto_close_date: Option<DateTime<Utc>>,
+    pub is_scheduled: bool,
+    // Questions
+    pub questions: Option<Vec<CreateAssignmentQuestionCommand>>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreateAssignmentQuestionCommand {
+    pub question_text: String,
+    pub question_type: String, // essay, short_answer, multiple_choice, true_false, file_upload, fill_in_blank
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: u32,
+    pub order_index: i32,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpdateAssignmentQuestionCommand {
+    pub question_text: Option<String>,
+    pub question_type: Option<String>,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: Option<u32>,
+    pub order_index: Option<i32>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct AssignmentQuestion {
+    pub id: EntityId,
+    pub assignment_id: EntityId,
+    pub question_text: String,
+    pub question_type: String,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: u32,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
