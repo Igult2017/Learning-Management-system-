@@ -194,6 +194,14 @@ export async function createDiscussionPost(
   data: {
     content: string;
     parentId?: string;
+    mediaAttachments?: Array<{
+      mediaType: "image" | "video" | "audio" | "document";
+      url: string;
+      filename: string;
+      sizeBytes: number;
+      durationSeconds?: number;
+      thumbnailUrl?: string;
+    }>;
   },
 ): Promise<{ data: StudentDiscussionPost }> {
   return apiFetch(

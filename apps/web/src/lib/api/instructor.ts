@@ -149,3 +149,144 @@ export async function createInstructorCommunicationTemplate(
     body: JSON.stringify(data),
   });
 }
+
+/**
+ * Get instructor's assignments for a course
+ */
+export interface InstructorAssignment {
+  id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  description: string;
+  instructions?: string;
+  max_score: number;
+  weight: number;
+  due_date: string;
+  late_deadline?: string;
+  allowed_file_types: string[];
+  max_file_size_mb: number;
+  max_submission_attempts: number;
+  allow_resubmission: boolean;
+  status: string;
+  submission_count: number;
+  graded_count: number;
+  pending_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listInstructorAssignments(
+  courseId?: string,
+  page = 1,
+  perPage = 20,
+): Promise<{ data: InstructorAssignment[]; total: number }> {
+  const courseParam = courseId ? `&course_id=${courseId}` : "";
+  return apiFetch(
+    `/instructor/assignments?page=${page}&per_page=${perPage}${courseParam}`,
+  );
+}
+
+/**
+ * Get assignment details for instructor
+ */
+export interface InstructorAssignmentDetails {
+  id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  description: string;
+  instructions?: string;
+  max_score: number;
+  weight: number;
+  due_date: string;
+  late_deadline?: string;
+  allowed_file_types: string[];
+  max_file_size_mb: number;
+  max_submission_attempts: number;
+  allow_resubmission: boolean;
+  status: string;
+  submission_count: number;
+  graded_count: number;
+  pending_count: number;
+  created_at: string;
+  updated_at: string;
+  attachments: Array<{
+    id: string;
+    filename: string;
+    url: string;
+    size: number;
+  }>;
+}
+
+export async function getInstructorAssignment(
+  assignmentId: string,
+): Promise<{ data: InstructorAssignmentDetails }> {
+  return apiFetch(`/instructor/assignments/${assignmentId}`);
+}
+
+/**
+ * Get submissions for an assignment
+ */
+export interface InstructorAssignmentSubmission {
+  id: string;
+  assignment_id: string;
+  student_id: string;
+  student_name: string;
+  student_email: string;
+  student_registration: string;
+  submission_text?: string;
+  file_url?: string;
+  status: string;
+  submitted_at?: string;
+  graded_at?: string;
+  score?: number;
+  max_score: number;
+  feedback?: string;
+}
+
+export async function listInstructorAssignmentSubmissions(
+  assignmentId: string,
+  page = 1,
+  perPage = 50,
+): Promise<{ data: InstructorAssignmentSubmission[]; total: number }> {
+  return apiFetch(
+    `/instructor/assignments/${assignmentId}/submissions?page=${page}&per_page=${perPage}`,
+  );
+}
+
+/**
+ * Get students who haven't submitted an assignment
+ */
+export interface NonSubmitter {
+  id: string;
+  student_id: string;
+  student_name: string;
+  student_email: string;
+  student_registration: string;
+  course_id: string;
+  course_name: string;
+}
+
+export async function getNonSubmitters(
+  assignmentId: string,
+): Promise<{ data: NonSubmitter[] }> {
+  return apiFetch(`/instructor/assignments/${assignmentId}/non-submitters`);
+}
+
+/**
+ * Contact non-submitters
+ */
+export async function contactNonSubmitters(
+  assignmentId: string,
+  data: {
+    subject: string;
+    message: string;
+    channel: "email" | "sms" | "whatsapp";
+  },
+): Promise<void> {
+  await apiFetch(`/instructor/assignments/${assignmentId}/contact-non-submitters`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

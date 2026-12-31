@@ -131,6 +131,17 @@ pub struct CreatePostCommand {
     pub author_id: EntityId,
     pub content: String,
     pub parent_id: Option<EntityId>,
+    pub media_attachments: Vec<CreateMediaAttachment>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateMediaAttachment {
+    pub media_type: String, // "image", "video", "audio", "document"
+    pub url: String,
+    pub filename: String,
+    pub size_bytes: u64,
+    pub duration_seconds: Option<u32>,
+    pub thumbnail_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

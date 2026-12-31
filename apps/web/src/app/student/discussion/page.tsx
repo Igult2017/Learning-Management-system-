@@ -2,103 +2,87 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import {
+  listStudentDiscussionThreads,
+  createDiscussionThread,
+  listDiscussionPosts,
+  createDiscussionPost,
+  StudentDiscussionThread,
+  StudentDiscussionPost,
+} from "@/lib/api";
 
-interface DiscussionThread {
-  id: string;
-  title: string;
-  content: string;
-  courseId: string;
-  courseName: string;
-  authorId: string;
-  authorName: string;
-  authorRole: 'student' | 'lecturer' | 'admin';
-  replyCount: number;
-  lastReplyAt?: string;
-  createdAt: Date;
-  isLocked: boolean;
+interface DiscussionThread extends StudentDiscussionThread {
+  content?: string;
 }
 
-interface DiscussionPost {
-  id: string;
-  threadId: string;
-  authorId: string;
-  authorName: string;
-  authorRole: 'student' | 'lecturer' | 'admin';
-  content: string;
-  createdAt: Date;
-  isEdited: boolean;
-}
+interface DiscussionPost extends StudentDiscussionPost {}
+
+const RoleBadge = ({ role }: { role: string }) => {
+  const colors: Record<string, string> = {
+    student: "badge-student",
+    lecturer: "badge-lecturer",
+    admin: "badge-admin",
+  };
+  return (
+    <span className={`badge ${colors[role] || "badge-default"}`}>
+      {role.charAt(0).toUpperCase() + role.slice(1)}
+    </span>
+  );
+};
 
 export default function DiscussionPage() {
+  const params = await useParams();
+  const router = useRouter();
+  const courseId = params.courseId as string | undefined;
+
   const [threads, setThreads] = useState<DiscussionThread[]>([]);
   const [currentThread, setCurrentThread] = useState<DiscussionThread | null>(null);
   const [posts, setPosts] = useState<DiscussionPost[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // View mode: 'threads' | 'thread'
   const [view, setView] = useState<'threads' | 'thread'>('threads');
-
-  // Create thread state
   const [showCreateThread, setShowCreateThread] = useState(false);
+  const [showCreatePost, setShowCreatePost] = useState(false);
   const [threadTitle, setThreadTitle] = useState('');
   const [threadContent, setThreadContent] = useState('');
-
-  // Create post state
-  const [showCreatePost, setShowCreatePost] = useState(false);
   const [postContent, setPostContent] = useState('');
+  const [replyingToPost, setReplyingToPost] = useState<string | null>(null);
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [mediaAttachments, setMediaAttachments] = useState<Array<{
+    mediaType: "image" | "video" | "audio" | "document";
+    url: string;
+    filename: string;
+    sizeBytes: number;
+    durationSeconds?: number;
+    thumbnailUrl?: string;
+  }>>([]);
 
   useEffect(() => {
     loadThreads();
-  }, []);
+  }, [courseId]);
 
   const loadThreads = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const mockThreads: DiscussionThread[] = [
-        {
-          id: 'thread-1',
-          title: 'Question about Assignment 3',
-          courseId: 'course-1',
-          courseName: 'Introduction to Computer Science',
-          authorId: 'student-2',
-          authorName: 'Alice Johnson',
-          authorRole: 'student',
-          replyCount: 5,
-          lastReplyAt: new Date(Date.now() - 3600000).toISOString(),
-          createdAt: new Date(Date.now() - 86400000 * 2),
-          isLocked: false,
-        },
-        {
-          id: 'thread-2',
-          title: 'Project proposal feedback needed',
-          courseId: 'course-2',
-          courseName: 'Data Structures and Algorithms',
-          authorId: 'student-1',
-          authorName: 'Current Student',
-          authorRole: 'student',
-          replyCount: 2,
-          lastReplyAt: new Date(Date.now() - 7200000).toISOString(),
-          createdAt: new Date(Date.now() - 86400000),
-          isLocked: false,
-        },
-        {
-          id: 'thread-3',
-          title: 'Quiz 3 results available',
-          courseId: 'course-1',
-          courseName: 'Introduction to Computer Science',
-          authorId: 'lecturer-1',
-          authorName: 'Dr. Sarah Martinez',
-          authorRole: 'lecturer',
-          replyCount: 12,
-          lastReplyAt: new Date(Date.now() - 1800000).toISOString(),
-          createdAt: new Date(Date.now() - 86400000 * 3),
-          isLocked: false,
-        },
-      ];
-      setThreads(mockThreads);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load threads');
+      const res = await listStudentDiscussionThreads(courseId, 1, 50);
+      setThreads(res.data);
+    } catch (err: any) {
+      setError(err.message || "Failed to load threads");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadPosts = async (threadId: string) => {
+    setLoading(true);
+    try {
+      const res = await listDiscussionPosts(threadId, 1, 50);
+      setPosts(res.data);
+    } catch (err: any) {
+      setError(err.message || "Failed to load posts");
     } finally {
       setLoading(false);
     }
@@ -110,108 +94,159 @@ export default function DiscussionPage() {
 
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      const newThread: DiscussionThread = {
-        id: `thread-${Date.now()}`,
+      if (!courseId) throw new Error("Course ID required");
+      const res = await createDiscussionThread({
+        courseId,
         title: threadTitle,
         content: threadContent,
-        courseId: 'course-1',
-        courseName: 'Introduction to Computer Science',
-        authorId: 'student-1',
-        authorName: 'Current Student',
-        authorRole: 'student',
-        replyCount: 0,
-        lastReplyAt: new Date().toISOString(),
-        createdAt: new Date(),
-        isLocked: false,
-      };
-
-      setThreads([newThread, ...threads]);
+        isAnonymousAllowed: false,
+      });
+      setThreads([res.data, ...threads]);
       setThreadTitle('');
       setThreadContent('');
       setShowCreateThread(false);
       setLoading(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create thread');
-    } finally {
+    } catch (err: any) {
+      setError(err.message || "Failed to create thread");
       setLoading(false);
+    }
+  };
+
+  const handleMediaFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      // Validate file types and sizes
+      const allowedTypes = ['image/', 'video/', 'audio/', 'application/pdf'];
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      
+      for (const file of files) {
+        const isAllowed = allowedTypes.some(type => file.type.startsWith(type));
+        if (!isAllowed) {
+          setError(`File type ${file.type} not allowed`);
+          return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+          setError(`File ${file.name} exceeds 50MB limit`);
+          return;
+        }
+      }
+      setMediaFiles(prev => [...prev, ...files]);
+    }
+  };
+
+  const removeMediaFile = (index: number) => {
+    setMediaFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const uploadMediaFiles = async (): Promise<Array<{
+    mediaType: "image" | "video" | "audio" | "document";
+    url: string;
+    filename: string;
+    sizeBytes: number;
+    durationSeconds?: number;
+    thumbnailUrl?: string;
+  }>> => {
+    if (mediaFiles.length === 0) return [];
+    
+    setUploadingMedia(true);
+    try {
+      const formData = new FormData();
+      mediaFiles.forEach(file => {
+        formData.append('files', file);
+      });
+      
+      // In a real app, this would upload to a media service
+      // For now, create blob URLs
+      const attachments = mediaFiles.map(file => {
+        let mediaType: "image" | "video" | "audio" | "document" = "document";
+        if (file.type.startsWith('image/')) mediaType = "image";
+        else if (file.type.startsWith('video/')) mediaType = "video";
+        else if (file.type.startsWith('audio/')) mediaType = "audio";
+        
+        return {
+          mediaType,
+          url: URL.createObjectURL(file),
+          filename: file.name,
+          sizeBytes: file.size,
+          durationSeconds: undefined,
+          thumbnailUrl: mediaType === "video" ? URL.createObjectURL(file) : undefined,
+        };
+      });
+      
+      return attachments;
+    } catch (err) {
+      setError("Failed to process media files");
+      return [];
+    } finally {
+      setUploadingMedia(false);
     }
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!postContent.trim() || !currentThread) return;
+    if (!postContent.trim() && mediaFiles.length === 0) return;
+    if (!currentThread) return;
 
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      const newPost: DiscussionPost = {
-        id: `post-${Date.now()}`,
-        threadId: currentThread.id,
-        authorId: 'student-1',
-        authorName: 'Current Student',
-        authorRole: 'student',
+      // Upload media files first
+      const mediaAttachments = await uploadMediaFiles();
+      
+      const res = await createDiscussionPost(currentThread.id, {
         content: postContent,
-        createdAt: new Date(),
-        isEdited: false,
-      };
-
-      setPosts([...posts, newPost]);
+        parentId: replyingToPost,
+        mediaAttachments,
+      });
+      setPosts([...posts, res.data]);
       setPostContent('');
+      setMediaFiles([]);
+      setMediaAttachments([]);
+      setReplyingToPost(null);
       setShowCreatePost(false);
       setLoading(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create post');
-    } finally {
+    } catch (err: any) {
+      setError(err.message || "Failed to create post");
       setLoading(false);
     }
   };
 
-  const handleViewThread = (thread: DiscussionThread) => {
+  const handleViewThread = async (thread: DiscussionThread) => {
     setCurrentThread(thread);
     setView('thread');
-    setPosts([
-      {
-        id: 'post-1',
-        threadId: thread.id,
-        authorId: thread.authorId,
-        authorName: thread.authorName,
-        authorRole: thread.authorRole,
-        content: thread.content,
-        createdAt: thread.createdAt,
-        isEdited: false,
-      },
-      ...(thread.replyCount > 0 ? [
-        {
-          id: 'post-reply-1',
-          threadId: thread.id,
-          authorId: 'student-2',
-          authorName: 'Another Student',
-          authorRole: 'student',
-          content: "Thanks for starting this thread! I had the same question.",
-          createdAt: new Date(Date.now() - 3600000),
-          isEdited: false,
-        },
-        {
-          id: 'post-2',
-          threadId: thread.id,
-          authorId: 'lecturer-1',
-          authorName: 'Dr. Sarah Martinez',
-          authorRole: 'lecturer',
-          content: "Great question everyone! I'll post the answer here soon.",
-          createdAt: new Date(Date.now() - 1800000),
-          isEdited: false,
-        },
-      ] : [])
-    });
+    await loadPosts(thread.id);
   };
 
-  const formatDate = (date: Date | string) => {
-    const d = new Date(date);
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const handleReplyToPost = (postId: string) => {
+    setReplyingToPost(postId);
+    setShowCreatePost(true);
   };
+
+  const formatDate = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+
+  if (loading && !currentThread) {
+    return (
+      <div className="discussion-page">
+        <div className="page-header">
+          <h1>Discussion Forum</h1>
+        </div>
+        <div className="loading">Loading...</div>
+      </div>
+    );
+  }
+
+  if (error && !currentThread) {
+    return (
+      <div className="discussion-page">
+        <div className="page-header">
+          <h1>Discussion Forum</h1>
+        </div>
+        <div className="alert alert-error">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="discussion-page">
@@ -230,6 +265,8 @@ export default function DiscussionPage() {
           </div>
         </div>
       </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
 
       <div className="discussion-content">
         {/* Threads List */}
@@ -250,21 +287,19 @@ export default function DiscussionPage() {
                   <div key={thread.id} className="thread-card">
                     <div className="thread-header">
                       <h3>{thread.title}</h3>
-                      <span className={`badge ${thread.authorRole === 'student' ? 'badge-student' : 'badge-lecturer'}`}>
-                        {thread.authorRole}
-                      </span>
+                      <RoleBadge role={thread.authorRole} />
                     </div>
                     <div className="thread-content">
-                      <p>{thread.content}</p>
+                      <p>{thread.content || "No content"}</p>
                     </div>
                     <div className="thread-meta">
                       <div className="author-info">
                         <span>{thread.authorName}</span>
-                        <span className="author-role">{thread.authorRole}</span>
-                      </span>
+                        <RoleBadge role={thread.authorRole} />
+                      </div>
                       <span className="stats">
                         <span>{thread.replyCount} replies</span>
-                        <span>{new Date(thread.lastReplyAt || thread.createdAt).toLocaleDateString()}</span>
+                        <span>{new Date(thread.lastPostAt || thread.createdAt).toLocaleDateString()}</span>
                       </span>
                     </div>
                     <div className="thread-actions">
@@ -288,17 +323,15 @@ export default function DiscussionPage() {
               </button>
               <h2>{currentThread.title}</h2>
               <div className="thread-meta">
-                <span className={`badge ${currentThread.authorRole === 'student' ? 'badge-student' : 'badge-lecturer'}`}>
-                  {currentThread.authorRole}
-                </span>
+                <RoleBadge role={currentThread.authorRole} />
                 <span className="author-name">{currentThread.authorName}</span>
-                <span className="post-time">{formatDate(currentThread.createdAt)}</span>
+                <span className="post-time">{new Date(currentThread.createdAt).toLocaleString()}</span>
               </div>
             </div>
 
             <div className="thread-content-area">
               <div className="thread-content-body">
-                {currentThread.content}
+                {currentThread.content || "No content"}
               </div>
             </div>
 
@@ -316,14 +349,20 @@ export default function DiscussionPage() {
                   posts.map((post) => (
                     <div key={post.id} className="post-card">
                       <div className="post-header">
-                        <span className={`badge ${post.authorRole === 'student' ? 'badge-student' : 'badge-lecturer'}`}>
-                          {post.authorRole}
-                        </span>
+                        <RoleBadge role={post.authorRole} />
                         <span className="author-name">{post.authorName}</span>
-                        <span className="post-time">{formatDate(post.createdAt)}</span>
+                        <span className="post-time">{new Date(post.createdAt).toLocaleString()}</span>
                       </div>
                       <div className="post-content">
                         {post.content}
+                      </div>
+                      <div className="post-actions">
+                        <button 
+                          className="btn btn-sm btn-secondary" 
+                          onClick={() => handleReplyToPost(post.id)}
+                        >
+                          Reply
+                        </button>
                       </div>
                     </div>
                   ))
@@ -331,20 +370,52 @@ export default function DiscussionPage() {
               </div>
 
               <div className="create-post-section">
-                <h3>Add Your Reply</h3>
-                <form onSubmit={handleCreatePost}>
+                <h3>{replyingToPost ? "Reply to Post" : "Add Your Reply"}</h3>
+                <form onSubmit={handleCreatePost} className="create-post-form">
+                  <div className="media-upload-section">
+                    <label>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,video/*,audio/*,application/pdf"
+                        onChange={handleMediaFileChange}
+                        disabled={uploadingMedia}
+                      />
+                      <span className="media-upload-label">
+                        📎 Attach media (images, video, audio, PDF - max 50MB each)
+                      </span>
+                    </label>
+                    {mediaFiles.length > 0 && (
+                      <div className="media-preview">
+                        {mediaFiles.map((file, index) => (
+                          <div key={index} className="media-preview-item">
+                            <span>{file.name} ({Math.round(file.size / 1024)} KB)</span>
+                            <button
+                              type="button"
+                              onClick={() => removeMediaFile(index)}
+                              className="btn btn-sm btn-danger"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {uploadingMedia && <div className="upload-progress">Processing media...</div>}
+                  </div>
+
                   <textarea
                     value={postContent}
                     onChange={(e) => setPostContent(e.target.value)}
                     rows={4}
-                    placeholder="Write your reply here..."
+                    placeholder={replyingToPost ? "Write your reply..." : "Write your reply..."}
                   />
                   <div className="form-actions">
-                    <button className="btn btn-secondary" onClick={() => setShowCreatePost(false)}>
+                    <button type="button" className="btn btn-secondary" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); setMediaFiles([]); }}>
                       Cancel
                     </button>
-                    <button className="btn btn-primary" type="submit" disabled={!postContent.trim()}>
-                      Post Reply
+                    <button type="submit" className="btn btn-primary" disabled={(!postContent.trim() && mediaFiles.length === 0) || loading || uploadingMedia}>
+                      {loading || uploadingMedia ? "Posting..." : "Post Reply"}
                     </button>
                   </div>
                 </form>
@@ -353,6 +424,80 @@ export default function DiscussionPage() {
           </section>
         )}
       </div>
+
+      {/* Create Thread Modal */}
+      {showCreateThread && (
+        <div className="modal-overlay" onClick={() => setShowCreateThread(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Create New Thread</h2>
+              <button className="modal-close" onClick={() => setShowCreateThread(false)}>×</button>
+            </div>
+            <form onSubmit={handleCreateThread} className="create-form">
+              <div className="form-group">
+                <label>Title</label>
+                <input
+                  type="text"
+                  value={threadTitle}
+                  onChange={(e) => setThreadTitle(e.target.value)}
+                  placeholder="Enter thread title"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Content</label>
+                <textarea
+                  value={threadContent}
+                  onChange={(e) => setThreadContent(e.target.value)}
+                  rows={4}
+                  placeholder="Enter thread content"
+                  required
+                />
+              </div>
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary" disabled={loading}>
+                  {loading ? "Creating..." : "Create Thread"}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => setShowCreateThread(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create Post Modal */}
+      {showCreatePost && (
+        <div className="modal-overlay" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); }}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{replyingToPost ? "Reply to Post" : "Add Your Reply"}</h2>
+              <button className="modal-close" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); }}>×</button>
+            </div>
+            <form onSubmit={handleCreatePost} className="create-form">
+              <div className="form-group">
+                <label>{replyingToPost ? "Reply" : "Reply"}</label>
+                <textarea
+                  value={postContent}
+                  onChange={(e) => setPostContent(e.target.value)}
+                  rows={4}
+                  placeholder="Write your reply..."
+                  required
+                />
+              </div>
+              <div className="form-actions">
+                <button type="submit" className="btn btn-primary" disabled={loading || !postContent.trim()}>
+                  {loading ? "Posting..." : "Post Reply"}
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); }}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

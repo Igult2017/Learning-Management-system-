@@ -246,6 +246,10 @@ export type {
   SendInstructorCommunicationData,
   InstructorCommunicationTemplate,
   InstructorCommunicationTemplateCreateData,
+  InstructorAssignment,
+  InstructorAssignmentDetails,
+  InstructorAssignmentSubmission,
+  NonSubmitter,
 } from "./instructor";
 export {
   listInstructorCourses,
@@ -255,6 +259,11 @@ export {
   listInstructorCommunicationHistory,
   listInstructorCommunicationTemplates,
   createInstructorCommunicationTemplate,
+  listInstructorAssignments,
+  getInstructorAssignment,
+  listInstructorAssignmentSubmissions,
+  getNonSubmitters,
+  contactNonSubmitters,
 } from "./instructor";
 
 // Worker API

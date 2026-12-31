@@ -6,6 +6,29 @@ use crate::value_objects::EntityId;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
+/// Media attachment for discussion posts
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediaAttachment {
+    pub id: EntityId,
+    pub post_id: EntityId,
+    pub media_type: MediaType,
+    pub url: String,
+    pub filename: String,
+    pub size_bytes: u64,
+    pub duration_seconds: Option<u32>,
+    pub thumbnail_url: Option<String>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaType {
+    Image,
+    Video,
+    Audio,
+    Document,
+}
+
 /// Notification entity
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Notification {
@@ -133,6 +156,7 @@ pub struct DiscussionPost {
     pub author_id: EntityId,
     pub content: String,
     pub parent_id: Option<EntityId>,
+    pub media_attachments: Vec<MediaAttachment>,
     pub is_edited: bool,
     pub edited_at: Option<DateTime<Utc>>,
     pub like_count: u32,
