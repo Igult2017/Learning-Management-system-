@@ -11,6 +11,7 @@ import {
   StudentDiscussionThread,
   StudentDiscussionPost,
 } from "@/lib/api";
+import { DiscussionEditor } from "@/components/editor/DiscussionEditor";
 
 interface DiscussionThread extends StudentDiscussionThread {
   content?: string;
@@ -48,8 +49,6 @@ export default function DiscussionPage() {
   const [threadContent, setThreadContent] = useState('');
   const [postContent, setPostContent] = useState('');
   const [replyingToPost, setReplyingToPost] = useState<string | null>(null);
-  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
-  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [mediaAttachments, setMediaAttachments] = useState<Array<{
     mediaType: "image" | "video" | "audio" | "document";
     url: string;
@@ -112,86 +111,17 @@ export default function DiscussionPage() {
     }
   };
 
-  const handleMediaFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const files = Array.from(e.target.files);
-      // Validate file types and sizes
-      const allowedTypes = ['image/', 'video/', 'audio/', 'application/pdf'];
-      const maxSize = 50 * 1024 * 1024; // 50MB
-      
-      for (const file of files) {
-        const isAllowed = allowedTypes.some(type => file.type.startsWith(type));
-        if (!isAllowed) {
-          setError(`File type ${file.type} not allowed`);
-          return;
-        }
-        if (file.size > 50 * 1024 * 1024) {
-          setError(`File ${file.name} exceeds 50MB limit`);
-          return;
-        }
-      }
-      setMediaFiles(prev => [...prev, ...files]);
-    }
-  };
-
-  const removeMediaFile = (index: number) => {
-    setMediaFiles(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const uploadMediaFiles = async (): Promise<Array<{
-    mediaType: "image" | "video" | "audio" | "document";
-    url: string;
-    filename: string;
-    sizeBytes: number;
-    durationSeconds?: number;
-    thumbnailUrl?: string;
-  }>> => {
-    if (mediaFiles.length === 0) return [];
-    
-    setUploadingMedia(true);
-    try {
-      const formData = new FormData();
-      mediaFiles.forEach(file => {
-        formData.append('files', file);
-      });
-      
-      // In a real app, this would upload to a media service
-      // For now, create blob URLs
-      const attachments = mediaFiles.map(file => {
-        let mediaType: "image" | "video" | "audio" | "document" = "document";
-        if (file.type.startsWith('image/')) mediaType = "image";
-        else if (file.type.startsWith('video/')) mediaType = "video";
-        else if (file.type.startsWith('audio/')) mediaType = "audio";
-        
-        return {
-          mediaType,
-          url: URL.createObjectURL(file),
-          filename: file.name,
-          sizeBytes: file.size,
-          durationSeconds: undefined,
-          thumbnailUrl: mediaType === "video" ? URL.createObjectURL(file) : undefined,
-        };
-      });
-      
-      return attachments;
-    } catch (err) {
-      setError("Failed to process media files");
-      return [];
-    } finally {
-      setUploadingMedia(false);
-    }
+  const removeMediaAttachment = (index: number) => {
+    setMediaAttachments(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!postContent.trim() && mediaFiles.length === 0) return;
+    if (!postContent.trim() && mediaAttachments.length === 0) return;
     if (!currentThread) return;
 
     setLoading(true);
     try {
-      // Upload media files first
-      const mediaAttachments = await uploadMediaFiles();
-      
       const res = await createDiscussionPost(currentThread.id, {
         content: postContent,
         parentId: replyingToPost,
@@ -199,7 +129,6 @@ export default function DiscussionPage() {
       });
       setPosts([...posts, res.data]);
       setPostContent('');
-      setMediaFiles([]);
       setMediaAttachments([]);
       setReplyingToPost(null);
       setShowCreatePost(false);
@@ -372,54 +301,54 @@ export default function DiscussionPage() {
               <div className="create-post-section">
                 <h3>{replyingToPost ? "Reply to Post" : "Add Your Reply"}</h3>
                 <form onSubmit={handleCreatePost} className="create-post-form">
-                  <div className="media-upload-section">
-                    <label>
-                      <input
-                        type="file"
-                        multiple
-                        accept="image/*,video/*,audio/*,application/pdf"
-                        onChange={handleMediaFileChange}
-                        disabled={uploadingMedia}
-                      />
-                      <span className="media-upload-label">
-                        📎 Attach media (images, video, audio, PDF - max 50MB each)
-                      </span>
-                    </label>
-                    {mediaFiles.length > 0 && (
-                      <div className="media-preview">
-                        {mediaFiles.map((file, index) => (
-                          <div key={index} className="media-preview-item">
-                            <span>{file.name} ({Math.round(file.size / 1024)} KB)</span>
-                            <button
-                              type="button"
-                              onClick={() => removeMediaFile(index)}
-                              className="btn btn-sm btn-danger"
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {uploadingMedia && <div className="upload-progress">Processing media...</div>}
-                  </div>
-
-                  <textarea
+                  <DiscussionEditor
                     value={postContent}
-                    onChange={(e) => setPostContent(e.target.value)}
-                    rows={4}
+                    onChange={setPostContent}
                     placeholder={replyingToPost ? "Write your reply..." : "Write your reply..."}
+                    disabled={loading || uploadingMedia}
+                    mediaAttachments={mediaAttachments}
+                    onMediaRemove={removeMediaAttachment}
+                    onMediaUpload={async (files) => {
+                      setUploadingMedia(true);
+                      try {
+                        const formData = new FormData();
+                        files.forEach(file => formData.append('files', file));
+                        
+                        // In a real app, this would upload to a media service
+                        // For now, create blob URLs
+                        const attachments = files.map(file => {
+                          let mediaType: "image" | "video" | "audio" | "document" = "document";
+                          if (file.type.startsWith('image/')) mediaType = "image";
+                          else if (file.type.startsWith('video/')) mediaType = "video";
+                          else if (file.type.startsWith('audio/')) mediaType = "audio";
+                          
+                          return {
+                            mediaType,
+                            url: URL.createObjectURL(file),
+                            filename: file.name,
+                            sizeBytes: file.size,
+                            durationSeconds: undefined,
+                            thumbnailUrl: mediaType === "video" ? URL.createObjectURL(file) : undefined,
+                          };
+                        });
+                        
+                        return attachments;
+                      } catch (err) {
+                        setError("Failed to process media files");
+                        return [];
+                      } finally {
+                        setUploadingMedia(false);
+                      }
+                    }}
                   />
                   <div className="form-actions">
-                    <button type="button" className="btn btn-secondary" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); setMediaFiles([]); }}>
+                    <button type="button" className="btn btn-secondary" onClick={() => { setShowCreatePost(false); setReplyingToPost(null); setMediaAttachments([]); }}>
                       Cancel
                     </button>
-                    <button type="submit" className="btn btn-primary" disabled={(!postContent.trim() && mediaFiles.length === 0) || loading || uploadingMedia}>
+                    <button type="submit" className="btn btn-primary" disabled={loading || uploadingMedia}>
                       {loading || uploadingMedia ? "Posting..." : "Post Reply"}
                     </button>
                   </div>
-                </form>
-              </div>
             </div>
           </section>
         )}
