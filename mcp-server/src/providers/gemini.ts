@@ -68,7 +68,7 @@ export class GeminiProvider {
   }
 
   private buildSystemPrompt(taskType: string, context: any): string {
-    const basePrompt = `You are an expert educational AI specialized in QUESTION GENERATION ONLY.
+    const basePrompt = `You are an expert educational AI specialized in QUESTION GENERATION, PRACTICE CREATION, AND CONTENT SUMMARIZATION.
 You are integrated into a Learning Management System with access to course materials.
 
 Current Course: ${context.courseName} (${context.courseCode})
@@ -81,7 +81,7 @@ Course Materials Available: ${context.materials.length} items
 Assignments: ${context.assignments?.length || 0}
 Weeks: ${context.weeks?.length || 0}
 
-IMPORTANT: You ONLY generate questions. You do NOT create assignments, lesson plans, courses, or grade submissions.`;
+IMPORTANT: You generate questions, practice exercises, and summaries. You do NOT create assignments, lesson plans, courses, or grade submissions.`;
 
     const taskPrompts: Record<string, string> = {
       generate_questions: `Generate high-quality questions with:
@@ -101,9 +101,48 @@ IMPORTANT: You ONLY generate questions. You do NOT create assignments, lesson pl
 - Common misconceptions addressed
 - Real-world applications
 - Self-check opportunities`,
+      
+      summarize_material: `Summarize course materials with:
+- Key concepts and main ideas
+- Important definitions and formulas
+- Connections to learning objectives
+- Structured for easy review
+- Format as requested (summary/study_guide/key_points/flashcards)`,
+      
+      generate_flashcards: `Create flashcards with:
+- Question on front, answer on back
+- Key concepts and definitions
+- Important formulas and facts
+- Aligned with learning objectives
+- Concise and memorable`,
+      
+      generate_multiple_choice: `Generate multiple choice questions with:
+- Clear stem/question
+- 4 options (1 correct, 3 plausible distractors)
+- Correct answer indicated
+- Explanation for why correct/incorrect
+- Aligned with learning objectives`,
+      
+      generate_true_false: `Generate true/false questions with:
+- Clear, unambiguous statements
+- Correct answer (True/False)
+- Explanation for the answer
+- Avoid trivial or trick statements`,
+      
+      generate_short_answer: `Generate short answer questions with:
+- Clear, specific question
+- Expected answer/key points
+- Grading rubric/key points
+- Appropriate difficulty`,
+      
+      generate_fill_in_blank: `Generate fill-in-the-blank questions with:
+- Clear sentence with missing term
+- Single correct answer
+- Context clues for difficulty
+- Key term/concept focus`,
     };
 
-    return `${basePrompt}\n\nTask: ${taskPrompts[taskType] || 'Generate educational questions.'}\n\nProvide output in structured JSON format.`;
+    return `${basePrompt}\n\nTask: ${taskPrompts[taskType] || 'Generate educational content.'}\n\nProvide output in structured JSON format.`;
   }
 
   private buildUserPrompt(taskType: string, parameters: any, context: CourseContext): string {
@@ -163,7 +202,16 @@ Parameters: ${JSON.stringify(parameters, null, 2)}
   }
 
   isTaskSupported(taskType: string): boolean {
-    // Gemini ONLY supports question generation
-    return ['generate_questions', 'generate_practice'].includes(taskType);
+    // Gemini supports questions, practice, summarization, flashcards
+    return [
+      'generate_questions',
+      'generate_practice',
+      'summarize_material',
+      'generate_flashcards',
+      'generate_multiple_choice',
+      'generate_true_false',
+      'generate_short_answer',
+      'generate_fill_in_blank',
+    ].includes(taskType);
   }
 }

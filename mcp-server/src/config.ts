@@ -22,6 +22,9 @@ export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
       'bulk_mark',
       'summarize_material',
       'create_lesson_plan',
+      'grade_essay',
+      'create_rubric',
+      'generate_syllabus',
     ],
   },
   gemini: {
@@ -35,6 +38,12 @@ export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
     capabilities: [
       'generate_questions',
       'generate_practice',
+      'summarize_material',
+      'generate_flashcards',
+      'generate_multiple_choice',
+      'generate_true_false',
+      'generate_short_answer',
+      'generate_fill_in_blank',
     ],
   },
   openai: {
@@ -66,8 +75,13 @@ export const TASK_PROVIDER_MAP: Record<string, AIProvider[]> = {
   generate_questions: ['gemini', 'openai'],
   generate_practice: ['gemini', 'openai', 'claude'],
   bulk_mark: ['claude'],
-  summarize_material: ['claude', 'openai'],
+  summarize_material: ['gemini', 'claude', 'openai'],
   create_lesson_plan: ['claude'],
+  generate_flashcards: ['gemini'],
+  generate_multiple_choice: ['gemini'],
+  generate_true_false: ['gemini'],
+  generate_short_answer: ['gemini'],
+  generate_fill_in_blank: ['gemini'],
 };
 
 export const DEFAULT_PROVIDER: AIProvider = 'claude';

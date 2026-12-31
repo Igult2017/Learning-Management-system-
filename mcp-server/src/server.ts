@@ -521,7 +521,7 @@ export class MCPServer {
       },
       {
         name: 'summarize_material',
-        description: 'Summarize course materials - CLAUDE ONLY',
+        description: 'Summarize course materials - GEMINI (preferred) or CLAUDE',
         inputSchema: {
           type: 'object',
           properties: {
@@ -535,7 +535,123 @@ export class MCPServer {
         handler: async (args) => {
           return this.executeAIRequest({
             taskType: 'summarize_material',
-            provider: 'claude',
+            provider: 'gemini',
+            courseId: args.courseId,
+            parameters: args,
+            userId: 'system',
+          });
+        },
+      },
+      {
+        name: 'generate_flashcards',
+        description: 'Generate flashcards from course materials - GEMINI ONLY',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: { type: 'string' },
+            topic: { type: 'string' },
+            count: { type: 'number', minimum: 1, maximum: 100 },
+            difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+          },
+          required: ['courseId', 'topic', 'count'],
+        },
+        handler: async (args) => {
+          return this.executeAIRequest({
+            taskType: 'generate_flashcards',
+            provider: 'gemini',
+            courseId: args.courseId,
+            parameters: args,
+            userId: 'system',
+          });
+        },
+      },
+      {
+        name: 'generate_multiple_choice',
+        description: 'Generate multiple choice questions - GEMINI ONLY',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: { type: 'string' },
+            topic: { type: 'string' },
+            count: { type: 'number', minimum: 1, maximum: 100 },
+            difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+            bloomLevel: { type: 'string', enum: ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'] },
+          },
+          required: ['courseId', 'topic', 'count'],
+        },
+        handler: async (args) => {
+          return this.executeAIRequest({
+            taskType: 'generate_multiple_choice',
+            provider: 'gemini',
+            courseId: args.courseId,
+            parameters: args,
+            userId: 'system',
+          });
+        },
+      },
+      {
+        name: 'generate_true_false',
+        description: 'Generate true/false questions - GEMINI ONLY',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: { type: 'string' },
+            topic: { type: 'string' },
+            count: { type: 'number', minimum: 1, maximum: 100 },
+            difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+          },
+          required: ['courseId', 'topic', 'count'],
+        },
+        handler: async (args) => {
+          return this.executeAIRequest({
+            taskType: 'generate_true_false',
+            provider: 'gemini',
+            courseId: args.courseId,
+            parameters: args,
+            userId: 'system',
+          });
+        },
+      },
+      {
+        name: 'generate_short_answer',
+        description: 'Generate short answer questions - GEMINI ONLY',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: { type: 'string' },
+            topic: { type: 'string' },
+            count: { type: 'number', minimum: 1, maximum: 100 },
+            difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+          },
+          required: ['courseId', 'topic', 'count'],
+        },
+        handler: async (args) => {
+          return this.executeAIRequest({
+            taskType: 'generate_short_answer',
+            provider: 'gemini',
+            courseId: args.courseId,
+            parameters: args,
+            userId: 'system',
+          });
+        },
+      },
+      {
+        name: 'generate_fill_in_blank',
+        description: 'Generate fill-in-the-blank questions - GEMINI ONLY',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            courseId: { type: 'string' },
+            topic: { type: 'string' },
+            count: { type: 'number', minimum: 1, maximum: 100 },
+            difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+          },
+          required: ['courseId', 'topic', 'count'],
+        },
+        handler: async (args) => {
+          return this.executeAIRequest({
+            taskType: 'generate_fill_in_blank',
+            provider: 'gemini',
             courseId: args.courseId,
             parameters: args,
             userId: 'system',
