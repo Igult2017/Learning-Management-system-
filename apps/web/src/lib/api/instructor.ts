@@ -290,3 +290,26 @@ export async function contactNonSubmitters(
     body: JSON.stringify(data),
   });
 }
+
+/**
+ * Get discussions linked to an assignment
+ */
+export interface InstructorAssignmentDiscussion {
+  id: string;
+  thread_id: string;
+  thread_title: string;
+  thread_content: string;
+  course_id: string;
+  course_name: string;
+  author_name: string;
+  author_role: string;
+  reply_count: number;
+  created_at: string;
+  is_required: boolean;
+}
+
+export async function listInstructorAssignmentDiscussions(
+  assignmentId: string,
+): Promise<{ data: InstructorAssignmentDiscussion[] }> {
+  return apiFetch(`/instructor/assignments/${assignmentId}/discussions`);
+}

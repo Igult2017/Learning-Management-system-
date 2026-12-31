@@ -270,3 +270,33 @@ pub async fn get_student_status(
         .await?;
     Ok(Json(ApiResponse::success(status)))
 }
+
+/// List discussions for an assignment
+#[derive(Debug, Serialize)]
+pub struct InstructorAssignmentDiscussion {
+    pub id: String,
+    pub thread_id: String,
+    pub thread_title: String,
+    pub thread_content: String,
+    pub course_id: String,
+    pub course_name: String,
+    pub author_name: String,
+    pub author_role: String,
+    pub reply_count: u32,
+    pub created_at: String,
+    pub is_required: bool,
+}
+
+/// List discussions for an assignment
+pub async fn list_assignment_discussions(
+    State(state): State<crate::state::AppState>,
+    auth_user: AuthUser,
+    ValidatedPath(id): ValidatedPath<uuid::Uuid>,
+) -> ApiResult<Json<ApiResponse<Vec<InstructorAssignmentDiscussion>>>> {
+    if !state.has_permission(&[auth_user.role], Permission::AssignmentRead) {
+        return Err(ApiError::Forbidden("Insufficient permissions".into()));
+    }
+
+    // For now return empty - would query from database
+    Ok(Json(ApiResponse::success(vec![])))
+}

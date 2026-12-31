@@ -7,9 +7,11 @@ import {
   listInstructorAssignmentSubmissions,
   getNonSubmitters,
   contactNonSubmitters,
+  listInstructorAssignmentDiscussions,
   InstructorAssignmentDetails,
   InstructorAssignmentSubmission,
   NonSubmitter,
+  InstructorAssignmentDiscussion,
 } from "@/lib/api";
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -48,8 +50,9 @@ export default function InstructorAssignmentDetailPage({
   const [assignment, setAssignment] = useState<InstructorAssignmentDetails | null>(null);
   const [submissions, setSubmissions] = useState<InstructorAssignmentSubmission[]>([]);
   const [nonSubmitters, setNonSubmitters] = useState<NonSubmitter[]>([]);
+  const [discussions, setDiscussions] = useState<InstructorAssignmentDiscussion[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"submissions" | "non-submitters" | "details">("submissions");
+  const [activeTab, setActiveTab] = useState<"submissions" | "non-submitters" | "details" | "discussions">("submissions");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [contactLoading, setContactLoading] = useState(false);
@@ -67,14 +70,16 @@ export default function InstructorAssignmentDetailPage({
 
   const loadData = async () => {
     try {
-      const [assignmentRes, submissionsRes, nonSubmittersRes] = await Promise.all([
+      const [assignmentRes, submissionsRes, nonSubmittersRes, discussionsRes] = await Promise.all([
         getInstructorAssignment(id),
         listInstructorAssignmentSubmissions(id, 1, 100),
         getNonSubmitters(id),
+        listInstructorAssignmentDiscussions(id),
       ]);
       setAssignment(assignmentRes.data);
       setSubmissions(submissionsRes.data);
       setNonSubmitters(nonSubmittersRes.data);
+      setDiscussions(discussionsRes.data);
       setError(null);
     } catch (err: any) {
       setError(err.message || "Failed to load assignment");
@@ -176,6 +181,12 @@ export default function InstructorAssignmentDetailPage({
           onClick={() => setActiveTab("non-submitters")}
         >
           Non-Submitters ({nonSubmitters.length})
+        </button>
+        <button
+          className={`tab-btn ${activeTab === "discussions" ? "active" : ""}`}
+          onClick={() => setActiveTab("discussions")}
+        >
+          Discussions ({discussions.length})
         </button>
       </div>
 
@@ -399,6 +410,55 @@ export default function InstructorAssignmentDetailPage({
                 </form>
               </div>
             </>
+          )}
+        </div>
+      )}
+    </div>
+
+      {/* Discussions Tab */}
+      {activeTab === "discussions" && (
+        <div className="tab-content">
+          {discussions.length === 0 ? (
+            <div className="empty-state">
+              <h3>No discussions linked to this assignment</h3>
+              <p>Create a discussion thread and link it to this assignment from the course discussions page.</p>
+            </div>
+          ) : (
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Thread</th>
+                    <th>Course</th>
+                    <th>Author</th>
+                    <th>Replies</th>
+                    <th>Created</th>
+                    <th>Required</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {discussions.map((discussion) => (
+                    <tr key={discussion.id}>
+                      <td>
+                        <strong>{discussion.thread_title}</strong>
+                        <p className="text-sm text-gray-500">{discussion.thread_content.substring(0, 100)}...</p>
+                      </td>
+                      <td>{discussion.course_name}</td>
+                      <td>{discussion.author_name} <span className="badge badge-lecturer">{discussion.author_role}</span></td>
+                      <td>{discussion.reply_count}</td>
+                      <td>{new Date(discussion.created_at).toLocaleDateString()}</td>
+                      <td>{discussion.is_required ? <span className="badge badge-success">Yes</span> : <span className="badge badge-secondary">No</span>}</td>
+                      <td className="actions">
+                        <Link href={`/instructor/discussions/${discussion.thread_id}`} className="btn btn-sm btn-primary">
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}

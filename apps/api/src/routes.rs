@@ -435,6 +435,11 @@ pub fn assignment_routes() -> Router<AppState> {
             "/:id/status/:student_id",
             get(handlers::assignments::get_student_status),
         )
+        .route(
+            "/:id/discussions",
+            get(handlers::assignments::list_assignment_discussions),
+        )
+    }
 }
 
 /// Examination routes
