@@ -3,6 +3,7 @@
 pub mod academic_year;
 pub mod announcement;
 pub mod assignment;
+pub mod assignment_impl;
 pub mod attendance;
 pub mod auth;
 pub mod blog;
@@ -67,6 +68,7 @@ pub use file::*;
 pub use finance::*;
 pub use finance_impl::*;
 pub use grade::*;
+pub use assignment_impl::*;
 pub use group_discussion::*;
 pub use instructor_blog::*;
 pub use instructor_blog_impl::*;

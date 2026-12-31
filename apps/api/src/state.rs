@@ -1,6 +1,8 @@
 //! Application State
 
 use application::ports::*;
+use application::services::assignment::AssignmentService;
+use application::services::assignment_impl::AssignmentServiceImpl;
 use application::services::auth::Permission;
 use application::services::discussion::DiscussionService;
 use application::services::enrollment_impl::EnrollmentServiceImpl;
@@ -127,6 +129,7 @@ pub struct AppState {
     pub worker_service: Arc<dyn WorkerService>,
     pub enrollment_service: Arc<dyn EnrollmentService>,
     pub student_service: Arc<dyn StudentService>,
+    pub assignment_service: Arc<dyn AssignmentService>,
 
     // External services
     pub email_service: Arc<dyn EmailService>,
@@ -412,6 +415,26 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let instructor_blog_service: Arc<dyn InstructorBlogService> =
         Arc::new(InstructorBlogServiceImpl::new(pool.clone()));
 
+    // Create assignment service
+    let assignment_repo = Arc::new(repositories::AssignmentRepositoryImpl::new(pool.clone()));
+    let assignment_question_repo = Arc::new(repositories::AssignmentQuestionRepositoryImpl::new(pool.clone()));
+    let assignment_attachment_repo = Arc::new(repositories::AssignmentAttachmentRepositoryImpl::new(pool.clone()));
+    let assignment_submission_repo = Arc::new(repositories::AssignmentSubmissionRepositoryImpl::new(pool.clone()));
+    let course_repo = Arc::new(repositories::CourseRepositoryImpl::new(pool.clone()));
+    let enrollment_repo = Arc::new(repositories::EnrollmentRepositoryImpl::new(pool.clone()));
+    let student_repo = Arc::new(repositories::StudentRepositoryImpl::new(pool.clone()));
+    let assignment_service: Arc<dyn AssignmentService> =
+        Arc::new(AssignmentServiceImpl::new(
+            pool.clone(),
+            assignment_repo,
+            assignment_question_repo,
+            assignment_attachment_repo,
+            assignment_submission_repo,
+            course_repo,
+            enrollment_repo,
+            student_repo,
+        ));
+
     // Create worker service
     let worker_repo = Arc::new(repositories::WorkerRepositoryImpl::new(pool.clone()));
     let worker_service: Arc<dyn WorkerService> =
@@ -499,6 +522,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         enrollment_service,
         student_service,
         finance_service,
+        assignment_service,
 
         email_service,
         sms_service,
