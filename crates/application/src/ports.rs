@@ -224,6 +224,23 @@ pub trait StudentAccountRepository: Send + Sync {
     async fn list(&self, params: StudentAccountListParams) -> DomainResult<PaginatedResult<StudentAccount>>;
 }
 
+/// Worker Repository Port
+#[async_trait]
+pub trait WorkerRepository: Send + Sync {
+    async fn create(&self, worker: &Worker) -> DomainResult<Worker>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Worker>>;
+    async fn get_by_user_id(&self, user_id: EntityId) -> DomainResult<Option<Worker>>;
+    async fn get_by_employee_number(&self, emp_number: &str) -> DomainResult<Option<Worker>>;
+    async fn update(&self, worker: &Worker) -> DomainResult<Worker>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: WorkerListParams) -> DomainResult<PaginatedResult<Worker>>;
+    async fn get_worker_tasks(&self, worker_id: EntityId, status: Option<String>) -> DomainResult<Vec<WorkerTask>>;
+    async fn get_worker_schedule(&self, worker_id: EntityId, start_date: Option<String>, end_date: Option<String>) -> DomainResult<Vec<WorkerScheduleItem>>;
+    async fn create_task(&self, task: &WorkerTask) -> DomainResult<WorkerTask>;
+    async fn update_task(&self, task: &WorkerTask) -> DomainResult<WorkerTask>;
+    async fn create_schedule_item(&self, item: &WorkerScheduleItem) -> DomainResult<WorkerScheduleItem>;
+}
+
 /// Lecturer Repository Port
 #[async_trait]
 pub trait LecturerRepository: Send + Sync {

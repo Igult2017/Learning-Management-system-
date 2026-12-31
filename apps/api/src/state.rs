@@ -18,7 +18,9 @@ use application::services::instructor_communication_impl::InstructorCommunicatio
 use application::services::enrollment::EnrollmentService;
 use application::services::student::StudentService;
 use application::services::student_impl::StudentServiceImpl;
-use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, FeeStructureRepository, GradeRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
+use application::services::worker::WorkerService;
+use application::services::worker_impl::WorkerServiceImpl;
+use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, FeeStructureRepository, GradeRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository, WorkerRepository};
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
 use config::AppConfig;
@@ -121,6 +123,7 @@ pub struct AppState {
     pub finance_service: Arc<dyn application::services::finance::FinanceService>,
     pub instructor_communication_service: Arc<dyn InstructorCommunicationService>,
     pub instructor_blog_service: Arc<dyn InstructorBlogService>,
+    pub worker_service: Arc<dyn WorkerService>,
     pub enrollment_service: Arc<dyn EnrollmentService>,
     pub student_service: Arc<dyn StudentService>,
 
@@ -407,6 +410,11 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
     let instructor_blog_service: Arc<dyn InstructorBlogService> =
         Arc::new(InstructorBlogServiceImpl::new(pool.clone()));
 
+    // Create worker service
+    let worker_repo = Arc::new(repositories::WorkerRepositoryImpl::new(pool.clone()));
+    let worker_service: Arc<dyn WorkerService> =
+        Arc::new(WorkerServiceImpl::new(pool.clone(), worker_repo));
+
     Ok(AppState {
         pool,
         redis: redis_arc,
@@ -484,6 +492,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         question_library_service,
         instructor_communication_service,
         instructor_blog_service,
+        worker_service,
         enrollment_service,
         student_service,
         finance_service,

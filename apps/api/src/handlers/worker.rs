@@ -2,11 +2,12 @@
 
 use api_common::{
     errors::{ApiError, ApiResult},
-    extractors::{AuthUser, ValidatedJson, ValidatedQuery},
+    extractors::{AuthUser, ValidatedJson, ValidatedPath, ValidatedQuery},
     pagination::Pagination,
     responses::ApiResponse,
 };
 use application::common::{Pagination as CommonPagination, PaginatedResult};
+use application::services::worker::{WorkerService, WorkerDashboard as ServiceWorkerDashboard, WorkerProfile as ServiceWorkerProfile, WorkerTask as ServiceWorkerTask, WorkerScheduleItem as ServiceWorkerScheduleItem, WorkerStats as ServiceWorkerStats, WorkerProfileUpdate as ServiceWorkerProfileUpdate, WorkerTaskUpdate as ServiceWorkerTaskUpdate, WorkerListParams as ServiceWorkerListParams, WorkerScheduleParams as ServiceWorkerScheduleParams};
 use axum::{extract::State, http::StatusCode, response::Json};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -23,6 +24,20 @@ pub struct WorkerDashboard {
     pub stats: WorkerStats,
 }
 
+impl From<ServiceWorkerDashboard> for WorkerDashboard {
+    fn from(d: ServiceWorkerDashboard) -> Self {
+        Self {
+            worker_id: d.worker_id,
+            worker_name: d.worker_name,
+            department: d.department,
+            role_title: d.role_title,
+            assigned_tasks: d.assigned_tasks.into_iter().map(Into::into).collect(),
+            upcoming_schedule: d.upcoming_schedule.into_iter().map(Into::into).collect(),
+            stats: d.stats.into(),
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct WorkerTask {
     pub id: String,
@@ -37,6 +52,23 @@ pub struct WorkerTask {
     pub related_entity_id: Option<String>,
 }
 
+impl From<ServiceWorkerTask> for WorkerTask {
+    fn from(t: ServiceWorkerTask) -> Self {
+        Self {
+            id: t.id.to_string(),
+            title: t.title,
+            description: t.description,
+            status: t.status,
+            priority: t.priority,
+            assigned_at: t.assigned_at,
+            due_date: t.due_date,
+            completed_at: t.completed_at,
+            related_entity_type: t.related_entity_type,
+            related_entity_id: t.related_entity_id.map(|id| id.to_string()),
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct WorkerScheduleItem {
     pub id: String,
@@ -48,12 +80,37 @@ pub struct WorkerScheduleItem {
     pub description: Option<String>,
 }
 
+impl From<ServiceWorkerScheduleItem> for WorkerScheduleItem {
+    fn from(s: ServiceWorkerScheduleItem) -> Self {
+        Self {
+            id: s.id.to_string(),
+            title: s.title,
+            r#type: s.item_type,
+            start_time: s.start_time,
+            end_time: s.end_time,
+            location: s.location,
+            description: s.description,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct WorkerStats {
     pub total_tasks: u32,
     pub completed_tasks: u32,
     pub pending_tasks: u32,
     pub upcoming_shifts: u32,
+}
+
+impl From<ServiceWorkerStats> for WorkerStats {
+    fn from(s: ServiceWorkerStats) -> Self {
+        Self {
+            total_tasks: s.total_tasks,
+            completed_tasks: s.completed_tasks,
+            pending_tasks: s.pending_tasks,
+            upcoming_shifts: s.upcoming_shifts,
+        }
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -73,6 +130,28 @@ pub struct WorkerProfile {
     pub address: Option<String>,
     pub emergency_contact: Option<String>,
     pub emergency_phone: Option<String>,
+}
+
+impl From<ServiceWorkerProfile> for WorkerProfile {
+    fn from(p: ServiceWorkerProfile) -> Self {
+        Self {
+            id: p.id,
+            user_id: p.user_id,
+            employee_number: p.employee_number,
+            email: p.email,
+            first_name: p.first_name,
+            last_name: p.last_name,
+            phone: p.phone,
+            status: p.status,
+            department_id: p.department_id,
+            department_name: p.department_name,
+            role_title: p.role_title,
+            hire_date: p.hire_date,
+            address: p.address,
+            emergency_contact: p.emergency_contact,
+            emergency_phone: p.emergency_phone,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -115,21 +194,10 @@ pub async fn get_dashboard(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation - would query actual worker data
-    let dashboard = WorkerDashboard {
-        worker_id: auth_user.id.to_string(),
-        worker_name: format!("{} {}", auth_user.first_name, auth_user.last_name),
-        department: Some("Facilities".to_string()),
-        role_title: Some("Maintenance Worker".to_string()),
-        assigned_tasks: vec![],
-        upcoming_schedule: vec![],
-        stats: WorkerStats {
-            total_tasks: 0,
-            completed_tasks: 0,
-            pending_tasks: 0,
-            upcoming_shifts: 0,
-        },
-    };
+    let dashboard = state.worker_service
+        .get_dashboard(auth_user.id)
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(dashboard)))
 }
@@ -143,24 +211,10 @@ pub async fn get_profile(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation
-    let profile = WorkerProfile {
-        id: auth_user.id.to_string(),
-        user_id: auth_user.id.to_string(),
-        employee_number: "WRK001".to_string(),
-        email: auth_user.email.clone(),
-        first_name: auth_user.first_name.clone(),
-        last_name: auth_user.last_name.clone(),
-        phone: None,
-        status: "Active".to_string(),
-        department_id: Some("dept-1".to_string()),
-        department_name: Some("Facilities".to_string()),
-        role_title: Some("Maintenance Worker".to_string()),
-        hire_date: "2024-01-15".to_string(),
-        address: None,
-        emergency_contact: None,
-        emergency_phone: None,
-    };
+    let profile = state.worker_service
+        .get_profile(auth_user.id)
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(profile)))
 }
@@ -175,24 +229,17 @@ pub async fn update_profile(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation - would update actual profile
-    let profile = WorkerProfile {
-        id: auth_user.id.to_string(),
-        user_id: auth_user.id.to_string(),
-        employee_number: "WRK001".to_string(),
-        email: auth_user.email.clone(),
-        first_name: auth_user.first_name.clone(),
-        last_name: auth_user.last_name.clone(),
+    let service_cmd = application::services::worker::UpdateWorkerProfileCommand {
         phone: cmd.phone,
-        status: "Active".to_string(),
-        department_id: Some("dept-1".to_string()),
-        department_name: Some("Facilities".to_string()),
-        role_title: Some("Maintenance Worker".to_string()),
-        hire_date: "2024-01-15".to_string(),
         address: cmd.address,
         emergency_contact: cmd.emergency_contact,
         emergency_phone: cmd.emergency_phone,
     };
+
+    let profile = state.worker_service
+        .update_profile(auth_user.id, service_cmd)
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(profile)))
 }
@@ -207,17 +254,28 @@ pub async fn list_tasks(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation
     let pagination = CommonPagination {
         page: params.page.unwrap_or(1),
         per_page: params.per_page.unwrap_or(20),
     };
 
-    Ok(Json(ApiResponse::success(PaginatedResult::new(
-        vec![],
-        0,
-        pagination,
-    ))))
+    let service_params = application::services::worker::WorkerListParams {
+        page: Some(pagination.page),
+        per_page: Some(pagination.per_page),
+        status: params.status,
+    };
+
+    let result = state.worker_service
+        .list_tasks(auth_user.id, service_params)
+        .await?;
+
+    let mapped = PaginatedResult {
+        data: result.data.into_iter().map(Into::into).collect(),
+        total: result.total,
+        pagination: result.pagination,
+    };
+
+    Ok(Json(ApiResponse::success(mapped)))
 }
 
 /// Update worker task
@@ -231,19 +289,15 @@ pub async fn update_task(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation
-    let task = WorkerTask {
-        id: task_id.to_string(),
-        title: "Sample Task".to_string(),
-        description: Some("Task description".to_string()),
-        status: cmd.status.unwrap_or("pending".to_string()),
-        priority: "medium".to_string(),
-        assigned_at: chrono::Utc::now().to_rfc3339(),
-        due_date: None,
-        completed_at: None,
-        related_entity_type: None,
-        related_entity_id: None,
+    let service_cmd = application::services::worker::UpdateWorkerTaskCommand {
+        status: cmd.status,
+        notes: cmd.notes,
     };
+
+    let task = state.worker_service
+        .update_task(auth_user.id, task_id.into(), service_cmd)
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(task)))
 }
@@ -263,11 +317,24 @@ pub async fn list_schedule(
         per_page: params.per_page.unwrap_or(20),
     };
 
-    Ok(Json(ApiResponse::success(PaginatedResult::new(
-        vec![],
-        0,
-        pagination,
-    ))))
+    let service_params = application::services::worker::WorkerScheduleParams {
+        page: Some(pagination.page),
+        per_page: Some(pagination.per_page),
+        start_date: params.start_date,
+        end_date: params.end_date,
+    };
+
+    let result = state.worker_service
+        .list_schedule(auth_user.id, service_params)
+        .await?;
+
+    let mapped = PaginatedResult {
+        data: result.data.into_iter().map(Into::into).collect(),
+        total: result.total,
+        pagination: result.pagination,
+    };
+
+    Ok(Json(ApiResponse::success(mapped)))
 }
 
 /// List worker notifications
@@ -285,11 +352,23 @@ pub async fn list_notifications(
         per_page: params.per_page.unwrap_or(20),
     };
 
-    Ok(Json(ApiResponse::success(PaginatedResult::new(
-        vec![],
-        0,
-        pagination,
-    ))))
+    let service_params = application::services::worker::WorkerListParams {
+        page: Some(pagination.page),
+        per_page: Some(pagination.per_page),
+        status: params.status,
+    };
+
+    let result = state.worker_service
+        .list_notifications(auth_user.id, service_params)
+        .await?;
+
+    let mapped = PaginatedResult {
+        data: result.data,
+        total: result.total,
+        pagination: result.pagination,
+    };
+
+    Ok(Json(ApiResponse::success(mapped)))
 }
 
 #[derive(Debug, Deserialize, Default)]
