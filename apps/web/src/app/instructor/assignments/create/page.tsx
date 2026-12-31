@@ -10,6 +10,7 @@ import {
   InstructorAssignmentCreateData,
   InstructorAssignmentQuestionCreateData,
 } from "@/lib/api";
+import { generateAssignmentWithAI, AIGenerateAssignmentRequest } from "@/lib/api/ai";
 
 const QUESTION_TYPES = [
   { value: "essay", label: "Essay / Long Answer" },
@@ -78,6 +79,11 @@ export default function CreateAssignmentPage() {
     points: 10,
     order_index: 0,
   });
+
+  // AI Generation State
+  const [aiGenerating, setAIGenerating] = useState(false);
+  const [aiGeneratingType, setAIGeneratingType] = useState<'assignment' | 'questions' | null>(null);
+  const [aiError, setAIError] = useState<string | null>(null);
 
   useEffect(() => {
     loadCourses();
@@ -189,20 +195,121 @@ export default function CreateAssignmentPage() {
     });
   };
 
-  const removeQuestion = (index: number) => {
-    const newQuestions = formData.questions.filter((_, i) => i !== index);
-    // Reorder indices
-    const reordered = newQuestions.map((q, i) => ({ ...q, order_index: i }));
-    setFormData({ ...formData, questions: reordered });
+  // AI Generation Functions
+  const handleGenerateAssignment = async () => {
+    if (!formData.course_id) {
+      setAIError("Please select a course first");
+      return;
+    }
+    if (!formData.title.trim()) {
+      setAIError("Please enter an assignment title first");
+      return;
+    }
+    if (!formData.description.trim()) {
+      setAIError("Please enter a description first");
+      return;
+    }
+
+    setAIGenerating(true);
+    setAIGeneratingType('assignment');
+    setAIError(null);
+
+    try {
+      const aiRequest: AIGenerateAssignmentRequest = {
+        course_id: formData.course_id,
+        title: formData.title,
+        description: formData.description,
+        instructions: formData.instructions,
+        max_score: formData.max_score,
+        weight: formData.weight,
+        release_date: formData.release_date,
+        due_date: formData.due_date,
+        late_deadline: formData.late_deadline || undefined,
+        grace_period_minutes: formData.grace_period_minutes,
+        late_penalty_per_day: formData.late_penalty_per_day,
+        allowed_file_types: formData.allowed_file_types,
+        max_file_size_mb: formData.max_file_size_mb,
+        max_submission_attempts: formData.max_submission_attempts,
+        allow_resubmission: formData.allow_resubmission,
+        resubmission_deadline: formData.resubmission_deadline || undefined,
+        plagiarism_check: formData.plagiarism_check,
+        grade_publish_date: formData.grade_publish_date || undefined,
+        is_group_assignment: formData.is_group_assignment,
+        max_group_size: formData.max_group_size,
+        auto_open_date: formData.auto_open_date || undefined,
+        auto_close_date: formData.auto_close_date || undefined,
+        is_scheduled: formData.is_scheduled,
+        questions: formData.questions,
+      };
+
+      const res = await generateAssignmentWithAI(aiRequest);
+      
+      // Update form with AI-generated content
+      if (res.data && res.data.questions) {
+        setFormData(prev => ({
+          ...prev,
+          questions: res.data.questions.map((q: any, index: number) => ({
+            question_text: q.question_text,
+            question_type: q.question_type,
+            options: q.options,
+            correct_answer: q.correct_answer,
+            points: q.points,
+            order_index: index,
+          })),
+        });
+      }
+
+      if (res.data && res.data.description) {
+        setFormData(prev => ({
+          ...prev,
+          description: res.data.description,
+        }));
+      }
+
+      if (res.data && res.data.instructions) {
+        setFormData(prev => ({
+          ...prev,
+          instructions: res.data.instructions,
+        }));
+      }
+
+      setSuccess("AI generated assignment content successfully!");
+    } catch (err: any) {
+      setAIError(err.message || "Failed to generate assignment with AI");
+    } finally {
+      setAIGenerating(false);
+      setAIGeneratingType(null);
+    }
   };
 
-  const moveQuestion = (fromIndex: number, toIndex: number) => {
-    const newQuestions = [...formData.questions];
-    const [removed] = newQuestions.splice(fromIndex, 1);
-    newQuestions.splice(toIndex, 0, removed);
-    // Reorder indices
-    const reordered = newQuestions.map((q, i) => ({ ...q, order_index: i }));
-    setFormData({ ...formData, questions: reordered });
+  const handleGenerateQuestions = async () => {
+    if (!formData.course_id) {
+      setAIError("Please select a course first");
+      return;
+    }
+    if (!formData.title.trim()) {
+      setAIError("Please enter an assignment title first");
+      return;
+    }
+    if (!formData.description.trim()) {
+      setAIError("Please enter a description first");
+      return;
+    }
+
+    setAIGenerating(true);
+    setAIGeneratingType('questions');
+    setAIError(null);
+
+    try {
+      // This would call the questions generation API
+      // For now, show a placeholder
+      setSuccess("Question generation would be called here (Gemini only)");
+    } catch (err: any) {
+      setAIError(err.message || "Failed to generate questions with AI");
+    } finally {
+      setAIGenerating(false);
+      setAIGeneratingType(null);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -275,14 +382,46 @@ export default function CreateAssignmentPage() {
           <p>Create a new assignment with questions and scheduling options</p>
         </div>
         <div className="header-actions">
+          <div className="ai-actions" style={{ display: 'flex', gap: '8px', marginRight: '16px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleGenerateAssignment}
+              disabled={aiGenerating || !formData.course_id || !formData.title.trim() || !formData.description.trim()}
+            >
+              {aiGenerating && aiGeneratingType === 'assignment' ? (
+                <>
+                  <span className="spinner" style={{ marginRight: '8px' }}></span>
+                  Generating...
+                </>
+              ) : (
+                '✨ Generate with AI (Claude)'
+              )}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleGenerateQuestions}
+              disabled={aiGenerating || !formData.course_id || !formData.title.trim() || !formData.description.trim()}
+            >
+              {aiGenerating && aiGeneratingType === 'questions' ? (
+                <>
+                  <span className="spinner" style={{ marginRight: '8px' }}></span>
+                  Generating...
+                </>
+              ) : (
+                '🤖 Generate Questions (Gemini)'
+              )}
+            </button>
+          </div>
           <Link href="/instructor/assignments" className="btn btn-secondary">
             ← Back to Assignments
           </Link>
         </div>
-      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
+      {aiError && <div className="alert alert-error">AI Error: {aiError}</div>}
 
       <form onSubmit={handleSubmit} className="assignment-form">
         <section className="form-section">

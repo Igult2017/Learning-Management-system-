@@ -345,3 +345,23 @@ export {
   listInstructorBlogPosts,
   createInstructorBlogPost,
 } from "./blog";
+
+// AI API
+export type {
+  AIGenerateAssignmentRequest,
+  AIGenerateAssignmentResponse,
+  AIGenerateQuestionsRequest,
+  AIGenerateQuestionsResponse,
+  AIGenerateClassRequest,
+  AIBulkMarkRequest,
+} from "./ai";
+export {
+  generateAssignmentWithAI,
+  generateQuestionsWithAI,
+  generateClassWithAI,
+  generatePracticeWithAI,
+  bulkMarkWithAI,
+  summarizeMaterialsWithAI,
+  createLessonPlanWithAI,
+  generateCourseWithAI,
+} from "./ai";
