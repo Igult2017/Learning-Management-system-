@@ -332,8 +332,61 @@ impl FinanceService for FinanceServiceImpl {
         &self,
         cmd: ProcessRefundCommand,
     ) -> DomainResult<Payment> {
-        // TODO: Implement refund logic
-        // This would create a negative payment and update invoice status
-        Err(DomainError::Validation("Not implemented".into()))
+        // Get the original payment
+        let payment = self.payment_repo
+            .get_by_id(cmd.payment_id)
+            .await?
+            .ok_or(DomainError::NotFound("Payment not found".into()))?;
+
+        // Check if refund amount is valid
+        if cmd.amount.amount > payment.amount {
+            return Err(DomainError::Validation("Refund amount cannot exceed payment amount".into()));
+        }
+
+        // Check if already refunded
+        let existing_refunds = self.payment_repo
+            .get_invoice_payments(payment.invoice_id)
+            .await?
+            .into_iter()
+            .filter(|p| p.status == "Refunded")
+            .fold(0, |acc, p| acc + p.amount);
+
+        if existing_refunds + cmd.amount.amount > payment.amount {
+            return Err(DomainError::Validation("Total refunds would exceed payment amount".into()));
+        }
+
+        // Create refund payment
+        let refund = Payment {
+            id: EntityId::new(),
+            invoice_id: payment.invoice_id,
+            amount: cmd.amount.amount,
+            currency: payment.currency.clone(),
+            payment_method: payment.payment_method.clone(),
+            payment_reference: Some(format!("REFUND-{}", Uuid::new_v4())),
+            status: "Refunded".to_string(),
+            paid_at: Utc::now(),
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+            version: 1,
+        };
+
+        let created = self.payment_repo.create(&refund).await?;
+
+        // Update invoice status if fully refunded
+        let total_refunded = existing_refunds + cmd.amount.amount;
+        let invoice = self.invoice_repo
+            .get_by_id(payment.invoice_id)
+            .await?
+            .ok_or(DomainError::NotFound("Invoice not found".into()))?;
+
+        if total_refunded >= invoice.amount {
+            let mut updated_invoice = invoice;
+            updated_invoice.status = "Refunded".to_string();
+            updated_invoice.updated_at = Utc::now();
+            updated_invoice.version += 1;
+            self.invoice_repo.update(&updated_invoice).await?;
+        }
+
+        Ok(created)
     }
 }

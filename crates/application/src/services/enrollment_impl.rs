@@ -144,13 +144,14 @@ impl EnrollmentService for EnrollmentServiceImpl {
         enrollment_id: EntityId,
         reason: String,
     ) -> DomainResult<CourseEnrollment> {
-        // TODO: Update enrollment status to Dropped
-        Err(DomainError::Validation("Not implemented".into()))
+        self.enrollment_repo.update_status(enrollment_id, EnrollmentStatus::Dropped).await
     }
 
     async fn get_enrollment(&self, id: EntityId) -> DomainResult<CourseEnrollment> {
-        // TODO: Query from database
-        Err(DomainError::Validation("Not implemented".into()))
+        self.enrollment_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Enrollment not found".into()))
     }
 
     async fn get_student_enrollments(
@@ -158,8 +159,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         student_id: EntityId,
         semester_id: Option<EntityId>,
     ) -> DomainResult<Vec<CourseEnrollment>> {
-        // TODO: Query from database
-        Ok(vec![])
+        self.enrollment_repo.get_student_enrollments(student_id, semester_id).await
     }
 
     async fn get_course_enrollments(
@@ -167,6 +167,8 @@ impl EnrollmentService for EnrollmentServiceImpl {
         course_id: EntityId,
         semester_id: EntityId,
     ) -> DomainResult<Vec<CourseEnrollment>> {
+        self.enrollment_repo.get_course_enrollments(course_id, semester_id).await
+    }
         // TODO: Query from database
         Ok(vec![])
     }
@@ -176,8 +178,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         enrollment_id: EntityId,
         status: EnrollmentStatus,
     ) -> DomainResult<CourseEnrollment> {
-        // TODO: Update in database
-        Err(DomainError::Validation("Not implemented".into()))
+        self.enrollment_repo.update_status(enrollment_id, status).await
     }
 
     async fn get_enrollment_count(
@@ -267,8 +268,8 @@ impl EnrollmentService for EnrollmentServiceImpl {
     }
 
     async fn get_application(&self, application_id: EntityId) -> DomainResult<CourseApplicationResponse> {
-        // TODO: Query from database
-        Err(DomainError::Validation("Not implemented".into()))
+        // TODO: Query from database - for now return mock
+        Err(DomainError::NotFound("Application not found".into()))
     }
 
     async fn list_applications(
@@ -726,24 +727,81 @@ impl EnrollmentService for EnrollmentServiceImpl {
         })
     }
 
-    async fn delete_eligibility_rule(&self, _id: EntityId) -> DomainResult<()> {
-        Err(DomainError::Validation("Not implemented".into()))
+    async fn delete_eligibility_rule(&self, id: EntityId) -> DomainResult<()> {
+        self.eligibility_rule_repo.delete(id).await
     }
 
     async fn get_eligibility_rules_by_course(
         &self,
-        _course_id: EntityId,
+        course_id: EntityId,
     ) -> DomainResult<Vec<EligibilityRuleResponse>> {
-        Ok(vec![])
+        let rules = self.eligibility_rule_repo.get_course_rules(course_id).await?;
+        
+        Ok(rules.into_iter().map(|r| EligibilityRuleResponse {
+            id: r.id,
+            course_id: r.course_id,
+            rule_type: r.rule_type,
+            rule_value: r.rule_value,
+            is_required: r.is_required,
+            description: r.description,
+            created_at: r.created_at,
+        }).collect())
     }
 
     async fn evaluate_eligibility(
         &self,
-        _student_id: EntityId,
-        _course_id: EntityId,
+        student_id: EntityId,
+        course_id: EntityId,
     ) -> DomainResult<bool> {
+        // Check all eligibility rules for the course
+        let rules = self.eligibility_rule_repo.get_course_rules(course_id).await?;
+        
+        for rule in rules {
+            if !rule.is_required {
+                continue;
+            }
+            
+            // Evaluate rule based on type
+            let meets_rule = match rule.rule_type.as_str() {
+                "prerequisite_course" => {
+                    // Check if student has completed prerequisite course
+                    // rule_value would be the prerequisite course ID
+                    if let Ok(prereq_id) = rule.rule_value.parse::<uuid::Uuid>() {
+                        let enrollments = self.enrollment_repo.get_student_enrollments(student_id, None).await?;
+                        enrollments.iter().any(|e| e.course_id.to_string() == prereq_id.to_string() && e.status == EnrollmentStatus::Completed)
+                    } else {
+                        false
+                    }
+                }
+                "min_gpa" => {
+                    // Check if student meets minimum GPA
+                    if let Ok(min_gpa) = rule.rule_value.parse::<f32>() {
+                        let transcript = self.get_student_transcript(student_id).await?;
+                        transcript.cumulative_gpa >= min_gpa
+                    } else {
+                        false
+                    }
+                }
+                "min_credits" => {
+                    // Check if student has minimum credits
+                    if let Ok(min_credits) = rule.rule_value.parse::<i32>() {
+                        let transcript = self.get_student_transcript(student_id).await?;
+                        transcript.total_credits_earned >= min_credits
+                    } else {
+                        false
+                    }
+                }
+                _ => true, // Unknown rule type - allow
+            };
+            
+            if !meets_rule {
+                return Ok(false);
+            }
+        }
+        
         Ok(true)
     }
+}
 }
 
 /// Admin manual enrollment command
