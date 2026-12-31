@@ -184,7 +184,13 @@ pub fn instructor_communication_routes() -> Router<AppState> {
         .route("/blogs/:blog_id", delete(handlers::instructor_blog::delete_blog))
         .route("/blogs/:blog_id/publish", post(handlers::instructor_blog::publish_blog))
         .route("/blogs/:blog_id/archive", post(handlers::instructor_blog::archive_blog))
-}
+        // Instructor Assignment routes
+        .route("/assignments", post(handlers::instructor_assignment::create_assignment))
+        .route("/assignments", get(handlers::instructor_assignment::list_assignments))
+        .route("/assignments/:assignment_id", get(handlers::instructor_assignment::get_assignment))
+        .route("/assignments/:assignment_id", put(handlers::instructor_assignment::update_assignment))
+        .route("/assignments/:assignment_id", delete(handlers::instructor_assignment::delete_assignment))
+    }
 
 /// Worker routes
 pub fn worker_routes() -> Router<AppState> {

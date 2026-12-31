@@ -313,3 +313,71 @@ export async function listInstructorAssignmentDiscussions(
 ): Promise<{ data: InstructorAssignmentDiscussion[] }> {
   return apiFetch(`/instructor/assignments/${assignmentId}/discussions`);
 }
+
+export interface InstructorAssignmentCreateData {
+  course_id: string;
+  title: string;
+  description: string;
+  instructions?: string;
+  max_score: number;
+  weight: number;
+  release_date: string;
+  due_date: string;
+  late_deadline?: string;
+  grace_period_minutes: number;
+  late_penalty_per_day: number;
+  allowed_file_types: string[];
+  max_file_size_mb: number;
+  max_submission_attempts: number;
+  allow_resubmission: boolean;
+  resubmission_deadline?: string;
+  plagiarism_check: boolean;
+  grade_publish_date?: string;
+  is_group_assignment: boolean;
+  max_group_size: number;
+  auto_open_date?: string;
+  auto_close_date?: string;
+  is_scheduled: boolean;
+  questions: InstructorAssignmentQuestionCreateData[];
+}
+
+export interface InstructorAssignmentQuestionCreateData {
+  question_text: string;
+  question_type: string;
+  options?: string[];
+  correct_answer?: string;
+  points: number;
+  order_index: number;
+}
+
+export async function createInstructorAssignment(
+  data: InstructorAssignmentCreateData,
+): Promise<{ data: InstructorAssignment }> {
+  return apiFetch("/instructor/assignments", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+/**
+ * Get discussions linked to an assignment
+ */
+export interface InstructorAssignmentDiscussion {
+  id: string;
+  thread_id: string;
+  thread_title: string;
+  thread_content: string;
+  course_id: string;
+  course_name: string;
+  author_name: string;
+  author_role: string;
+  reply_count: number;
+  created_at: string;
+  is_required: boolean;
+}
+
+export async function listInstructorAssignmentDiscussions(
+  assignmentId: string,
+): Promise<{ data: InstructorAssignmentDiscussion[] }> {
+  return apiFetch(`/instructor/assignments/${assignmentId}/discussions`);
+}

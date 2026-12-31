@@ -265,6 +265,7 @@ export {
   getNonSubmitters,
   contactNonSubmitters,
   listInstructorAssignmentDiscussions,
+  createInstructorAssignment,
 } from "./instructor";
 
 // Worker API
