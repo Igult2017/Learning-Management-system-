@@ -11,6 +11,8 @@ use application::services::finance::{
 };
 use application::services::finance_impl::FinanceServiceImpl;
 use application::services::enrollment::EnrollmentService;
+use application::services::instructor_blog::InstructorBlogService;
+use application::services::instructor_blog_impl::InstructorBlogServiceImpl;
 use application::services::instructor_communication::InstructorCommunicationService;
 use application::services::instructor_communication_impl::InstructorCommunicationServiceImpl;
 use application::services::enrollment::EnrollmentService;
@@ -118,6 +120,7 @@ pub struct AppState {
     pub blog_service: Arc<dyn application::services::blog::BlogService>,
     pub finance_service: Arc<dyn application::services::finance::FinanceService>,
     pub instructor_communication_service: Arc<dyn InstructorCommunicationService>,
+    pub instructor_blog_service: Arc<dyn InstructorBlogService>,
     pub enrollment_service: Arc<dyn EnrollmentService>,
     pub student_service: Arc<dyn StudentService>,
 
@@ -400,6 +403,10 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
             student_account_repo,
         ));
 
+    // Create instructor blog service
+    let instructor_blog_service: Arc<dyn InstructorBlogService> =
+        Arc::new(InstructorBlogServiceImpl::new(pool.clone()));
+
     Ok(AppState {
         pool,
         redis: redis_arc,
@@ -476,6 +483,7 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         question_service,
         question_library_service,
         instructor_communication_service,
+        instructor_blog_service,
         enrollment_service,
         student_service,
         finance_service,
