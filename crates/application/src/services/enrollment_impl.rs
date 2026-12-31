@@ -15,6 +15,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
+use infrastructure::repositories::{CourseRequirementRepository, EligibilityRuleRepository};
 use std::sync::Arc;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -24,6 +25,8 @@ pub struct EnrollmentServiceImpl {
     pool: PgPool,
     email_service: Option<Arc<dyn crate::ports::EmailService>>,
     sms_service: Option<Arc<dyn crate::ports::SmsService>>,
+    course_requirement_repo: Arc<dyn CourseRequirementRepository>,
+    eligibility_rule_repo: Arc<dyn EligibilityRuleRepository>,
 }
 
 impl EnrollmentServiceImpl {
@@ -32,6 +35,8 @@ impl EnrollmentServiceImpl {
             pool,
             email_service: None,
             sms_service: None,
+            course_requirement_repo: Arc::new(infrastructure::repositories::CourseRequirementRepositoryImpl::new(pool.clone())),
+            eligibility_rule_repo: Arc::new(infrastructure::repositories::EligibilityRuleRepositoryImpl::new(pool.clone())),
         }
     }
 
@@ -44,6 +49,8 @@ impl EnrollmentServiceImpl {
             pool,
             email_service: Some(email_service),
             sms_service: Some(sms_service),
+            course_requirement_repo: Arc::new(infrastructure::repositories::CourseRequirementRepositoryImpl::new(pool.clone())),
+            eligibility_rule_repo: Arc::new(infrastructure::repositories::EligibilityRuleRepositoryImpl::new(pool.clone())),
         }
     }
 
@@ -481,66 +488,242 @@ impl EnrollmentService for EnrollmentServiceImpl {
     // --- Course requirements ---
     async fn create_course_requirement(
         &self,
-        _cmd: CreateCourseRequirementCommand,
+        cmd: CreateCourseRequirementCommand,
     ) -> DomainResult<CourseRequirementResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+        let requirement = infrastructure::repositories::CourseRequirement {
+            id: EntityId::new(),
+            course_id: cmd.course_id,
+            requirement_type: cmd.requirement_type,
+            requirement_value: cmd.requirement_value,
+            is_mandatory: cmd.is_mandatory,
+            description: cmd.description,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+            version: 1,
+        };
+
+        let created = self.course_requirement_repo.create(&requirement).await?;
+        Ok(CourseRequirementResponse {
+            id: created.id,
+            course_id: created.course_id,
+            requirement_type: created.requirement_type,
+            requirement_value: created.requirement_value,
+            is_mandatory: created.is_mandatory,
+            description: created.description,
+            created_at: created.created_at,
+        })
     }
 
-    async fn get_course_requirement(&self, _id: EntityId) -> DomainResult<CourseRequirementResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+    async fn get_course_requirement(&self, id: EntityId) -> DomainResult<CourseRequirementResponse> {
+        let requirement = self.course_requirement_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Course requirement not found".into()))?;
+        
+        Ok(CourseRequirementResponse {
+            id: requirement.id,
+            course_id: requirement.course_id,
+            requirement_type: requirement.requirement_type,
+            requirement_value: requirement.requirement_value,
+            is_mandatory: requirement.is_mandatory,
+            description: requirement.description,
+            created_at: requirement.created_at,
+        })
     }
 
     async fn list_course_requirements(
         &self,
-        _params: CourseRequirementListParams,
+        params: CourseRequirementListParams,
     ) -> DomainResult<PaginatedResult<CourseRequirementResponse>> {
-        Ok(PaginatedResult::new(vec![], 0, Pagination::default()))
+        let pagination = Pagination {
+            page: params.pagination.page,
+            per_page: params.pagination.per_page,
+        };
+
+        let rows = self.course_requirement_repo.list(params).await?;
+        let mapped: Vec<CourseRequirementResponse> = rows.data.into_iter().map(|r| CourseRequirementResponse {
+            id: r.id,
+            course_id: r.course_id,
+            requirement_type: r.requirement_type,
+            requirement_value: r.requirement_value,
+            is_mandatory: r.is_mandatory,
+            description: r.description,
+            created_at: r.created_at,
+        }).collect();
+
+        Ok(PaginatedResult::new(mapped, rows.total, pagination))
     }
 
     async fn update_course_requirement(
         &self,
-        _id: EntityId,
-        _cmd: UpdateCourseRequirementCommand,
+        id: EntityId,
+        cmd: UpdateCourseRequirementCommand,
     ) -> DomainResult<CourseRequirementResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+        let mut requirement = self.course_requirement_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Course requirement not found".into()))?;
+
+        if let Some(req_type) = cmd.requirement_type {
+            requirement.requirement_type = req_type;
+        }
+        if let Some(req_value) = cmd.requirement_value {
+            requirement.requirement_value = req_value;
+        }
+        if let Some(mandatory) = cmd.is_mandatory {
+            requirement.is_mandatory = mandatory;
+        }
+        if let Some(desc) = cmd.description {
+            requirement.description = desc;
+        }
+
+        requirement.updated_at = Utc::now();
+        requirement.version += 1;
+
+        let updated = self.course_requirement_repo.update(&requirement).await?;
+        
+        Ok(CourseRequirementResponse {
+            id: updated.id,
+            course_id: updated.course_id,
+            requirement_type: updated.requirement_type,
+            requirement_value: updated.requirement_value,
+            is_mandatory: updated.is_mandatory,
+            description: updated.description,
+            created_at: updated.created_at,
+        })
     }
 
-    async fn delete_course_requirement(&self, _id: EntityId) -> DomainResult<()> {
-        Err(DomainError::Validation("Not implemented".into()))
+    async fn delete_course_requirement(&self, id: EntityId) -> DomainResult<()> {
+        self.course_requirement_repo.delete(id).await
     }
 
     async fn get_course_requirements_by_course(
         &self,
-        _course_id: EntityId,
+        course_id: EntityId,
     ) -> DomainResult<Vec<CourseRequirementResponse>> {
-        Ok(vec![])
+        let requirements = self.course_requirement_repo.get_course_requirements(course_id).await?;
+        
+        Ok(requirements.into_iter().map(|r| CourseRequirementResponse {
+            id: r.id,
+            course_id: r.course_id,
+            requirement_type: r.requirement_type,
+            requirement_value: r.requirement_value,
+            is_mandatory: r.is_mandatory,
+            description: r.description,
+            created_at: r.created_at,
+        }).collect())
+    }
+
+    async fn delete_eligibility_rule(&self, id: EntityId) -> DomainResult<()> {
+        self.eligibility_rule_repo.delete(id).await
     }
 
     // --- Eligibility rules ---
     async fn create_eligibility_rule(
         &self,
-        _cmd: CreateEligibilityRuleCommand,
+        cmd: CreateEligibilityRuleCommand,
     ) -> DomainResult<EligibilityRuleResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+        let rule = infrastructure::repositories::EligibilityRule {
+            id: EntityId::new(),
+            course_id: cmd.course_id,
+            rule_type: cmd.rule_type,
+            rule_value: cmd.rule_value,
+            is_required: cmd.is_required,
+            description: cmd.description,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+            version: 1,
+        };
+
+        let created = self.eligibility_rule_repo.create(&rule).await?;
+        Ok(EligibilityRuleResponse {
+            id: created.id,
+            course_id: created.course_id,
+            rule_type: created.rule_type,
+            rule_value: created.rule_value,
+            is_required: created.is_required,
+            description: created.description,
+            created_at: created.created_at,
+        })
     }
 
-    async fn get_eligibility_rule(&self, _id: EntityId) -> DomainResult<EligibilityRuleResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+    async fn get_eligibility_rule(&self, id: EntityId) -> DomainResult<EligibilityRuleResponse> {
+        let rule = self.eligibility_rule_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Eligibility rule not found".into()))?;
+        
+        Ok(EligibilityRuleResponse {
+            id: rule.id,
+            course_id: rule.course_id,
+            rule_type: rule.rule_type,
+            rule_value: rule.rule_value,
+            is_required: rule.is_required,
+            description: rule.description,
+            created_at: rule.created_at,
+        })
     }
 
     async fn list_eligibility_rules(
         &self,
-        _params: EligibilityRuleListParams,
+        params: EligibilityRuleListParams,
     ) -> DomainResult<PaginatedResult<EligibilityRuleResponse>> {
-        Ok(PaginatedResult::new(vec![], 0, Pagination::default()))
+        let pagination = Pagination {
+            page: params.pagination.page,
+            per_page: params.pagination.per_page,
+        };
+
+        let rows = self.eligibility_rule_repo.list(params).await?;
+        let mapped: Vec<EligibilityRuleResponse> = rows.data.into_iter().map(|r| EligibilityRuleResponse {
+            id: r.id,
+            course_id: r.course_id,
+            rule_type: r.rule_type,
+            rule_value: r.rule_value,
+            is_required: r.is_required,
+            description: r.description,
+            created_at: r.created_at,
+        }).collect();
+
+        Ok(PaginatedResult::new(mapped, rows.total, pagination))
     }
 
     async fn update_eligibility_rule(
         &self,
-        _id: EntityId,
-        _cmd: UpdateEligibilityRuleCommand,
+        id: EntityId,
+        cmd: UpdateEligibilityRuleCommand,
     ) -> DomainResult<EligibilityRuleResponse> {
-        Err(DomainError::Validation("Not implemented".into()))
+        let mut rule = self.eligibility_rule_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Eligibility rule not found".into()))?;
+
+        if let Some(rule_type) = cmd.rule_type {
+            rule.rule_type = rule_type;
+        }
+        if let Some(rule_value) = cmd.rule_value {
+            rule.rule_value = rule_value;
+        }
+        if let Some(required) = cmd.is_required {
+            rule.is_required = required;
+        }
+        if let Some(desc) = cmd.description {
+            rule.description = desc;
+        }
+
+        rule.updated_at = Utc::now();
+        rule.version += 1;
+
+        let updated = self.eligibility_rule_repo.update(&rule).await?;
+        
+        Ok(EligibilityRuleResponse {
+            id: updated.id,
+            course_id: updated.course_id,
+            rule_type: updated.rule_type,
+            rule_value: updated.rule_value,
+            is_required: updated.is_required,
+            description: updated.description,
+            created_at: updated.created_at,
+        })
     }
 
     async fn delete_eligibility_rule(&self, _id: EntityId) -> DomainResult<()> {

@@ -16,7 +16,7 @@ use application::services::instructor_communication_impl::InstructorCommunicatio
 use application::services::enrollment::EnrollmentService;
 use application::services::student::StudentService;
 use application::services::student_impl::StudentServiceImpl;
-use infrastructure::repositories::{AssignmentRepository, EnrollmentRepository, GradeRepository};
+use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, GradeRepository};
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
 use config::AppConfig;

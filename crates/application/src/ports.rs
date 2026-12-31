@@ -137,6 +137,34 @@ pub trait EnrollmentRepository: Send + Sync {
     ) -> DomainResult<bool>;
 }
 
+/// Course Requirement Repository Port
+#[async_trait]
+pub trait CourseRequirementRepository: Send + Sync {
+    async fn create(&self, requirement: &CourseRequirement) -> DomainResult<CourseRequirement>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<CourseRequirement>>;
+    async fn get_course_requirements(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<CourseRequirement>>;
+    async fn update(&self, requirement: &CourseRequirement) -> DomainResult<CourseRequirement>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: CourseRequirementListParams) -> DomainResult<PaginatedResult<CourseRequirement>>;
+}
+
+/// Eligibility Rule Repository Port
+#[async_trait]
+pub trait EligibilityRuleRepository: Send + Sync {
+    async fn create(&self, rule: &EligibilityRule) -> DomainResult<EligibilityRule>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<EligibilityRule>>;
+    async fn get_course_rules(
+        &self,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<EligibilityRule>>;
+    async fn update(&self, rule: &EligibilityRule) -> DomainResult<EligibilityRule>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: EligibilityRuleListParams) -> DomainResult<PaginatedResult<EligibilityRule>>;
+}
+
 /// Lecturer Repository Port
 #[async_trait]
 pub trait LecturerRepository: Send + Sync {
