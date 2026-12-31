@@ -165,6 +165,65 @@ pub trait EligibilityRuleRepository: Send + Sync {
     async fn list(&self, params: EligibilityRuleListParams) -> DomainResult<PaginatedResult<EligibilityRule>>;
 }
 
+/// Fee Structure Repository Port
+#[async_trait]
+pub trait FeeStructureRepository: Send + Sync {
+    async fn create(&self, fee_structure: &FeeStructure) -> DomainResult<FeeStructure>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<FeeStructure>>;
+    async fn update(&self, fee_structure: &FeeStructure) -> DomainResult<FeeStructure>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn list(&self, params: FeeStructureListParams) -> DomainResult<PaginatedResult<FeeStructure>>;
+}
+
+/// Invoice Repository Port
+#[async_trait]
+pub trait InvoiceRepository: Send + Sync {
+    async fn create(&self, invoice: &Invoice) -> DomainResult<Invoice>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Invoice>>;
+    async fn get_student_invoices(
+        &self,
+        student_account_id: EntityId,
+    ) -> DomainResult<Vec<Invoice>>;
+    async fn update(&self, invoice: &Invoice) -> DomainResult<Invoice>;
+    async fn list(&self, params: InvoiceListParams) -> DomainResult<PaginatedResult<Invoice>>;
+}
+
+/// Payment Repository Port
+#[async_trait]
+pub trait PaymentRepository: Send + Sync {
+    async fn create(&self, payment: &Payment) -> DomainResult<Payment>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Payment>>;
+    async fn get_invoice_payments(
+        &self,
+        invoice_id: EntityId,
+    ) -> DomainResult<Vec<Payment>>;
+    async fn update(&self, payment: &Payment) -> DomainResult<Payment>;
+    async fn list(&self, params: PaymentListParams) -> DomainResult<PaginatedResult<Payment>>;
+}
+
+/// Receipt Repository Port
+#[async_trait]
+pub trait ReceiptRepository: Send + Sync {
+    async fn create(&self, receipt: &Receipt) -> DomainResult<Receipt>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Receipt>>;
+    async fn get_payment_receipt(
+        &self,
+        payment_id: EntityId,
+    ) -> DomainResult<Option<Receipt>>;
+    async fn update(&self, receipt: &Receipt) -> DomainResult<Receipt>;
+    async fn list(&self, params: ReceiptListParams) -> DomainResult<PaginatedResult<Receipt>>;
+}
+
+/// Student Account Repository Port
+#[async_trait]
+pub trait StudentAccountRepository: Send + Sync {
+    async fn create(&self, account: &StudentAccount) -> DomainResult<StudentAccount>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<StudentAccount>>;
+    async fn get_by_student_id(&self, student_id: EntityId) -> DomainResult<Option<StudentAccount>>;
+    async fn update(&self, account: &StudentAccount) -> DomainResult<StudentAccount>;
+    async fn list(&self, params: StudentAccountListParams) -> DomainResult<PaginatedResult<StudentAccount>>;
+}
+
 /// Lecturer Repository Port
 #[async_trait]
 pub trait LecturerRepository: Send + Sync {

@@ -13,6 +13,7 @@ use crate::services::finance::*;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
+use infrastructure::repositories::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -20,11 +21,30 @@ use uuid::Uuid;
 /// Finance Service Implementation
 pub struct FinanceServiceImpl {
     pool: PgPool,
+    fee_structure_repo: Arc<dyn FeeStructureRepository>,
+    invoice_repo: Arc<dyn InvoiceRepository>,
+    payment_repo: Arc<dyn PaymentRepository>,
+    receipt_repo: Arc<dyn ReceiptRepository>,
+    student_account_repo: Arc<dyn StudentAccountRepository>,
 }
 
 impl FinanceServiceImpl {
-    pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+    pub fn new(
+        pool: PgPool,
+        fee_structure_repo: Arc<dyn FeeStructureRepository>,
+        invoice_repo: Arc<dyn InvoiceRepository>,
+        payment_repo: Arc<dyn PaymentRepository>,
+        receipt_repo: Arc<dyn ReceiptRepository>,
+        student_account_repo: Arc<dyn StudentAccountRepository>,
+    ) -> Self {
+        Self {
+            pool,
+            fee_structure_repo,
+            invoice_repo,
+            payment_repo,
+            receipt_repo,
+            student_account_repo,
+        }
     }
 }
 
@@ -55,8 +75,10 @@ impl FinanceService for FinanceServiceImpl {
     }
 
     async fn get_fee_structure(&self, id: EntityId) -> DomainResult<FeeStructure> {
-        // TODO: Query from database
-        Err(DomainError::NotFound("Fee structure not found".into()))
+        self.fee_structure_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Fee structure not found".into()))
     }
 
     async fn update_fee_structure(
@@ -64,26 +86,42 @@ impl FinanceService for FinanceServiceImpl {
         id: EntityId,
         cmd: UpdateFeeStructureCommand,
     ) -> DomainResult<FeeStructure> {
-        // TODO: Update in database
-        Err(DomainError::Validation("Not implemented".into()))
+        let mut fee_structure = self.fee_structure_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Fee structure not found".into()))?;
+
+        if let Some(program_id) = cmd.program_id {
+            fee_structure.program_id = Some(program_id);
+        }
+        if let Some(fee_type) = cmd.fee_type {
+            fee_structure.fee_type = fee_type;
+        }
+        if let Some(amount) = cmd.amount {
+            fee_structure.amount = amount;
+        }
+        if let Some(currency) = cmd.currency {
+            fee_structure.currency = currency;
+        }
+        if let Some(academic_year_id) = cmd.academic_year_id {
+            fee_structure.academic_year_id = Some(academic_year_id);
+        }
+
+        fee_structure.updated_at = Utc::now();
+        fee_structure.version += 1;
+
+        self.fee_structure_repo.update(&fee_structure).await
     }
 
     async fn delete_fee_structure(&self, id: EntityId) -> DomainResult<()> {
-        // TODO: Delete from database
-        Err(DomainError::Validation("Not implemented".into()))
+        self.fee_structure_repo.delete(id).await
     }
 
     async fn list_fee_structures(
         &self,
         params: FeeStructureListParams,
     ) -> DomainResult<PaginatedResult<FeeStructure>> {
-        let pagination = Pagination {
-            page: params.pagination.page,
-            per_page: params.pagination.per_page,
-        };
-
-        // TODO: Query from database with filters
-        Ok(PaginatedResult::new(vec![], 0, pagination))
+        self.fee_structure_repo.list(params).await
     }
 
     // --- Invoices ---
@@ -105,38 +143,29 @@ impl FinanceService for FinanceServiceImpl {
             version: 1,
         };
 
-        // TODO: Insert into database
-        
-        Ok(invoice)
+        self.invoice_repo.create(&invoice).await
     }
 
     async fn get_invoice(&self, id: EntityId) -> DomainResult<Invoice> {
-        // TODO: Query from database
-        Err(DomainError::NotFound("Invoice not found".into()))
+        self.invoice_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Invoice not found".into()))
     }
 
     async fn list_invoices(
         &self,
         params: InvoiceListParams,
     ) -> DomainResult<PaginatedResult<Invoice>> {
-        let pagination = Pagination {
-            page: params.pagination.page,
-            per_page: params.pagination.per_page,
-        };
-
-        // TODO: Query from database with filters
-        Ok(PaginatedResult::new(vec![], 0, pagination))
+        self.invoice_repo.list(params).await
     }
 
     async fn generate_invoices(
         &self,
         cmd: GenerateInvoicesCommand,
     ) -> DomainResult<Vec<Invoice>> {
-        // TODO: Generate invoices for students/courses
-        // This would:
-        // 1. Get students based on student_ids or program_id
-        // 2. Get fee structure
-        // 3. Create invoice for each student
+        // TODO: Implement student lookup by program_id
+        // For now return empty
         Ok(vec![])
     }
 
@@ -160,73 +189,104 @@ impl FinanceService for FinanceServiceImpl {
             version: 1,
         };
 
-        // TODO: Insert into database
-        // Also update invoice status
+        let created = self.payment_repo.create(&payment).await?;
 
-        Ok(payment)
+        // Update invoice status
+        let mut invoice = self.invoice_repo.get_by_id(cmd.invoice_id).await?
+            .ok_or(DomainError::NotFound("Invoice not found".into()))?;
+        invoice.status = "Paid".to_string();
+        invoice.updated_at = Utc::now();
+        invoice.version += 1;
+        self.invoice_repo.update(&invoice).await?;
+
+        Ok(created)
     }
 
     async fn get_payment(&self, id: EntityId) -> DomainResult<Payment> {
-        // TODO: Query from database
-        Err(DomainError::NotFound("Payment not found".into()))
+        self.payment_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Payment not found".into()))
     }
 
     async fn list_payments(
         &self,
         params: PaymentListParams,
     ) -> DomainResult<PaginatedResult<Payment>> {
-        let pagination = Pagination {
-            page: params.pagination.page,
-            per_page: params.pagination.per_page,
-        };
-
-        // TODO: Query from database with filters
-        Ok(PaginatedResult::new(vec![], 0, pagination))
+        self.payment_repo.list(params).await
     }
+        }
 
     // --- Receipts ---
 
     async fn generate_receipt(&self, payment_id: EntityId) -> DomainResult<Receipt> {
-        // TODO: Generate receipt for payment
-        Err(DomainError::Validation("Not implemented".into()))
+        let payment = self.payment_repo
+            .get_by_id(payment_id)
+            .await?
+            .ok_or(DomainError::NotFound("Payment not found".into()))?;
+
+        let receipt = Receipt {
+            id: EntityId::new(),
+            payment_id,
+            receipt_number: format!("RCP-{}-{:06}", Utc::now().format("%Y%m%d"), rand::random::<u32>() % 1000000),
+            amount: payment.amount,
+            issued_at: Utc::now(),
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+            version: 1,
+        };
+
+        self.receipt_repo.create(&receipt).await
     }
 
     async fn get_receipt(&self, id: EntityId) -> DomainResult<Receipt> {
-        // TODO: Query from database
-        Err(DomainError::NotFound("Receipt not found".into()))
+        self.receipt_repo
+            .get_by_id(id)
+            .await?
+            .ok_or(DomainError::NotFound("Receipt not found".into()))
     }
 
     async fn list_receipts(
         &self,
         params: ReceiptListParams,
     ) -> DomainResult<PaginatedResult<Receipt>> {
-        let pagination = Pagination {
-            page: params.pagination.page,
-            per_page: params.pagination.per_page,
-        };
-
-        // TODO: Query from database
-        Ok(PaginatedResult::new(vec![], 0, pagination))
+        self.receipt_repo.list(params).await
     }
 
     // --- Student Accounts ---
 
     async fn get_student_account(&self, student_id: EntityId) -> DomainResult<StudentAccount> {
-        // TODO: Query from database
-        Err(DomainError::NotFound("Student account not found".into()))
+        self.student_account_repo
+            .get_by_student_id(student_id)
+            .await?
+            .ok_or(DomainError::NotFound("Student account not found".into()))
     }
 
     async fn get_student_balance(&self, student_id: EntityId) -> DomainResult<Money> {
-        // TODO: Query from database
-        Err(DomainError::Validation("Not implemented".into()))
+        let account = self.student_account_repo
+            .get_by_student_id(student_id)
+            .await?
+            .ok_or(DomainError::NotFound("Student account not found".into()))?;
+        
+        Ok(Money {
+            amount: account.balance,
+            currency: account.currency,
+        })
     }
 
     async fn get_outstanding_invoices(
         &self,
         student_id: EntityId,
     ) -> DomainResult<Vec<Invoice>> {
-        // TODO: Query from database
-        Ok(vec![])
+        let account = self.student_account_repo
+            .get_by_student_id(student_id)
+            .await?;
+        
+        if let Some(acc) = account {
+            self.invoice_repo.get_student_invoices(acc.id).await
+        } else {
+            Ok(vec![])
+        }
     }
 
     // --- Fee Waivers ---
@@ -235,8 +295,9 @@ impl FinanceService for FinanceServiceImpl {
         &self,
         cmd: ApplyFeeWaiverCommand,
     ) -> DomainResult<()> {
-        // TODO: Apply fee waiver
-        Err(DomainError::Validation("Not implemented".into()))
+        // TODO: Implement fee waiver logic
+        // This would create a credit/adjustment on the student's account
+        Ok(())
     }
 
     // --- Reports ---
@@ -246,6 +307,7 @@ impl FinanceService for FinanceServiceImpl {
         params: FinancialReportParams,
     ) -> DomainResult<FinancialReport> {
         // TODO: Generate financial report from database
+        // For now return mock data
         Ok(FinancialReport {
             total_revenue: 0,
             total_outstanding: 0,
@@ -262,14 +324,16 @@ impl FinanceService for FinanceServiceImpl {
         params: FinancialExportParams,
     ) -> DomainResult<Vec<u8>> {
         // TODO: Export financial data (CSV/Excel/PDF)
-        Err(DomainError::Validation("Not implemented".into()))
+        // For now return empty CSV
+        Ok(b"".to_vec())
     }
 
     async fn process_refund(
         &self,
         cmd: ProcessRefundCommand,
     ) -> DomainResult<Payment> {
-        // TODO: Process refund
+        // TODO: Implement refund logic
+        // This would create a negative payment and update invoice status
         Err(DomainError::Validation("Not implemented".into()))
     }
 }

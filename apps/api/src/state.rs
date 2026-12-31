@@ -16,7 +16,7 @@ use application::services::instructor_communication_impl::InstructorCommunicatio
 use application::services::enrollment::EnrollmentService;
 use application::services::student::StudentService;
 use application::services::student_impl::StudentServiceImpl;
-use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, GradeRepository};
+use infrastructure::repositories::{AssignmentRepository, CourseRequirementRepository, EligibilityRuleRepository, EnrollmentRepository, FeeStructureRepository, GradeRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use application::common::{FeeStructureListParams, InvoiceListParams, PaginatedResult};
 use async_trait::async_trait;
 use config::AppConfig;
@@ -385,8 +385,20 @@ pub async fn build_state(settings: &AppConfig) -> anyhow::Result<AppState> {
         Arc::new(StudentServiceImpl::new(pool.clone(), student_repo, enrollment_repo, grade_repo, assignment_repo));
 
     // Create finance service
+    let fee_structure_repo = Arc::new(repositories::FeeStructureRepositoryImpl::new(pool.clone()));
+    let invoice_repo = Arc::new(repositories::InvoiceRepositoryImpl::new(pool.clone()));
+    let payment_repo = Arc::new(repositories::PaymentRepositoryImpl::new(pool.clone()));
+    let receipt_repo = Arc::new(repositories::ReceiptRepositoryImpl::new(pool.clone()));
+    let student_account_repo = Arc::new(repositories::StudentAccountRepositoryImpl::new(pool.clone()));
     let finance_service: Arc<dyn application::services::finance::FinanceService> =
-        Arc::new(FinanceServiceImpl::new(pool.clone()));
+        Arc::new(FinanceServiceImpl::new(
+            pool.clone(),
+            fee_structure_repo,
+            invoice_repo,
+            payment_repo,
+            receipt_repo,
+            student_account_repo,
+        ));
 
     Ok(AppState {
         pool,
