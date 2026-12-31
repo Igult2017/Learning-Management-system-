@@ -300,3 +300,59 @@ pub async fn list_assignment_discussions(
     // For now return empty - would query from database
     Ok(Json(ApiResponse::success(vec![])))
 }
+
+/// Student assignment list with status filtering
+#[derive(Debug, Deserialize, Default)]
+pub struct StudentAssignmentListParams {
+    pub page: Option<u32>,
+    pub per_page: Option<u32>,
+    pub status: Option<String>,
+    pub course_id: Option<uuid::Uuid>,
+}
+
+/// Student assignment response
+#[derive(Debug, Serialize)]
+pub struct StudentAssignmentResponse {
+    pub id: String,
+    pub course_id: String,
+    pub course_name: String,
+    pub course_code: String,
+    pub title: String,
+    pub description: Option<String>,
+    pub max_score: i32,
+    pub weight: i32,
+    pub due_date: Option<String>,
+    pub late_deadline: Option<String>,
+    pub status: String,
+    pub submitted_at: Option<String>,
+    pub graded_at: Option<String>,
+    pub score: Option<i32>,
+    pub max_score: i32,
+    pub feedback: Option<String>,
+    pub submission_file_url: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// List student's assignments with status filtering
+pub async fn list_student_assignments(
+    State(state): State<crate::state::AppState>,
+    auth_user: AuthUser,
+    ValidatedQuery(params): ValidatedQuery<StudentAssignmentListParams>,
+) -> ApiResult<Json<ApiResponse<PaginatedResult<StudentAssignmentResponse>>>> {
+    if auth_user.role != "Student" {
+        return Err(ApiError::Forbidden("Students only".into()));
+    }
+
+    let pagination = CommonPagination {
+        page: params.page.unwrap_or(1),
+        per_page: params.per_page.unwrap_or(20),
+    };
+
+    // TODO: Implement actual database query with filters
+    Ok(Json(ApiResponse::success(PaginatedResult::new(
+        vec![],
+        0,
+        pagination,
+    ))))
+}

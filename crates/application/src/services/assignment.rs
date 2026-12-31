@@ -59,6 +59,11 @@ pub trait AssignmentService: Send + Sync {
         student_id: EntityId,
         assignment_id: EntityId,
     ) -> DomainResult<AssignmentStatusInfo>;
+    async fn list_student_assignments(
+        &self,
+        student_id: EntityId,
+        params: StudentAssignmentListParams,
+    ) -> DomainResult<PaginatedResult<StudentAssignment>>;
     // Question management
     async fn add_question(&self, cmd: CreateAssignmentQuestionCommand) -> DomainResult<AssignmentQuestion>;
     async fn update_question(&self, question_id: EntityId, cmd: UpdateAssignmentQuestionCommand) -> DomainResult<AssignmentQuestion>;

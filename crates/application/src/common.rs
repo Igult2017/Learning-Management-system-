@@ -58,6 +58,41 @@ pub struct AssignmentListParams {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentAssignmentListParams {
+    pub pagination: Pagination,
+    pub filters: StudentAssignmentFilters,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentAssignmentFilters {
+    pub status: Option<String>,
+    pub course_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StudentAssignment {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub course_name: String,
+    pub course_code: String,
+    pub title: String,
+    pub description: Option<String>,
+    pub max_score: i32,
+    pub weight: i32,
+    pub due_date: Option<String>,
+    pub late_deadline: Option<String>,
+    pub status: String,
+    pub submitted_at: Option<String>,
+    pub graded_at: Option<String>,
+    pub score: Option<i32>,
+    pub max_score: i32,
+    pub feedback: Option<String>,
+    pub submission_file_url: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AttemptFilters {
     pub search: Option<String>,
     pub status: Option<String>,

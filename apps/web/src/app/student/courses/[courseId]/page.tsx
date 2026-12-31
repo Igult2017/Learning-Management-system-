@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { getStudentCourse, listStudentMaterials, listStudentAssignments, StudentCourse, StudentMaterial, StudentAssignment } from '@/lib/api';
 
 interface Course {
   id: string;
@@ -23,61 +25,67 @@ interface Material {
   fileName: string;
   fileType: string;
   fileSize: number;
-  uploadedAt: Date;
+  uploadedAt: string;
 }
 
 interface Assignment {
   id: string;
   title: string;
-  description: string;
-  dueDate: Date;
+  description?: string;
+  dueDate?: string;
   maxScore: number;
-  status: 'not_started' | 'submitted' | 'graded';
+  status: string;
   score?: number;
 }
 
 export default function CoursePage() {
+  const params = useParams();
+  const courseId = params.courseId as string;
   const [course, setCourse] = useState<Course | null>(null);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock data - in production, these come from API
-  const mockCourse: Course = {
-    id: 'course-1',
-    title: 'Introduction to Computer Science',
-    code: 'CS101',
-    instructorName: 'Dr. Sarah Martinez',
-    instructorEmail: 'sarah.martinez@university.edu',
-    studentCount: 45,
-    assignmentCount: 12,
-    discussionCount: 8,
-    description: 'Introduction to computer science fundamentals including programming fundamentals, data structures, and algorithms.',
-    createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
+  useEffect(() => {
+    loadData();
+  }, [courseId]);
+
+  const loadData = async () => {
+    try {
+      const [courseRes, materialsRes, assignmentsRes] = await Promise.all([
+        getStudentCourse(courseId),
+        listStudentMaterials(courseId, 1, 50),
+        listStudentAssignments(courseId, 1, 50),
+      ]);
+      setCourse(courseRes.data);
+      setMaterials(materialsRes.data);
+      setAssignments(assignmentsRes.data);
+    } catch (err: any) {
+      console.error('Failed to load course data:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const mockMaterials: Material[] = [
-    {
-      id: 'mat-1',
-      title: 'Week 1: Introduction to HTML',
-      description: 'Lecture slides covering HTML basics and document structure',
-      fileName: 'week1-html-basics.pdf',
-      fileType: 'application/pdf',
-      fileSize: 2457600,
-      uploadedAt: new Date(Date.now() - 86400000 * 14),
-    },
-    {
-      id: 'mat-2',
-      title: 'Week 2: CSS Fundamentals',
-      description: 'Video lecture covering CSS selectors, box model, and layout',
-      fileName: 'week2-css-fundamentals.mp4',
-      fileType: 'video/mp4',
-      fileSize: 157286400,
-      uploadedAt: new Date(Date.now() - 86400000 * 10),
-    },
-    {
-      id: 'mat-3',
-      title: 'Week 3: JavaScript Basics',
+  if (loading) {
+    return (
+      <div className="course-page">
+        <div className="loading">Loading course...</div>
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="course-page">
+        <div className="empty-state">
+          <p>Course not found.</p>
+          <Link href="/student/courses" className="btn btn-primary">Back to Courses</Link>
+        </div>
+      </div>
+    );
+  }
       description: 'Reading material covering JavaScript variables, functions, and control flow',
       fileName: 'week3-js-basics.pdf',
       fileType: 'application/pdf',
@@ -177,15 +185,15 @@ export default function CoursePage() {
                   <div key={material.id} className="material-card">
                     <div className="material-info">
                       <div className="material-type">
-                        {material.fileType === 'video/mp4' ? '🎥' :
-                         material.fileType === 'application/pdf' ? '📄' :
-                         material.fileType === 'application/zip' ? '📦' : '📄'}
+                        {material.file_type === 'video/mp4' ? '🎥' :
+                         material.file_type === 'application/pdf' ? '📄' :
+                         material.file_type === 'application/zip' ? '📦' : '📄'}
                       </div>
                       <div className="material-details">
                         <h4>{material.title}</h4>
                         <p>{material.description}</p>
                         <span className="file-info">
-                          {material.fileName} • {Math.round(material.file_size / 1024 / 1024)} MB
+                          {material.file_name} • {Math.round(material.file_size / 1024 / 1024)} MB
                         </span>
                       </div>
                       <div className="material-actions">
@@ -212,12 +220,12 @@ export default function CoursePage() {
                       <div className="assignment-info">
                         <h4>{assignment.title}</h4>
                         <p>{assignment.description}</p>
-                        <span className="due-date">Due: {new Date(assignment.dueDate).toLocaleDateString()}</span>
+                        <span className="due-date">Due: {assignment.due_date ? new Date(assignment.due_date).toLocaleDateString() : 'N/A'}</span>
                       </div>
                       <div className="assignment-status">
                         <span className={`status ${assignment.status}`}>{assignment.status}</span>
                         {assignment.score !== undefined && (
-                          <span className="grade">Score: {assignment.score} / {assignment.maxScore}</span>
+                          <span className="grade">Score: {assignment.score} / {assignment.max_score}</span>
                         )}
                       </div>
                     </div>

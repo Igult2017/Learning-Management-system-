@@ -271,3 +271,79 @@ export async function studentSetPassword(
     body: JSON.stringify(data),
   });
 }
+
+/**
+ * Get announcements for a course
+ */
+export interface StudentAnnouncement {
+  id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  content: string;
+  is_published: boolean;
+  published_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function listStudentAnnouncements(
+  courseId?: string,
+  page = 1,
+  perPage = 20,
+): Promise<{ data: StudentAnnouncement[]; total: number }> {
+  const courseParam = courseId ? `&course_id=${courseId}` : "";
+  return apiFetch(`/students/announcements?page=${page}&per_page=${perPage}${courseParam}`);
+}
+
+/**
+ * Get notifications for the current student
+ */
+export interface StudentNotification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  type: string;
+  is_read: boolean;
+  related_entity_type?: string;
+  related_entity_id?: string;
+  created_at: string;
+}
+
+export async function listStudentNotifications(
+  page = 1,
+  perPage = 20,
+): Promise<{ data: StudentNotification[]; total: number }> {
+  return apiFetch(`/students/notifications?page=${page}&per_page=${perPage}`);
+}
+
+export async function markNotificationAsRead(
+  notificationId: string,
+): Promise<void> {
+  await apiFetch(`/students/notifications/${notificationId}/read`, {
+    method: "PUT",
+  });
+}
+
+export async function markAllNotificationsAsRead(): Promise<void> {
+  await apiFetch('/students/notifications/read-all', {
+    method: "PUT",
+  });
+}
+
+export async function getUnreadNotificationCount(): Promise<{ count: number }> {
+  return apiFetch('/students/notifications/unread-count');
+}
+
+/**
+ * Set password after payment
+ */
+export async function studentSetPassword(
+  data: StudentSetPasswordData,
+): Promise<{ data: string }> {
+  return apiFetch("/enrollment-applications/student/password/set", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}

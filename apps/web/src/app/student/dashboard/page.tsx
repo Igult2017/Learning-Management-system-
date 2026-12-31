@@ -2,6 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  listStudentCourses,
+  listStudentGrades,
+  listStudentAssignments,
+  listStudentAnnouncements,
+  listStudentNotifications,
+  markAllNotificationsAsRead,
+  getUnreadNotificationCount,
+  StudentCourse,
+  StudentGrade,
+  StudentAssignment,
+  StudentAnnouncement,
+  StudentNotification,
+} from '@/lib/api';
 
 interface CourseOverview {
   id: string;
@@ -36,48 +50,77 @@ interface GradeItem {
 
 export default function StudentDashboardPage() {
   const [courses, setCourses] = useState<CourseOverview[]>([]);
-  const [deadlines, setDeadlines] = useState<DeadlineItem[]>([]);
-  const [grades, setGrades] = useState<GradeItem[]>([]);
+  const [deadlines, setDeadlines] = useState<StudentAssignment[]>([]);
+  const [grades, setGrades] = useState<StudentGrade[]>([]);
+  const [announcements, setAnnouncements] = useState<StudentAnnouncement[]>([]);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock data - in production, these come from API
-  const mockCourses: CourseOverview[] = [
-    {
-      id: 'course-1',
-      title: 'Introduction to Computer Science',
-      code: 'CS101',
-      instructorName: 'Dr. Sarah Martinez',
-      studentCount: 45,
-      assignmentCount: 12,
-      discussionCount: 8,
-    },
-    {
-      id: 'course-2',
-      title: 'Data Structures and Algorithms',
-      code: 'CS201',
-      instructorName: 'Dr. Sarah Martinez',
-      studentCount: 38,
-      assignmentCount: 10,
-      discussionCount: 6,
-    },
-    {
-      id: 'course-3',
-      title: 'Web Development Fundamentals',
-      code: 'CS301',
-      instructorName: 'Dr. Sarah Martinez',
-      studentCount: 32,
-      assignmentCount: 8,
-      discussionCount: 5,
-    },
-  ];
+  useEffect(() => {
+    loadData();
+  }, []);
 
-  const mockDeadlines: DeadlineItem[] = [
-    {
-      id: 'd-1',
-      title: 'Weekly Assignment #1: Introduction to HTML',
-      courseName: 'Introduction to Computer Science',
-      courseCode: 'CS101',
-      type: 'Assignment',
+  const loadData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [coursesRes, assignmentsRes, gradesRes, announcementsRes, notificationsRes, unreadCountRes] = await Promise.all([
+        listStudentCourses(1, 20),
+        listStudentAssignments(undefined, 1, 20),
+        listStudentGrades(1, 20),
+        listStudentAnnouncements(undefined, 1, 5),
+        listStudentNotifications(1, 5),
+        getUnreadNotificationCount(),
+      ]);
+      setCourses(coursesRes.data.map(c => ({
+        id: c.id,
+        title: c.title,
+        code: c.code,
+        instructorName: c.instructorName,
+        studentCount: c.studentCount,
+        assignmentCount: c.assignmentCount,
+        discussionCount: c.discussionCount,
+      }));
+      setDeadlines(assignmentsRes.data);
+      setGrades(gradesRes.data);
+      setAnnouncements(announcementsRes.data);
+      setNotifications(notificationsRes.data);
+      setUnreadCount(unreadCountRes.count);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    const colors: Record<string, string> = {
+      pending: 'badge-warning',
+      submitted: 'badge-info',
+      graded: 'badge-success',
+      overdue: 'badge-error',
+      draft: 'badge-secondary',
+      published: 'badge-success',
+      closed: 'badge-default',
+    };
+    return (
+      <span className={`status-badge ${colors[status?.toLowerCase()] || "badge-default"}`}>
+        {status}
+      </span>
+    );
+  };
+
+  const getGradeColor = (grade: string): string => {
+    switch (grade.charAt(0)) {
+      case 'A': return 'grade-a';
+      case 'B': return 'grade-b';
+      case 'C': return 'grade-c';
+      case 'D': return 'grade-d';
+      default: return 'grade-f';
+    }
+  };
       dueDate: new Date(Date.now() + 86400000 * 2).toISOString(),
       status: 'submitted',
     },
@@ -150,18 +193,8 @@ export default function StudentDashboardPage() {
     setLoading(false);
   }, []);
 
-  const upcomingDeadlines = deadlines.filter(d => new Date(d.dueDate) > new Date()).slice(0, 5);
-  const overdueDeadlines = deadlines.filter(d => new Date(d.dueDate) < new Date() && d.status !== 'graded');
-
-  const getGradeColor = (grade: string): string => {
-    switch (grade.charAt(0)) {
-      case 'A': return 'grade-a';
-      case 'B': return 'grade-b';
-      case 'C': return 'grade-c';
-      case 'D': return 'grade-d';
-      default: return 'grade-f';
-    }
-  };
+  const upcomingDeadlines = deadlines.filter(d => d.dueDate && new Date(d.dueDate) > new Date()).slice(0, 5);
+  const overdueDeadlines = deadlines.filter(d => d.dueDate && new Date(d.dueDate) < new Date() && d.status !== 'graded');
 
   return (
     <div className="student-dashboard">
@@ -284,6 +317,81 @@ export default function StudentDashboardPage() {
           </div>
         </section>
 
+        {/* Announcements */}
+        <section className="announcements-section">
+          <div className="section-header">
+            <h2>Announcements</h2>
+            <Link href="/student/announcements" className="view-all">View All</Link>
+          </div>
+
+          <div className="announcements-list">
+            {announcements.length === 0 ? (
+              <div className="empty-state">
+                <p>No announcements.</p>
+              </div>
+            ) : (
+              announcements.map((announcement) => (
+                <div key={announcement.id} className="announcement-card">
+                  <div className="announcement-header">
+                    <h3>{announcement.title}</h3>
+                    <span className="course-tag">{announcement.course_name}</span>
+                  </div>
+                  <p className="announcement-content">{announcement.content}</p>
+                  <div className="announcement-meta">
+                    <span className="announcement-date">
+                      {announcement.published_at ? new Date(announcement.published_at).toLocaleDateString() : 'Draft'}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* Notifications */}
+        <section className="notifications-section">
+          <div className="section-header">
+            <h2>Notifications</h2>
+            <div className="notification-actions">
+              {unreadCount > 0 && (
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={async () => {
+                    await markAllNotificationsAsRead();
+                    setNotifications(n => n.map(n => ({ ...n, is_read: true })));
+                    setUnreadCount(0);
+                  }}
+                >
+                  Mark All Read ({unreadCount})
+                </button>
+              )}
+              <Link href="/student/notifications" className="view-all">View All</Link>
+            </div>
+          </div>
+
+          <div className="notifications-list">
+            {notifications.length === 0 ? (
+              <div className="empty-state">
+                <p>No notifications.</p>
+              </div>
+            ) : (
+              notifications.map((notification) => (
+                <div key={notification.id} className={`notification-card ${!notification.is_read ? 'unread' : ''}`}>
+                  <div className="notification-header">
+                    <h4>{notification.title}</h4>
+                    {notification.type && <span className="notification-type">{notification.type}</span>}
+                  </div>
+                  <p className="notification-message">{notification.message}</p>
+                  <div className="notification-meta">
+                    <span className="notification-time">{new Date(notification.created_at).toLocaleDateString()}</span>
+                    {!notification.is_read && <span className="unread-indicator">●</span>}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
         {/* Grades Overview */}
         <section className="grades-section">
           <div className="section-header">
@@ -300,11 +408,11 @@ export default function StudentDashboardPage() {
                 <div key={g.id} className="grade-card">
                   <div className="grade-info">
                     <h3>{g.courseName}</h3>
-                    <p>{g.assignmentTitle}</p>
+                    <p>{g.assignmentTitle || g.examinationTitle || g.quizTitle || 'Assignment'}</p>
                     <p>{g.courseCode}</p>
                   </div>
                   <div className="grade-detail">
-                    <span className={`grade-badge ${getGradeColor(g.grade)}`}>{g.grade}</span>
+                    <span className={`grade-badge ${getGradeColor(g.letterGrade)}`}>{g.letterGrade}</span>
                     <span>{g.score} / {g.maxScore}</span>
                   </div>
                 </div>

@@ -90,6 +90,8 @@ export type {
   StudentApplicationStatus,
   StudentPaymentVerifyData,
   StudentSetPasswordData,
+  StudentAnnouncement,
+  StudentNotification,
 } from "./student";
 export {
   listStudentCourses,
@@ -105,6 +107,11 @@ export {
   getStudentApplicationStatus,
   studentVerifyPayment,
   studentSetPassword,
+  listStudentAnnouncements,
+  listStudentNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  getUnreadNotificationCount,
 } from "./student";
 
 // Bank (Question Bank)

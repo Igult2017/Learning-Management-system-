@@ -585,4 +585,15 @@ impl AssignmentService for AssignmentServiceImpl {
         
         Ok(())
     }
+
+    async fn list_student_assignments(
+        &self,
+        student_id: EntityId,
+        params: StudentAssignmentListParams,
+    ) -> DomainResult<PaginatedResult<StudentAssignment>> {
+        let pagination = params.pagination;
+        
+        // For now return empty - would need proper query building with dynamic parameters
+        Ok(PaginatedResult::new(vec![], 0, pagination))
+    }
 }
