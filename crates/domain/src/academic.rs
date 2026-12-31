@@ -548,3 +548,150 @@ impl VersionedEntity for CourseRequirement {
         self.updated_at = Utc::now();
     }
 }
+
+/// CourseTemplate entity - allows instructors to create course templates with weekly structures
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseTemplate {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub name: String,
+    pub description: Option<String>,
+    pub total_weeks: u8,
+    pub is_active: bool,
+    pub created_by: EntityId,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseTemplate {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseTemplate {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// CourseWeek entity - represents a week in a course template
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseWeek {
+    pub id: EntityId,
+    pub template_id: EntityId,
+    pub week_number: u8,
+    pub title: String,
+    pub description: Option<String>,
+    pub learning_objectives: Option<String>,
+    pub auto_open_date: Option<DateTime<Utc>>,
+    pub auto_close_date: Option<DateTime<Utc>>,
+    pub is_published: bool,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseWeek {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseWeek {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// CourseWeekAssignment entity - links assignments to specific weeks
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseWeekAssignment {
+    pub id: EntityId,
+    pub week_id: EntityId,
+    pub assignment_id: EntityId,
+    pub is_required: bool,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseWeekAssignment {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseWeekAssignment {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
+
+/// CourseWeekDiscussion entity - links discussions to specific weeks
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseWeekDiscussion {
+    pub id: EntityId,
+    pub week_id: EntityId,
+    pub discussion_thread_id: EntityId,
+    pub is_required: bool,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+impl Entity for CourseWeekDiscussion {
+    fn id(&self) -> EntityId {
+        self.id
+    }
+    fn created_at(&self) -> DateTime<Utc> {
+        self.created_at
+    }
+    fn updated_at(&self) -> DateTime<Utc> {
+        self.updated_at
+    }
+}
+
+impl VersionedEntity for CourseWeekDiscussion {
+    fn version(&self) -> i64 {
+        self.version
+    }
+    fn increment_version(&mut self) {
+        self.version += 1;
+        self.updated_at = Utc::now();
+    }
+}
