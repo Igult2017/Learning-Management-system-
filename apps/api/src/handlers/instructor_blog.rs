@@ -7,6 +7,7 @@ use api_common::{
     responses::ApiResponse,
 };
 use application::common::{Pagination as CommonPagination, PaginatedResult};
+use application::services::instructor_blog::{InstructorBlogService, InstructorBlogCreate, InstructorBlogUpdate, InstructorBlogListParams, InstructorBlogPost as ServiceInstructorBlogPost};
 use axum::{extract::State, http::StatusCode, response::Json};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -27,31 +28,22 @@ pub struct InstructorBlogPost {
     pub updated_at: String,
 }
 
-#[derive(Debug, Deserialize)]
-pub struct InstructorBlogCreate {
-    pub title: String,
-    pub slug: String,
-    pub content: String,
-    pub excerpt: Option<String>,
-    pub featured_image: Option<String>,
-    pub status: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct InstructorBlogUpdate {
-    pub title: Option<String>,
-    pub slug: Option<String>,
-    pub content: Option<String>,
-    pub excerpt: Option<String>,
-    pub featured_image: Option<String>,
-    pub status: Option<String>,
-}
-
-#[derive(Debug, Deserialize, Default)]
-pub struct InstructorBlogListParams {
-    pub page: Option<u32>,
-    pub per_page: Option<u32>,
-    pub status: Option<String>,
+impl From<ServiceInstructorBlogPost> for InstructorBlogPost {
+    fn from(post: ServiceInstructorBlogPost) -> Self {
+        Self {
+            id: post.id.to_string(),
+            author_id: post.author_id.to_string(),
+            title: post.title,
+            slug: post.slug,
+            content: post.content,
+            excerpt: post.excerpt,
+            featured_image: post.featured_image,
+            status: post.status,
+            published_at: post.published_at,
+            created_at: post.created_at,
+            updated_at: post.updated_at,
+        }
+    }
 }
 
 /// List instructor's blog posts
@@ -69,12 +61,23 @@ pub async fn list_blogs(
         per_page: params.per_page.unwrap_or(20),
     };
 
-    // Stub implementation
-    Ok(Json(ApiResponse::success(PaginatedResult::new(
-        vec![],
-        0,
-        pagination,
-    ))))
+    let instructor_blog_params = InstructorBlogListParams {
+        page: Some(pagination.page),
+        per_page: Some(pagination.per_page),
+        status: params.status,
+    };
+
+    let result = state.instructor_blog_service
+        .list_blogs(auth_user.id, instructor_blog_params)
+        .await?;
+
+    let mapped = PaginatedResult {
+        data: result.data.into_iter().map(Into::into).collect(),
+        total: result.total,
+        pagination: result.pagination,
+    };
+
+    Ok(Json(ApiResponse::success(mapped)))
 }
 
 /// Create instructor blog post
@@ -87,19 +90,19 @@ pub async fn create_blog(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let blog = InstructorBlogPost {
-        id: uuid::Uuid::new_v4().to_string(),
-        author_id: auth_user.id.to_string(),
+    let service_cmd = application::services::instructor_blog::InstructorBlogCreate {
         title: cmd.title,
         slug: cmd.slug,
         content: cmd.content,
         excerpt: cmd.excerpt,
         featured_image: cmd.featured_image,
-        status: cmd.status.unwrap_or("Draft".to_string()),
-        published_at: None,
-        created_at: chrono::Utc::now().to_rfc3339(),
-        updated_at: chrono::Utc::now().to_rfc3339(),
+        status: cmd.status,
     };
+
+    let blog = state.instructor_blog_service
+        .create_blog(auth_user.id, service_cmd)
+        .await?
+        .into();
 
     Ok((
         StatusCode::CREATED,
@@ -118,20 +121,19 @@ pub async fn update_blog(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    // Stub implementation
-    let blog = InstructorBlogPost {
-        id: blog_id.to_string(),
-        author_id: auth_user.id.to_string(),
-        title: cmd.title.unwrap_or_default(),
-        slug: cmd.slug.unwrap_or_default(),
-        content: cmd.content.unwrap_or_default(),
+    let service_cmd = application::services::instructor_blog::InstructorBlogUpdate {
+        title: cmd.title,
+        slug: cmd.slug,
+        content: cmd.content,
         excerpt: cmd.excerpt,
         featured_image: cmd.featured_image,
-        status: cmd.status.unwrap_or("Draft".to_string()),
-        published_at: None,
-        created_at: chrono::Utc::now().to_rfc3339(),
-        updated_at: chrono::Utc::now().to_rfc3339(),
+        status: cmd.status,
     };
+
+    let blog = state.instructor_blog_service
+        .update_blog(blog_id.into(), service_cmd)
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(blog)))
 }
@@ -146,6 +148,10 @@ pub async fn delete_blog(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
+    state.instructor_blog_service
+        .delete_blog(blog_id.into())
+        .await?;
+
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -159,19 +165,10 @@ pub async fn publish_blog(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let blog = InstructorBlogPost {
-        id: blog_id.to_string(),
-        author_id: auth_user.id.to_string(),
-        title: "Sample".to_string(),
-        slug: "sample".to_string(),
-        content: "Content".to_string(),
-        excerpt: None,
-        featured_image: None,
-        status: "Published".to_string(),
-        published_at: Some(chrono::Utc::now().to_rfc3339()),
-        created_at: chrono::Utc::now().to_rfc3339(),
-        updated_at: chrono::Utc::now().to_rfc3339(),
-    };
+    let blog = state.instructor_blog_service
+        .publish_blog(blog_id.into())
+        .await?
+        .into();
 
     Ok(Json(ApiResponse::success(blog)))
 }
@@ -186,11 +183,13 @@ pub async fn archive_blog(
         return Err(ApiError::Forbidden("Insufficient permissions".into()));
     }
 
-    let blog = InstructorBlogPost {
-        id: blog_id.to_string(),
-        author_id: auth_user.id.to_string(),
-        title: "Sample".to_string(),
-        slug: "sample".to_string(),
+    let blog = state.instructor_blog_service
+        .archive_blog(blog_id.into())
+        .await?
+        .into();
+
+    Ok(Json(ApiResponse::success(blog)))
+}
         content: "Content".to_string(),
         excerpt: None,
         featured_image: None,
