@@ -31,7 +31,7 @@ strum = { version = "0.26" }
 chrono = { version = "0.4", features = ["serde"] }
 argon2 = { version = "0.5", features = ["password-hash"] }
 password-hash = "0.6"
-rand = { version = "0.8", features = ["std"] }
+rand = { version = "0.10", features = ["std"] }
 secrecy = "0.8"
 zeroize = "1.6"
 jsonwebtoken = { version = "9.2" }
