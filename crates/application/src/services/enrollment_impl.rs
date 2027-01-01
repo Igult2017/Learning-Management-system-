@@ -721,11 +721,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
             description: updated.description,
             created_at: updated.created_at,
         })
-    }
-
-    async fn delete_eligibility_rule(&self, id: EntityId) -> DomainResult<()> {
-        self.eligibility_rule_repo.delete(id).await
-    }
+        }
 
     async fn get_eligibility_rules_by_course(
         &self,
