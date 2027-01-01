@@ -1,5 +1,6 @@
 //! Payment Repository Implementation
 
+use application::ports::PaymentRepository;
 use application::common::{
     Payment, PaymentFilters, PaymentListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,19 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Payment Repository Trait
-#[async_trait]
-pub trait PaymentRepository: Send + Sync {
-    async fn create(&self, payment: &Payment) -> DomainResult<Payment>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Payment>>;
-    async fn get_invoice_payments(
-        &self,
-        invoice_id: EntityId,
-    ) -> DomainResult<Vec<Payment>>;
-    async fn update(&self, payment: &Payment) -> DomainResult<Payment>;
-    async fn list(&self, params: PaymentListParams) -> DomainResult<PaginatedResult<Payment>>;
-}
 
 /// Payment Repository Implementation
 pub struct PaymentRepositoryImpl {

@@ -1,5 +1,6 @@
 //! Course Requirement Repository Implementation
 
+use application::ports::CourseRequirementRepository;
 use application::common::{
     CourseRequirement, CourseRequirementFilters, CourseRequirementListParams, EntityId,
     PaginatedResult, Pagination,
@@ -9,20 +10,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Course Requirement Repository Trait
-#[async_trait]
-pub trait CourseRequirementRepository: Send + Sync {
-    async fn create(&self, requirement: &CourseRequirement) -> DomainResult<CourseRequirement>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<CourseRequirement>>;
-    async fn get_course_requirements(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<CourseRequirement>>;
-    async fn update(&self, requirement: &CourseRequirement) -> DomainResult<CourseRequirement>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: CourseRequirementListParams) -> DomainResult<PaginatedResult<CourseRequirement>>;
-}
 
 /// Course Requirement Repository Implementation
 pub struct CourseRequirementRepositoryImpl {

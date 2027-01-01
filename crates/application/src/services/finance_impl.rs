@@ -13,7 +13,7 @@ use crate::services::finance::*;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
-use infrastructure::repositories::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
+use application::ports::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use rand::Rng;
 use sqlx::PgPool;
 use std::sync::Arc;

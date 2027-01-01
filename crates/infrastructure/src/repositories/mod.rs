@@ -1,7 +1,5 @@
 //! Repository implementations
 
-use application::ports::StudentAccountRepository;
-
 pub mod assignment;
 pub mod assignment_question;
 pub mod blog;
@@ -21,25 +19,28 @@ pub mod student;
 pub mod student_account;
 pub mod stubs;
 pub mod user;
+pub mod worker;
 
-pub use assignment::*;
-pub use assignment_question::*;
-pub use blog::*;
-pub use certificate::*;
-pub use course::*;
-pub use course_requirement::*;
-pub use discussion::*;
-pub use eligibility_rule::*;
-pub use enrollment::*;
-pub use examination::*;
-pub use grade::*;
-pub use invoice::*;
-pub use lecturer::*;
-pub use payment::*;
-pub use receipt::*;
-pub use student::*;
-pub use student_account::*;
+// Re-export implementations only (traits are defined in application::ports)
+pub use assignment::AssignmentRepositoryImpl;
+pub use assignment_question::AssignmentQuestionRepositoryImpl;
+pub use blog::BlogRepositoryImpl;
+pub use certificate::CertificateRepositoryImpl;
+pub use course::CourseRepositoryImpl;
+pub use course_requirement::CourseRequirementRepositoryImpl;
+pub use discussion::DiscussionRepositoryImpl;
+pub use eligibility_rule::EligibilityRuleRepositoryImpl;
+pub use enrollment::EnrollmentRepositoryImpl;
+pub use examination::ExaminationRepositoryImpl;
+pub use grade::GradeRepositoryImpl;
+pub use invoice::InvoiceRepositoryImpl;
+pub use lecturer::LecturerRepositoryImpl;
+pub use payment::PaymentRepositoryImpl;
+pub use receipt::ReceiptRepositoryImpl;
+pub use student::StudentRepositoryImpl;
+pub use student_account::StudentAccountRepositoryImpl;
 pub use stubs::*;
-pub use user::*;
+pub use user::UserRepositoryImpl;
+pub use worker::WorkerRepositoryImpl;
 
 

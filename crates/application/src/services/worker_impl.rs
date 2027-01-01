@@ -9,7 +9,7 @@ use crate::services::worker::*;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
-use infrastructure::repositories::WorkerRepository;
+use application::ports::WorkerRepository;
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;

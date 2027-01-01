@@ -1,5 +1,6 @@
 //! Fee Structure Repository Implementation
 
+use application::ports::FeeStructureRepository;
 use application::common::{
     FeeStructure, FeeStructureFilters, FeeStructureListParams, EntityId,
     PaginatedResult, Pagination,
@@ -9,16 +10,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Fee Structure Repository Trait
-#[async_trait]
-pub trait FeeStructureRepository: Send + Sync {
-    async fn create(&self, fee_structure: &FeeStructure) -> DomainResult<FeeStructure>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<FeeStructure>>;
-    async fn update(&self, fee_structure: &FeeStructure) -> DomainResult<FeeStructure>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: FeeStructureListParams) -> DomainResult<PaginatedResult<FeeStructure>>;
-}
 
 /// Fee Structure Repository Implementation
 pub struct FeeStructureRepositoryImpl {

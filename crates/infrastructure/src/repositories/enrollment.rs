@@ -1,5 +1,6 @@
 //! Enrollment Repository Implementation
 
+use application::ports::EnrollmentRepository;
 use application::common::{
     CourseEnrollment, EnrollmentFilters, EnrollmentListParams, EnrollmentStatus, EntityId,
     PaginatedResult, Pagination,
@@ -9,36 +10,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Enrollment Repository Trait
-#[async_trait]
-pub trait EnrollmentRepository: Send + Sync {
-    async fn create(&self, enrollment: &CourseEnrollment) -> DomainResult<CourseEnrollment>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<CourseEnrollment>>;
-    async fn get_student_enrollments(
-        &self,
-        student_id: EntityId,
-        semester_id: Option<EntityId>,
-    ) -> DomainResult<Vec<CourseEnrollment>>;
-    async fn get_course_enrollments(
-        &self,
-        course_id: EntityId,
-        semester_id: EntityId,
-    ) -> DomainResult<Vec<CourseEnrollment>>;
-    async fn update_status(
-        &self,
-        enrollment_id: EntityId,
-        status: EnrollmentStatus,
-    ) -> DomainResult<CourseEnrollment>;
-    async fn count_student_enrollments(&self, student_id: EntityId) -> DomainResult<u32>;
-    async fn count_course_enrollments(&self, course_id: EntityId, semester_id: EntityId) -> DomainResult<u32>;
-    async fn check_enrollment_exists(
-        &self,
-        student_id: EntityId,
-        course_id: EntityId,
-        semester_id: EntityId,
-    ) -> DomainResult<bool>;
-}
 
 /// Enrollment Repository Implementation
 pub struct EnrollmentRepositoryImpl {

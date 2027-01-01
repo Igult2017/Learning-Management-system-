@@ -1,5 +1,6 @@
 //! Student Account Repository Implementation
 
+use application::ports::StudentAccountRepository;
 use application::common::{
     StudentAccount, StudentAccountFilters, StudentAccountListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,16 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Student Account Repository Trait
-#[async_trait]
-pub trait StudentAccountRepository: Send + Sync {
-    async fn create(&self, account: &StudentAccount) -> DomainResult<StudentAccount>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<StudentAccount>>;
-    async fn get_by_student_id(&self, student_id: EntityId) -> DomainResult<Option<StudentAccount>>;
-    async fn update(&self, account: &StudentAccount) -> DomainResult<StudentAccount>;
-    async fn list(&self, params: StudentAccountListParams) -> DomainResult<PaginatedResult<StudentAccount>>;
-}
 
 /// Student Account Repository Implementation
 pub struct StudentAccountRepositoryImpl {

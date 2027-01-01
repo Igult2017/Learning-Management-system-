@@ -1,5 +1,6 @@
 //! Invoice Repository Implementation
 
+use application::ports::InvoiceRepository;
 use application::common::{
     Invoice, InvoiceFilters, InvoiceListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,19 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Invoice Repository Trait
-#[async_trait]
-pub trait InvoiceRepository: Send + Sync {
-    async fn create(&self, invoice: &Invoice) -> DomainResult<Invoice>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Invoice>>;
-    async fn get_student_invoices(
-        &self,
-        student_account_id: EntityId,
-    ) -> DomainResult<Vec<Invoice>>;
-    async fn update(&self, invoice: &Invoice) -> DomainResult<Invoice>;
-    async fn list(&self, params: InvoiceListParams) -> DomainResult<PaginatedResult<Invoice>>;
-}
 
 /// Invoice Repository Implementation
 pub struct InvoiceRepositoryImpl {

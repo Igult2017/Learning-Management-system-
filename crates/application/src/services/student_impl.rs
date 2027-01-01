@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::entities::Student as DomainStudent;
 use domain::value_objects::EntityId as DomainEntityId;
-use infrastructure::repositories::{AssignmentRepository, EnrollmentRepository, GradeRepository, StudentRepository};
+use application::ports::{AssignmentRepository, EnrollmentRepository, GradeRepository, StudentRepository};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;

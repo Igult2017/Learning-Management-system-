@@ -1,5 +1,6 @@
 //! Grade Repository Implementation
 
+use application::ports::GradeRepository;
 use application::common::{
     Grade, GradeFilters, GradeListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,24 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Grade Repository Trait
-#[async_trait]
-pub trait GradeRepository: Send + Sync {
-    async fn create(&self, grade: &Grade) -> DomainResult<Grade>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Grade>>;
-    async fn get_student_grades(
-        &self,
-        student_id: EntityId,
-        course_id: Option<EntityId>,
-    ) -> DomainResult<Vec<Grade>>;
-    async fn get_assignment_grades(
-        &self,
-        assignment_id: EntityId,
-    ) -> DomainResult<Vec<Grade>>;
-    async fn update(&self, grade: &Grade) -> DomainResult<Grade>;
-    async fn list(&self, params: GradeListParams) -> DomainResult<PaginatedResult<Grade>>;
-}
 
 /// Grade Repository Implementation
 pub struct GradeRepositoryImpl {

@@ -1,5 +1,6 @@
 //! Eligibility Rule Repository Implementation
 
+use application::ports::EligibilityRuleRepository;
 use application::common::{
     EligibilityRule, EligibilityRuleFilters, EligibilityRuleListParams, EntityId,
     PaginatedResult, Pagination,
@@ -9,20 +10,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Eligibility Rule Repository Trait
-#[async_trait]
-pub trait EligibilityRuleRepository: Send + Sync {
-    async fn create(&self, rule: &EligibilityRule) -> DomainResult<EligibilityRule>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<EligibilityRule>>;
-    async fn get_course_rules(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<EligibilityRule>>;
-    async fn update(&self, rule: &EligibilityRule) -> DomainResult<EligibilityRule>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: EligibilityRuleListParams) -> DomainResult<PaginatedResult<EligibilityRule>>;
-}
 
 /// Eligibility Rule Repository Implementation
 pub struct EligibilityRuleRepositoryImpl {

@@ -17,7 +17,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
-use infrastructure::repositories::{AssignmentQuestionRepository, AssignmentRepository, AssignmentAttachmentRepository, AssignmentSubmissionRepository, CourseRepository, EnrollmentRepository, StudentRepository};
+use application::ports::{AssignmentQuestionRepository, AssignmentRepository, AssignmentAttachmentRepository, AssignmentSubmissionRepository, CourseRepository, EnrollmentRepository, StudentRepository};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;

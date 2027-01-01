@@ -1,5 +1,6 @@
 //! Receipt Repository Implementation
 
+use application::ports::ReceiptRepository;
 use application::common::{
     Receipt, ReceiptFilters, ReceiptListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,19 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Receipt Repository Trait
-#[async_trait]
-pub trait ReceiptRepository: Send + Sync {
-    async fn create(&self, receipt: &Receipt) -> DomainResult<Receipt>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Receipt>>;
-    async fn get_payment_receipt(
-        &self,
-        payment_id: EntityId,
-    ) -> DomainResult<Option<Receipt>>;
-    async fn update(&self, receipt: &Receipt) -> DomainResult<Receipt>;
-    async fn list(&self, params: ReceiptListParams) -> DomainResult<PaginatedResult<Receipt>>;
-}
 
 /// Receipt Repository Implementation
 pub struct ReceiptRepositoryImpl {
