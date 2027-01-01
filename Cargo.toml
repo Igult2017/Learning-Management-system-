@@ -27,7 +27,7 @@ validator = { version = "0.17", features = ["derive"] }
 async-trait = "0.1"
 uuid = { version = "1.8", features = ["v4", "serde"] }
 strum_macros = { version = "0.26" }
-strum = { version = "0.26" }
+strum = { version = "0.28" }
 chrono = { version = "0.4", features = ["serde"] }
 argon2 = { version = "0.5", features = ["password-hash"] }
 password-hash = "0.6"
