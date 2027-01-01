@@ -23,8 +23,8 @@ impl InstructorBlogServiceImpl {
 
     fn map_blog_post(&self, row: sqlx::postgres::PgRow) -> InstructorBlogPost {
         InstructorBlogPost {
-            id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            author_id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("author_id").into_bytes())),
+            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
+            author_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("author_id").into_bytes())),
             title: row.get("title"),
             slug: row.get("slug"),
             content: row.get("content"),
@@ -166,7 +166,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         .map_err(|e| DomainError::Database(e.to_string()))?;
 
         Ok(InstructorBlogPost {
-            id: EntityId::from(Ulid::from_bytes(id.into_bytes())),
+            id: EntityId::from(Uuid::from_bytes(id.into_bytes())),
             author_id: instructor_id,
             title: cmd.title,
             slug: cmd.slug,

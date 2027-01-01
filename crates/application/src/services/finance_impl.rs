@@ -14,6 +14,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use infrastructure::repositories::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
+use rand::Rng;
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -128,7 +129,7 @@ impl FinanceService for FinanceServiceImpl {
 
     async fn create_invoice(
         &self,
-        cmd: CreateInvoiceCommand,
+        cmd: GenerateInvoicesCommand,
     ) -> DomainResult<Invoice> {
         let invoice = Invoice {
             id: EntityId::new(),
@@ -215,10 +216,8 @@ impl FinanceService for FinanceServiceImpl {
     ) -> DomainResult<PaginatedResult<Payment>> {
         self.payment_repo.list(params).await
     }
-        }
 
     // --- Receipts ---
-
     async fn generate_receipt(&self, payment_id: EntityId) -> DomainResult<Receipt> {
         let payment = self.payment_repo
             .get_by_id(payment_id)
@@ -228,7 +227,7 @@ impl FinanceService for FinanceServiceImpl {
         let receipt = Receipt {
             id: EntityId::new(),
             payment_id,
-            receipt_number: format!("RCP-{}-{:06}", Utc::now().format("%Y%m%d"), rand::random::<u32>() % 1000000),
+            receipt_number: format!("RCP-{}-{:06}", Utc::now().format("%Y%m%d"), rand::thread_rng().gen::<u32>() % 1000000),
             amount: payment.amount,
             issued_at: Utc::now(),
             created_at: Utc::now(),

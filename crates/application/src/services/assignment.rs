@@ -3,6 +3,7 @@
 use crate::common::{
     AssignmentFilters, AssignmentListParams, DeadlineExtension, EntityId, PaginatedResult,
     Pagination, Percentage, Sort, SubmissionFilters, SubmissionListParams,
+    StudentAssignment, StudentAssignmentListParams,
 };
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};

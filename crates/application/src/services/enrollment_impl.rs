@@ -129,7 +129,6 @@ pub struct CourseEnrollmentInfo {
 
         Ok(enrollment)
     }
-}
 
 #[async_trait]
 impl EnrollmentService for EnrollmentServiceImpl {
@@ -168,9 +167,6 @@ impl EnrollmentService for EnrollmentServiceImpl {
         semester_id: EntityId,
     ) -> DomainResult<Vec<CourseEnrollment>> {
         self.enrollment_repo.get_course_enrollments(course_id, semester_id).await
-    }
-        // TODO: Query from database
-        Ok(vec![])
     }
 
     async fn update_enrollment_status(
@@ -801,7 +797,6 @@ impl EnrollmentService for EnrollmentServiceImpl {
         
         Ok(true)
     }
-}
 }
 
 /// Admin manual enrollment command

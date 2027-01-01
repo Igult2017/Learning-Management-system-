@@ -10,6 +10,7 @@ use crate::common::{
     UpdateAssignmentQuestionCommand, UpdateAssignmentCommand,
     AssignmentDetails, AssignmentQuestion, AssignmentSubmission,
     EnrollmentStatus, CourseEnrollmentInfo,
+    StudentAssignment, StudentAssignmentListParams,
 };
 use crate::services::assignment::*;
 use async_trait::async_trait;
@@ -58,8 +59,8 @@ impl AssignmentServiceImpl {
 
     fn map_assignment(&self, row: sqlx::postgres::PgRow) -> Assignment {
         Assignment {
-            id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            course_id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("course_id").into_bytes())),
+            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
+            course_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("course_id").into_bytes())),
             title: row.get("title"),
             description: row.get("description"),
             instructions: row.get("instructions"),
@@ -91,8 +92,8 @@ impl AssignmentServiceImpl {
 
     fn map_question(&self, row: sqlx::postgres::PgRow) -> AssignmentQuestion {
         AssignmentQuestion {
-            id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            assignment_id: EntityId::from(Ulid::from_bytes(row.get::<Uuid, _>("assignment_id").into_bytes())),
+            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
+            assignment_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("assignment_id").into_bytes())),
             question_text: row.get("question_text"),
             question_type: row.get("question_type"),
             options: row.get("options"),

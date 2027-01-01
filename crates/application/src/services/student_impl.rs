@@ -39,12 +39,12 @@ impl StudentServiceImpl {
 
     fn map_student(&self, student: DomainStudent) -> Student {
         Student {
-            id: EntityId::from(Ulid::from_bytes(student.id.into_bytes())),
-            user_id: EntityId::from(Ulid::from_bytes(student.user_id.into_bytes())),
+            id: EntityId::from(Uuid::from_bytes(student.id.into_bytes())),
+            user_id: EntityId::from(Uuid::from_bytes(student.user_id.into_bytes())),
             registration_number: student.registration_number,
             academic_standing: student.academic_standing,
-            program_id: student.program_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
-            semester_id: student.semester_id.map(|id| EntityId::from(Ulid::from_bytes(id.into_bytes()))),
+            program_id: student.program_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
+            semester_id: student.semester_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
             created_at: student.created_at,
             updated_at: student.updated_at,
             version: student.version,

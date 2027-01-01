@@ -1,5 +1,6 @@
 //! Assignment Repository Implementation
 
+use application::ports::AssignmentRepository;
 use application::common::{
     Assignment, AssignmentFilters, AssignmentListParams, EntityId, PaginatedResult, Pagination,
 };
@@ -8,19 +9,6 @@ use domain::errors::{DomainError, DomainResult};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
-
-/// Assignment Repository Trait
-#[async_trait]
-pub trait AssignmentRepository: Send + Sync {
-    async fn create(&self, assignment: &Assignment) -> DomainResult<Assignment>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Assignment>>;
-    async fn get_course_assignments(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<Assignment>>;
-    async fn update(&self, assignment: &Assignment) -> DomainResult<Assignment>;
-    async fn list(&self, params: AssignmentListParams) -> DomainResult<PaginatedResult<Assignment>>;
-}
 
 /// Assignment Repository Implementation
 pub struct AssignmentRepositoryImpl {
