@@ -50,6 +50,7 @@ pub trait FinanceService: Send + Sync {
         &self,
         params: FeeStructureListParams,
     ) -> DomainResult<PaginatedResult<FeeStructure>>;
+    async fn create_invoice(&self, cmd: CreateInvoiceCommand) -> DomainResult<Invoice>;
     async fn generate_invoices(&self, cmd: GenerateInvoicesCommand) -> DomainResult<Vec<Invoice>>;
     async fn get_invoice(&self, id: EntityId) -> DomainResult<Invoice>;
     async fn list_invoices(
@@ -67,6 +68,10 @@ pub trait FinanceService: Send + Sync {
     async fn get_outstanding_invoices(&self, student_id: EntityId) -> DomainResult<Vec<Invoice>>;
     async fn generate_receipt(&self, payment_id: EntityId) -> DomainResult<Receipt>;
     async fn get_receipt(&self, id: EntityId) -> DomainResult<Receipt>;
+    async fn list_receipts(
+        &self,
+        params: ReceiptListParams,
+    ) -> DomainResult<PaginatedResult<Receipt>>;
     async fn apply_fee_waiver(&self, cmd: ApplyFeeWaiverCommand) -> DomainResult<()>;
     async fn get_financial_report(
         &self,
@@ -103,6 +108,15 @@ pub struct GenerateInvoicesCommand {
     pub fee_structure_ids: Vec<EntityId>,
     pub student_ids: Option<Vec<EntityId>>,
     pub due_date: Option<NaiveDate>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct CreateInvoiceCommand {
+    pub student_account_id: EntityId,
+    pub fee_structure_id: EntityId,
+    pub amount: Money,
+    pub currency: Option<String>,
+    pub due_date: NaiveDate,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

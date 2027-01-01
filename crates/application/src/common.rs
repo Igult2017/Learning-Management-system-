@@ -8,10 +8,10 @@ pub use domain::{
     AccountStatus, Assignment, AssignmentRole, AssignmentStatus, AssignmentType, AttemptStatus,
     AttendanceRecord, AttendanceStatus, ApplicationStatus, BankQuestion, CalendarEventType, Course,
     CourseAnnouncement, CourseCode, CourseEnrollment, CourseLevel, CourseModule,
-    CoursePrerequisite, CourseStatus, CourseType, CreditHours, Deadline, DeadlineExtension,
+    CoursePrerequisite, CourseRequirement, CourseStatus, CourseType, CreditHours, Deadline, DeadlineExtension,
     DeadlineExtensionStatus, DeadlineType, DegreeType, Department, DiscussionPost,
     DiscussionReaction, DiscussionStatus, DiscussionThread, Email, EmployeeNumber,
-    EnrollmentType, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
+    EligibilityRule, EnrollmentType, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
     Examination,
     ExaminationStatus, ExportFormat, Faculty, FacultyStatus, FeeStructure, FeeType, FileMetadata,
     FileType, Grade, GradeLetter, Invoice, LearningMaterial, Lecturer, LecturerCourseAssignment,
@@ -1475,4 +1475,125 @@ pub struct InstructorCommunicationFilters {
 pub struct InstructorCommunicationListParams {
     pub pagination: Pagination,
     pub filters: InstructorCommunicationFilters,
+}
+
+// ============================================================================
+// Worker Types
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Worker {
+    pub id: EntityId,
+    pub user_id: EntityId,
+    pub employee_number: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub phone: Option<String>,
+    pub status: String,
+    pub department_id: Option<EntityId>,
+    pub role_title: Option<String>,
+    pub hire_date: String,
+    pub address: Option<String>,
+    pub emergency_contact: Option<String>,
+    pub emergency_phone: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkerDashboard {
+    pub worker_id: EntityId,
+    pub worker_name: String,
+    pub department: Option<String>,
+    pub role_title: Option<String>,
+    pub assigned_tasks: Vec<WorkerTask>,
+    pub upcoming_schedule: Vec<WorkerScheduleItem>,
+    pub stats: WorkerStats,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkerStats {
+    pub total_tasks: u32,
+    pub completed_tasks: u32,
+    pub pending_tasks: u32,
+    pub upcoming_shifts: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkerTask {
+    pub id: EntityId,
+    pub title: String,
+    pub description: Option<String>,
+    pub status: String,
+    pub priority: String,
+    pub assigned_at: String,
+    pub due_date: Option<String>,
+    pub completed_at: Option<String>,
+    pub related_entity_type: Option<String>,
+    pub related_entity_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkerScheduleItem {
+    pub id: EntityId,
+    pub title: String,
+    pub r#type: String,
+    pub start_time: String,
+    pub end_time: String,
+    pub location: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkerProfile {
+    pub id: EntityId,
+    pub user_id: EntityId,
+    pub employee_number: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub phone: Option<String>,
+    pub status: String,
+    pub department_id: Option<EntityId>,
+    pub department_name: Option<String>,
+    pub role_title: Option<String>,
+    pub hire_date: String,
+    pub address: Option<String>,
+    pub emergency_contact: Option<String>,
+    pub emergency_phone: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WorkerFilters {
+    pub search: Option<String>,
+    pub status: Option<String>,
+    pub department_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WorkerListParams {
+    pub pagination: Pagination,
+    pub filters: WorkerFilters,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct WorkerScheduleParams {
+    pub page: Option<u32>,
+    pub per_page: Option<u32>,
+    pub start_date: Option<String>,
+    pub end_date: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentAccountFilters {
+    pub search: Option<String>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StudentAccountListParams {
+    pub pagination: Pagination,
+    pub filters: StudentAccountFilters,
 }

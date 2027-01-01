@@ -2,9 +2,9 @@
 
 use crate::common::{
     ApplicationFilters, ApplicationListParams, ApplicationStatus, CourseEnrollment,
-    CourseRequirementFilters, CourseRequirementListParams,
+    CourseRequirement, CourseRequirementFilters, CourseRequirementListParams,
     CreateCourseRequirementCommand, CreateEligibilityRuleCommand,
-    EligibilityRuleFilters, EligibilityRuleListParams, EnrollmentFilters, EnrollmentListParams,
+    EligibilityRule, EligibilityRuleFilters, EligibilityRuleListParams, EnrollmentFilters, EnrollmentListParams,
     EnrollmentStatus, EntityId, PaginatedResult, Pagination, Sort,
     UpdateCourseRequirementCommand, UpdateEligibilityRuleCommand,
     CourseApplicationResponse, ApplicationDocumentResponse,
@@ -16,6 +16,8 @@ use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
 use application::ports::{CourseRequirementRepository, EligibilityRuleRepository};
+use infrastructure::repositories::{CourseRequirementRepositoryImpl, EligibilityRuleRepositoryImpl};
+use crate::common::{CourseRequirement, EligibilityRule};
 use std::sync::Arc;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -35,8 +37,8 @@ impl EnrollmentServiceImpl {
             pool,
             email_service: None,
             sms_service: None,
-            course_requirement_repo: Arc::new(infrastructure::repositories::CourseRequirementRepositoryImpl::new(pool.clone())),
-            eligibility_rule_repo: Arc::new(infrastructure::repositories::EligibilityRuleRepositoryImpl::new(pool.clone())),
+            course_requirement_repo: Arc::new(CourseRequirementRepositoryImpl::new(pool.clone())),
+            eligibility_rule_repo: Arc::new(EligibilityRuleRepositoryImpl::new(pool.clone())),
         }
     }
 
@@ -49,8 +51,8 @@ impl EnrollmentServiceImpl {
             pool,
             email_service: Some(email_service),
             sms_service: Some(sms_service),
-            course_requirement_repo: Arc::new(infrastructure::repositories::CourseRequirementRepositoryImpl::new(pool.clone())),
-            eligibility_rule_repo: Arc::new(infrastructure::repositories::EligibilityRuleRepositoryImpl::new(pool.clone())),
+            course_requirement_repo: Arc::new(CourseRequirementRepositoryImpl::new(pool.clone())),
+            eligibility_rule_repo: Arc::new(EligibilityRuleRepositoryImpl::new(pool.clone())),
         }
     }
 
@@ -487,7 +489,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         &self,
         cmd: CreateCourseRequirementCommand,
     ) -> DomainResult<CourseRequirementResponse> {
-        let requirement = infrastructure::repositories::CourseRequirement {
+        let requirement = CourseRequirement {
             id: EntityId::new(),
             course_id: cmd.course_id,
             requirement_type: cmd.requirement_type,
@@ -620,7 +622,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         &self,
         cmd: CreateEligibilityRuleCommand,
     ) -> DomainResult<EligibilityRuleResponse> {
-        let rule = infrastructure::repositories::EligibilityRule {
+        let rule = EligibilityRule {
             id: EntityId::new(),
             course_id: cmd.course_id,
             rule_type: cmd.rule_type,
