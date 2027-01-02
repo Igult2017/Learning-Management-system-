@@ -18,7 +18,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -152,12 +152,12 @@ impl AssignmentService for AssignmentServiceImpl {
             title: cmd.title,
             description: cmd.description,
             instructions: cmd.instructions,
-            max_score: cmd.max_score as f64,
+            max_score: f64::from(cmd.max_score),
             weight: cmd.weight,
             due_date: Some(cmd.due_date),
             late_deadline: cmd.late_deadline,
             grace_period_minutes: cmd.grace_period_minutes,
-            late_penalty_per_day: cmd.late_penalty_per_day as f64,
+            late_penalty_per_day: f64::from(cmd.late_penalty_per_day),
             allowed_file_types: cmd.allowed_file_types,
             max_file_size_mb: cmd.max_file_size_mb,
             max_submission_attempts: cmd.max_submission_attempts,
@@ -229,6 +229,16 @@ impl AssignmentService for AssignmentServiceImpl {
             attachments,
             questions,
             submission_count: submissions.len() as u32,
+            graded_count: submissions.iter().filter(|s| s.status == "graded").count() as u32,
+            average_score: if submissions.is_empty() {
+                None
+            } else {
+                let assignment_max_score = assignment.max_score;
+                let sum: f32 = submissions.iter()
+                    .filter_map(|s| s.score.map(|score| score as f32 / assignment_max_score as f32 * 100.0))
+                    .sum();
+                if sum > 0.0 { Some(sum / submissions.len() as f32) } else { None }
+            },
         })
     }
 
@@ -242,13 +252,13 @@ impl AssignmentService for AssignmentServiceImpl {
         if let Some(title) = cmd.title { assignment.title = title; }
         if let Some(description) = cmd.description { assignment.description = Some(description); }
         if let Some(instructions) = cmd.instructions { assignment.instructions = Some(instructions); }
-        if let Some(max_score) = cmd.max_score { assignment.max_score = max_score as f64; }
+        if let Some(max_score) = cmd.max_score { assignment.max_score = f64::from(max_score); }
         if let Some(weight) = cmd.weight { assignment.weight = weight; }
         if let Some(release_date) = cmd.release_date { assignment.release_date = Some(release_date); }
         if let Some(due_date) = cmd.due_date { assignment.due_date = Some(due_date); }
         if let Some(late_deadline) = cmd.late_deadline { assignment.late_deadline = Some(late_deadline); }
         if let Some(grace_period_minutes) = cmd.grace_period_minutes { assignment.grace_period_minutes = grace_period_minutes; }
-        if let Some(late_penalty_per_day) = cmd.late_penalty_per_day { assignment.late_penalty_per_day = late_penalty_per_day as f64; }
+        if let Some(late_penalty_per_day) = cmd.late_penalty_per_day { assignment.late_penalty_per_day = f64::from(late_penalty_per_day); }
         if let Some(allowed_file_types) = cmd.allowed_file_types { assignment.allowed_file_types = allowed_file_types; }
         if let Some(max_file_size_mb) = cmd.max_file_size_mb { assignment.max_file_size_mb = max_file_size_mb; }
         if let Some(max_submission_attempts) = cmd.max_submission_attempts { assignment.max_submission_attempts = max_submission_attempts; }
@@ -290,8 +300,8 @@ impl AssignmentService for AssignmentServiceImpl {
         params: AssignmentListParams,
     ) -> DomainResult<PaginatedResult<Assignment>> {
         let pagination = Pagination {
-            page: params.pagination.page,
-            per_page: params.pagination.per_page,
+            page: params.page,
+            per_page: params.per_page,
         };
 
         let rows = sqlx::query(
@@ -301,12 +311,12 @@ impl AssignmentService for AssignmentServiceImpl {
         .bind(((pagination.page - 1) * pagination.per_page) as i64)
         .fetch_all(&self.pool)
         .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .map_err(DomainError::Database)?;
 
         let total = sqlx::query_scalar("SELECT COUNT(*) FROM assignments")
             .fetch_one(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?
+            .map_err(DomainError::Database)?
             .unwrap_or(0) as u64;
 
         let assignments: Vec<Assignment> = rows.into_iter().map(|r| self.map_assignment(r)).collect();

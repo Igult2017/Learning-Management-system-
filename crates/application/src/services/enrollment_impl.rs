@@ -17,7 +17,7 @@ use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
 use std::sync::Arc;
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
 /// Enrollment Service Implementation

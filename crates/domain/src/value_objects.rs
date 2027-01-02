@@ -462,9 +462,9 @@ impl FileMetadata {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Validate)]
 pub struct Pagination {
     #[validate(range(min = 1, max = 1000))]
-    pub page: u32,
+    pub page: i64,
     #[validate(range(min = 1, max = 100))]
-    pub per_page: u32,
+    pub per_page: i64,
 }
 
 impl Default for Pagination {
@@ -477,7 +477,7 @@ impl Default for Pagination {
 }
 
 impl Pagination {
-    pub fn new(page: u32, per_page: u32) -> Result<Self, DomainError> {
+    pub fn new(page: i64, per_page: i64) -> Result<Self, DomainError> {
         let pagination = Self { page, per_page };
         pagination
             .validate()
@@ -485,11 +485,11 @@ impl Pagination {
         Ok(pagination)
     }
 
-    pub fn offset(&self) -> u32 {
+    pub fn offset(&self) -> i64 {
         (self.page - 1) * self.per_page
     }
 
-    pub fn limit(&self) -> u32 {
+    pub fn limit(&self) -> i64 {
         self.per_page
     }
 }

@@ -7,7 +7,7 @@ use crate::services::instructor_blog::*;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -85,12 +85,6 @@ pub struct InstructorBlogUpdate {
     pub status: Option<String>,
 }
 
-impl InstructorBlogServiceImpl {
-    pub fn new(pool: PgPool) -> Self {
-        Self { pool }
-    }
-}
-
 #[async_trait]
 impl InstructorBlogService for InstructorBlogServiceImpl {
     async fn list_blogs(
@@ -116,7 +110,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         let rows = query
             .fetch_all(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
 
         let count_query = sqlx::query(
             "SELECT COUNT(*) FROM instructor_blog_posts WHERE author_id = $1"
@@ -126,7 +120,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         let total = count_query
             .fetch_one(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?
+            .map_err(DomainError::Database)?
             .get(0) as u64;
 
         let mapped: Vec<InstructorBlogPost> = rows.into_iter().map(|r| self.map_blog_post(r)).collect();
@@ -166,7 +160,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         query
             .execute(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
 
         Ok(InstructorBlogPost {
             id: EntityId::from(id),
@@ -230,7 +224,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         query
             .execute(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
 
         Ok(updated)
     }
@@ -244,7 +238,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         query
             .execute(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
         Ok(())
     }
 
@@ -267,7 +261,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         query
             .execute(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
 
         self.get_blog(blog_id).await
     }
@@ -290,7 +284,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         query
             .execute(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?;
+            .map_err(DomainError::Database)?;
 
         self.get_blog(blog_id).await
     }
@@ -306,7 +300,7 @@ impl InstructorBlogServiceImpl {
         let row = query
             .fetch_optional(&self.pool)
             .await
-            .map_err(|e| DomainError::Database(e.to_string()))?
+            .map_err(DomainError::Database)?
             .ok_or(DomainError::NotFound("Blog post not found".into()))?;
 
         Ok(self.map_blog_post(row))

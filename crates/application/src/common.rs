@@ -1653,7 +1653,7 @@ pub struct AssignmentQuestion {
     pub question_type: String,
     pub options: Option<serde_json::Value>,
     pub correct_answer: Option<String>,
-    pub points: u32,
+    pub points: i32,
     pub order_index: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -1737,6 +1737,10 @@ pub struct UpdateAssignmentCommand {
     pub plagiarism_check: Option<bool>,
     pub grade_publish_date: Option<DateTime<Utc>>,
     pub status: Option<String>,
+    // Scheduling fields
+    pub auto_open_date: Option<DateTime<Utc>>,
+    pub auto_close_date: Option<DateTime<Utc>>,
+    pub is_scheduled: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

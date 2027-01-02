@@ -15,7 +15,7 @@ use domain::errors::{DomainError, DomainResult};
 use domain::enums::AcademicStanding;
 use domain::entities::Student as DomainStudent;
 use domain::value_objects::EntityId as DomainEntityId;
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use std::sync::Arc;
 use uuid::Uuid;
 
