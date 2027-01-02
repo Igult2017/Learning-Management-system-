@@ -7,12 +7,12 @@ use crate::common::{
     Grade as CommonGrade, Assignment as CommonAssignment,
 };
 use crate::services::student::*;
+use crate::ports::{AssignmentRepository, EnrollmentRepository, GradeRepository, StudentRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::entities::Student as DomainStudent;
 use domain::value_objects::EntityId as DomainEntityId;
-use application::ports::{AssignmentRepository, EnrollmentRepository, GradeRepository, StudentRepository};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -46,7 +46,7 @@ impl StudentServiceImpl {
             program_id: student.program_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
             semester_id: student.semester_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
             created_at: student.created_at,
-            updated_at: student.updated_at,
+            updated_at: student.update_at,
             version: student.version,
         }
     }
@@ -169,7 +169,7 @@ impl StudentService for StudentServiceImpl {
         let exists = self.enrollment_repo
             .check_enrollment_exists(cmd.student_id, cmd.course_id, cmd.semester_id)
             .await?;
-        
+
         if exists {
             return Err(DomainError::Validation("Student already enrolled in this course".into()));
         }
@@ -207,7 +207,7 @@ impl StudentService for StudentServiceImpl {
 
     async fn get_student_transcript(&self, student_id: EntityId) -> DomainResult<Transcript> {
         let grades = self.grade_repo.get_student_grades(student_id, None).await?;
-        
+
         let mut total_credits_earned = 0;
         let mut total_credits_attempted = 0;
         let mut total_quality_points = 0.0;
@@ -215,7 +215,7 @@ impl StudentService for StudentServiceImpl {
         for grade in &grades {
             let credits = 3; // Default, would come from course
             total_credits_attempted += credits;
-            
+
             // Convert letter grade to quality points
             let quality_points = match grade.letter_grade {
                 GradeLetter::APlus => 4.0,
@@ -232,11 +232,11 @@ impl StudentService for StudentServiceImpl {
                 GradeLetter::DMinus => 0.7,
                 GradeLetter::F => 0.0,
             };
-            
+
             if quality_points > 0.0 {
                 total_credits_earned += credits;
             }
-            
+
             total_quality_points += quality_points * credits as f32;
         }
 

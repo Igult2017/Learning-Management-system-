@@ -13,7 +13,7 @@ pub use domain::{
     DiscussionReaction, DiscussionStatus, DiscussionThread, Email, EmployeeNumber,
     EligibilityRule, EnrollmentType, EmploymentStatus as DomainEmploymentStatus, EnrollmentStatus, EntityId,
     Examination,
-    ExaminationStatus, ExportFormat, Faculty, FacultyStatus, FeeStructure, FeeType, FileMetadata,
+    ExaminationQuestion, ExaminationStatus, ExportFormat, Faculty, FacultyStatus, FeeStructure, FeeType, FileMetadata,
     FileType, Grade, GradeLetter, Invoice, LearningMaterial, Lecturer, LecturerCourseAssignment,
     Lesson, LessonProgress, LessonProgressStatus, MaterialType, Money, Notification,
     NotificationType, PasswordHash, Payment, PaymentMethod, PaymentStatus, Percentage, PhoneNumber,
@@ -1596,4 +1596,341 @@ pub struct StudentAccountFilters {
 pub struct StudentAccountListParams {
     pub pagination: Pagination,
     pub filters: StudentAccountFilters,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InstructorBlogPost {
+    pub id: EntityId,
+    pub author_id: EntityId,
+    pub title: String,
+    pub slug: String,
+    pub content: String,
+    pub excerpt: Option<String>,
+    pub featured_image: Option<String>,
+    pub status: String,
+    pub published_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InstructorBlogListParams {
+    pub page: Option<u32>,
+    pub per_page: Option<u32>,
+    pub status: Option<String>,
+}
+
+impl Default for InstructorBlogListParams {
+    fn default() -> Self {
+        Self {
+            page: Some(1),
+            per_page: Some(20),
+            status: None,
+        }
+    }
+}
+
+// ============================================================================
+// Assignment Common Types (moved from assignment.rs for shared access)
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentAttachment {
+    pub id: EntityId,
+    pub assignment_id: EntityId,
+    pub file_name: String,
+    pub file_url: String,
+    pub file_size: u64,
+    pub mime_type: String,
+    pub uploaded_by: EntityId,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentQuestion {
+    pub id: EntityId,
+    pub assignment_id: EntityId,
+    pub question_text: String,
+    pub question_type: String,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: u32,
+    pub order_index: i32,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentQuestionType {
+    pub id: EntityId,
+    pub name: String,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateAssignmentQuestionCommand {
+    pub assignment_id: EntityId,
+    pub question_text: String,
+    pub question_type: String,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: u32,
+    pub order_index: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateAssignmentCommand {
+    pub course_id: EntityId,
+    pub lecturer_id: EntityId,
+    pub title: String,
+    pub description: String,
+    pub instructions: Option<String>,
+    pub max_score: u16,
+    pub weight: Percentage,
+    pub release_date: DateTime<Utc>,
+    pub due_date: DateTime<Utc>,
+    pub late_deadline: Option<DateTime<Utc>>,
+    pub grace_period_minutes: u32,
+    pub late_penalty_per_day: Percentage,
+    pub allowed_file_types: Vec<String>,
+    pub max_file_size_mb: u32,
+    pub max_submission_attempts: u8,
+    pub allow_resubmission: bool,
+    pub resubmission_deadline: Option<DateTime<Utc>>,
+    pub plagiarism_check: bool,
+    pub grade_publish_date: Option<DateTime<Utc>>,
+    pub is_group_assignment: bool,
+    pub max_group_size: u8,
+    pub auto_open_date: Option<DateTime<Utc>>,
+    pub auto_close_date: Option<DateTime<Utc>>,
+    pub is_scheduled: bool,
+    pub questions: Option<Vec<CreateAssignmentQuestionCommand>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateAssignmentQuestionCommand {
+    pub question_text: Option<String>,
+    pub question_type: Option<String>,
+    pub options: Option<serde_json::Value>,
+    pub correct_answer: Option<String>,
+    pub points: Option<u32>,
+    pub order_index: Option<i32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateAssignmentCommand {
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub instructions: Option<String>,
+    pub max_score: Option<u16>,
+    pub weight: Option<Percentage>,
+    pub release_date: Option<DateTime<Utc>>,
+    pub due_date: Option<DateTime<Utc>>,
+    pub late_deadline: Option<DateTime<Utc>>,
+    pub grace_period_minutes: Option<u32>,
+    pub late_penalty_per_day: Option<Percentage>,
+    pub allowed_file_types: Option<Vec<String>>,
+    pub max_file_size_mb: Option<u32>,
+    pub max_submission_attempts: Option<u8>,
+    pub allow_resubmission: Option<bool>,
+    pub resubmission_deadline: Option<DateTime<Utc>>,
+    pub plagiarism_check: Option<bool>,
+    pub grade_publish_date: Option<DateTime<Utc>>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentDetails {
+    pub assignment: Assignment,
+    pub attachments: Vec<AssignmentAttachment>,
+    pub questions: Vec<AssignmentQuestion>,
+    pub submission_count: u32,
+    pub graded_count: u32,
+    pub average_score: Option<f32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubmissionFile {
+    pub id: EntityId,
+    pub submission_id: EntityId,
+    pub file_name: String,
+    pub file_url: String,
+    pub file_size: u64,
+    pub mime_type: String,
+    pub uploaded_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AssignmentSubmission {
+    pub id: EntityId,
+    pub assignment_id: EntityId,
+    pub student_id: EntityId,
+    pub group_id: Option<EntityId>,
+    pub content: Option<String>,
+    pub files: Vec<SubmissionFile>,
+    pub status: SubmissionStatus,
+    pub submitted_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseEnrollmentInfo {
+    pub id: EntityId,
+    pub enrollment_type: Option<String>,
+    pub price: Option<i64>,
+}
+
+// ============================================================================
+// Course Application Common Types
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseApplicationResponse {
+    pub id: EntityId,
+    pub student_id: EntityId,
+    pub course_id: EntityId,
+    pub semester_id: Option<EntityId>,
+    pub enrollment_type: String,
+    pub status: String,
+    pub personal_details: Option<String>,
+    pub required_documents: Option<String>,
+    pub applied_at: DateTime<Utc>,
+    pub reviewed_at: Option<DateTime<Utc>>,
+    pub reviewed_by: Option<EntityId>,
+    pub rejection_reason: Option<String>,
+    pub payment_reference: Option<String>,
+    pub payment_deadline: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApplicationDocumentResponse {
+    pub id: EntityId,
+    pub application_id: EntityId,
+    pub document_type: String,
+    pub document_name: String,
+    pub file_url: String,
+    pub uploaded_at: DateTime<Utc>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EligibilityRuleResponse {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub rule_type: String,
+    pub rule_value: String,
+    pub is_required: bool,
+    pub description: Option<String>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CourseRequirementResponse {
+    pub id: EntityId,
+    pub course_id: EntityId,
+    pub requirement_type: String,
+    pub requirement_value: String,
+    pub is_mandatory: bool,
+    pub description: Option<String>,
+    pub created_at: DateTime<Utc>,
+}
+
+// ============================================================================
+// Finance Common Types
+// ============================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FeeStructureCreateData {
+    pub program_id: Option<EntityId>,
+    pub fee_type: String,
+    pub amount: i64,
+    pub currency: Option<String>,
+    pub academic_year_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InvoiceCreateData {
+    pub student_account_id: EntityId,
+    pub fee_structure_id: Option<EntityId>,
+    pub amount: i64,
+    pub currency: Option<String>,
+    pub due_date: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PaymentCreateData {
+    pub invoice_id: EntityId,
+    pub amount: i64,
+    pub currency: Option<String>,
+    pub payment_method: String,
+    pub payment_reference: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateInvoiceCommand {
+    pub student_account_id: EntityId,
+    pub fee_structure_id: EntityId,
+    pub amount: i64,
+    pub currency: Option<String>,
+    pub due_date: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FinancialReport {
+    pub total_revenue: i64,
+    pub total_outstanding: i64,
+    pub total_refunds: i64,
+    pub fee_collection_rate: f64,
+    pub by_fee_type: Vec<FeeTypeRevenue>,
+    pub by_program: Vec<ProgramRevenue>,
+    pub recent_payments: Vec<Payment>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FeeTypeRevenue {
+    pub fee_type: String,
+    pub amount: i64,
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProgramRevenue {
+    pub program_id: EntityId,
+    pub program_name: String,
+    pub amount: i64,
+    pub count: u32,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialReportParams {
+    pub start_date: Option<DateTime<Utc>>,
+    pub end_date: Option<DateTime<Utc>>,
+    pub program_id: Option<EntityId>,
+    pub fee_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct FinancialExportParams {
+    pub format: String,
+    pub start_date: Option<DateTime<Utc>>,
+    pub end_date: Option<DateTime<Utc>>,
+    pub program_id: Option<EntityId>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExaminationDetails {
+    pub examination: Examination,
+    pub questions: Vec<ExaminationQuestion>,
+    pub attempt_count: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QuizDetails {
+    pub quiz: Quiz,
+    pub questions: Vec<QuizQuestion>,
+    pub attempt_count: u32,
 }

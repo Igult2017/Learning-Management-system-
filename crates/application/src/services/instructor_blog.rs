@@ -55,20 +55,3 @@ pub struct InstructorBlogUpdate {
     pub featured_image: Option<String>,
     pub status: Option<String>,
 }
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct InstructorBlogListParams {
-    pub page: Option<u32>,
-    pub per_page: Option<u32>,
-    pub status: Option<String>,
-}
-
-impl Default for InstructorBlogListParams {
-    fn default() -> Self {
-        Self {
-            page: Some(1),
-            per_page: Some(20),
-            status: None,
-        }
-    }
-}

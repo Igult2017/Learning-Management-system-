@@ -8,12 +8,13 @@ use crate::common::{
     FinancialReport, FinancialReportParams, FinancialExportParams,
     StudentAccount, StudentAccountFilters, StudentAccountListParams,
     PaginatedResult, Pagination, EntityId, Money,
+    CreateInvoiceCommand,
 };
 use crate::services::finance::*;
+use crate::ports::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
-use application::ports::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use rand::Rng;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -129,7 +130,7 @@ impl FinanceService for FinanceServiceImpl {
 
     async fn create_invoice(
         &self,
-        cmd: GenerateInvoicesCommand,
+        cmd: CreateInvoiceCommand,
     ) -> DomainResult<Invoice> {
         let invoice = Invoice {
             id: EntityId::new(),
@@ -218,6 +219,7 @@ impl FinanceService for FinanceServiceImpl {
     }
 
     // --- Receipts ---
+
     async fn generate_receipt(&self, payment_id: EntityId) -> DomainResult<Receipt> {
         let payment = self.payment_repo
             .get_by_id(payment_id)
@@ -266,7 +268,7 @@ impl FinanceService for FinanceServiceImpl {
             .get_by_student_id(student_id)
             .await?
             .ok_or(DomainError::NotFound("Student account not found".into()))?;
-        
+
         Ok(Money {
             amount: account.balance,
             currency: account.currency,
@@ -280,7 +282,7 @@ impl FinanceService for FinanceServiceImpl {
         let account = self.student_account_repo
             .get_by_student_id(student_id)
             .await?;
-        
+
         if let Some(acc) = account {
             self.invoice_repo.get_student_invoices(acc.id).await
         } else {

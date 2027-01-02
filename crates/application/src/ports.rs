@@ -3,14 +3,19 @@
 use crate::common::{
     AccountFilters, AccountListParams, AssignmentFilters, AssignmentListParams, AttemptFilters,
     AttemptListParams, AttendanceDateRangeParams, AttendanceFilters, AttendanceListParams,
+    AttendanceSummary, CourseAttendanceSummary,
     AuditLogFilters, AuditLogListParams, ApplicationFilters, ApplicationListParams,
     BudgetFilters, BudgetListParams, CalendarParams, ChartOfAccountsFilters,
     ChartOfAccountsListParams, CourseFilters, CourseListParams,
+    CourseDetails, LessonWithContent,
     CreateCourseRequirementCommand, CreateEligibilityRuleCommand,
     CreatePostCommand, CreateThreadCommand, DeadlineFilters, DeadlineListParams,
-    DepartmentFilters, DepartmentListParams, EnrollmentFilters, EnrollmentListParams,
-    ExaminationFilters, ExaminationListParams, ExtensionFilters, ExtensionListParams,
-    FacultyFilters, FacultyListParams, FeeStructureFilters, FeeStructureListParams,
+    DepartmentFilters, DepartmentListParams, DepartmentWithHead,
+    EnrollmentFilters, EnrollmentListParams,
+    ExaminationFilters, ExaminationListParams, ExaminationDetails,
+    ExtensionFilters, ExtensionListParams,
+    FacultyFilters, FacultyListParams, FacultyWithDepartments,
+    FeeStructureFilters, FeeStructureListParams,
     FileFilters, FileListParams,
     FinancialCategoryFilters, FinancialCategoryListParams,
     FinancialItemFilters, FinancialItemListParams,
@@ -22,10 +27,10 @@ use crate::common::{
     NotificationFilters, NotificationListParams, PaginatedResult,
     PaymentFilters, PaymentListParams,
     PostFilters, PostListParams, PostSearchParams, PostSort,
-    ProgramFilters, ProgramListParams,
+    ProgramFilters, ProgramListParams, ProgramWithDetails,
     QuestionBankFilters, QuestionBankListParams,
     QuizAttemptFilters, QuizAttemptListParams,
-    QuizFilters, QuizListParams,
+    QuizFilters, QuizListParams, QuizDetails,
     ReceiptFilters, ReceiptListParams,
     ScholarshipFilters, ScholarshipListParams,
     SponsorFilters, SponsorListParams,
@@ -33,12 +38,16 @@ use crate::common::{
     SupplierFilters, SupplierListParams,
     PurchaseOrderFilters, PurchaseOrderListParams,
     StudentFilters, StudentListParams,
+    StudentAccountFilters, StudentAccountListParams,
+    CertificateListParams,
     SubmissionFilters, SubmissionListParams,
     ThreadFilters, ThreadListParams, ThreadSearchParams, ThreadSort,
     UpdateCourseRequirementCommand, UpdateEligibilityRuleCommand,
     UpdatePostCommand, UpdateThreadCommand,
     UserFilters, UserListParams,
     CourseRequirementListParams, EligibilityRuleListParams,
+    AssignmentDetails,
+    Worker, WorkerTask, WorkerScheduleItem, WorkerListParams, WorkerFilters, WorkerScheduleParams,
 };
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, Utc};
@@ -137,6 +146,25 @@ pub trait EnrollmentRepository: Send + Sync {
     ) -> DomainResult<bool>;
 }
 
+/// Grade Repository Port
+#[async_trait]
+pub trait GradeRepository: Send + Sync {
+    async fn create(&self, grade: &Grade) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Grade>>;
+    async fn get_student_grades(
+        &self,
+        student_id: EntityId,
+        course_id: Option<EntityId>,
+    ) -> DomainResult<Vec<Grade>>;
+    async fn update(&self, grade: &Grade) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
+    async fn get_student_grades_for_course(
+        &self,
+        student_id: EntityId,
+        course_id: EntityId,
+    ) -> DomainResult<Vec<Grade>>;
+}
+
 /// Course Requirement Repository Port
 #[async_trait]
 pub trait CourseRequirementRepository: Send + Sync {
@@ -173,6 +201,11 @@ pub trait FeeStructureRepository: Send + Sync {
     async fn update(&self, fee_structure: &FeeStructure) -> DomainResult<FeeStructure>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
     async fn list(&self, params: FeeStructureListParams) -> DomainResult<PaginatedResult<FeeStructure>>;
+    async fn get_by_program_and_year(
+        &self,
+        program_id: EntityId,
+        academic_year_id: EntityId,
+    ) -> DomainResult<Vec<FeeStructure>>;
 }
 
 /// Invoice Repository Port
@@ -221,6 +254,7 @@ pub trait StudentAccountRepository: Send + Sync {
     async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<StudentAccount>>;
     async fn get_by_student_id(&self, student_id: EntityId) -> DomainResult<Option<StudentAccount>>;
     async fn update(&self, account: &StudentAccount) -> DomainResult<StudentAccount>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
     async fn list(&self, params: StudentAccountListParams) -> DomainResult<PaginatedResult<StudentAccount>>;
 }
 
@@ -257,7 +291,6 @@ pub trait LecturerRepository: Send + Sync {
     async fn get_by_department(&self, department_id: EntityId) -> DomainResult<Vec<Lecturer>>;
 }
 
-/// Examination Attempt Repository Port
 /// Faculty Repository Port
 #[async_trait]
 pub trait FacultyRepository: Send + Sync {
@@ -359,10 +392,7 @@ pub trait CourseEnrollmentRepository: Send + Sync {
     ) -> DomainResult<Option<CourseEnrollment>>;
     async fn update(&self, enrollment: &CourseEnrollment) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: EnrollmentListParams,
-    ) -> DomainResult<PaginatedResult<CourseEnrollment>>;
+    async fn list(&self, params: EnrollmentListParams) -> DomainResult<PaginatedResult<CourseEnrollment>>;
     async fn get_student_enrollments(
         &self,
         student_id: EntityId,
@@ -453,6 +483,7 @@ pub trait LessonProgressRepository: Send + Sync {
         lesson_id: EntityId,
     ) -> DomainResult<Option<LessonProgress>>;
     async fn update(&self, progress: &LessonProgress) -> DomainResult<()>;
+    async fn delete(&self, id: EntityId) -> DomainResult<()>;
     async fn list_by_student(
         &self,
         student_id: EntityId,
@@ -535,7 +566,10 @@ pub trait AssignmentQuestionRepository: Send + Sync {
     async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<AssignmentQuestion>>;
     async fn update(&self, question: &AssignmentQuestion) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_by_assignment(&self, assignment_id: EntityId) -> DomainResult<Vec<AssignmentQuestion>>;
+    async fn list_by_assignment(
+        &self,
+        assignment_id: EntityId,
+    ) -> DomainResult<Vec<AssignmentQuestion>>;
 }
 
 /// Submission File Repository Port
@@ -657,7 +691,8 @@ pub trait QuizQuestionRepository: Send + Sync {
     async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<QuizQuestion>>;
     async fn update(&self, question: &QuizQuestion) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_by_quiz(&self, quiz_id: EntityId) -> DomainResult<Vec<QuizQuestion>>;
+    async fn list(&self, params: QuizListParams) -> DomainResult<PaginatedResult<Quiz>>;
+    async fn get_by_quiz(&self, quiz_id: EntityId) -> DomainResult<Vec<QuizQuestion>>;
     async fn reorder(&self, quiz_id: EntityId, question_ids: Vec<EntityId>) -> DomainResult<()>;
 }
 
@@ -710,160 +745,25 @@ pub trait QuestionBankRepository: Send + Sync {
     async fn get_by_tags(&self, tags: Vec<String>) -> DomainResult<Vec<BankQuestion>>;
 }
 
-/// Group Repository Port - groups/teams for collaborative learning
-#[async_trait]
-pub trait GroupRepository: Send + Sync {
-    async fn create(&self, group: &Group) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Group>>;
-    async fn update(&self, group: &Group) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: GroupListParams,
-    ) -> DomainResult<PaginatedResult<Group>>;
-    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Group>>;
-    async fn get_by_lesson(&self, lesson_id: EntityId) -> DomainResult<Vec<Group>>;
-    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<Group>>;
-}
-
-/// Group Member Repository Port
-#[async_trait]
-pub trait GroupMemberRepository: Send + Sync {
-    async fn create(&self, member: &GroupMember) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupMember>>;
-    async fn get_by_group(&self, group_id: EntityId) -> DomainResult<Vec<GroupMember>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<GroupMember>>;
-    async fn update(&self, member: &GroupMember) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn delete_by_group_and_student(
-        &self,
-        group_id: EntityId,
-        student_id: EntityId,
-    ) -> DomainResult<()>;
-}
-
-/// Group Discussion Repository Port
-#[async_trait]
-pub trait GroupDiscussionRepository: Send + Sync {
-    async fn create(&self, discussion: &GroupDiscussion) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupDiscussion>>;
-    async fn update(&self, discussion: &GroupDiscussion) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: GroupDiscussionListParams,
-    ) -> DomainResult<PaginatedResult<GroupDiscussion>>;
-    async fn get_by_group(&self, group_id: EntityId) -> DomainResult<Vec<GroupDiscussion>>;
-    async fn get_by_lesson(&self, lesson_id: EntityId) -> DomainResult<Vec<GroupDiscussion>>;
-}
-
-/// Group Discussion Post Repository Port
-#[async_trait]
-pub trait GroupDiscussionPostRepository: Send + Sync {
-    async fn create(&self, post: &GroupDiscussionPost) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<GroupDiscussionPost>>;
-    async fn update(&self, post: &GroupDiscussionPost) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_by_discussion(
-        &self,
-        discussion_id: EntityId,
-    ) -> DomainResult<Vec<GroupDiscussionPost>>;
-}
-
-/// Late Penalty Repository Port
-#[async_trait]
-pub trait LatePenaltyRepository: Send + Sync {
-    async fn create(&self, penalty: &LatePenalty) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<LatePenalty>>;
-    async fn update(&self, penalty: &LatePenalty) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_by_course(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<LatePenalty>>;
-    async fn get_by_assignment(
-        &self,
-        assignment_id: EntityId,
-    ) -> DomainResult<Option<LatePenalty>>;
-}
-
-/// Discussion Settings Repository Port
-#[async_trait]
-pub trait DiscussionSettingsRepository: Send + Sync {
-    async fn create(&self, settings: &DiscussionSettings) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<DiscussionSettings>>;
-    async fn update(&self, settings: &DiscussionSettings) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_by_course(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<DiscussionSettings>>;
-    async fn get_by_lesson(
-        &self,
-        lesson_id: EntityId,
-    ) -> DomainResult<Option<DiscussionSettings>>;
-}
-
-/// Certificate Repository Port
-#[async_trait]
-pub trait CertificateRepository: Send + Sync {
-    async fn create(&self, certificate: &Certificate) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Certificate>>;
-    async fn update(&self, certificate: &Certificate) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self) -> DomainResult<Vec<Certificate>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Certificate>>;
-    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Certificate>>;
-    async fn get_by_number(&self, certificate_number: &str) -> DomainResult<Option<Certificate>>;
-}
-
-/// Blog Repository Port
-#[async_trait]
-pub trait BlogRepository: Send + Sync {
-    async fn create(&self, post: &BlogPost) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<BlogPost>>;
-    async fn get_by_slug(&self, slug: String) -> DomainResult<Option<BlogPost>>;
-    async fn update(&self, post: &BlogPost) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: BlogListParams,
-    ) -> DomainResult<PaginatedResult<BlogPost>>;
-}
-
-/// Question Repository Port - standalone questions reusable across courses
-#[async_trait]
-pub trait QuestionRepository: Send + Sync {
-    async fn create(&self, question: &domain::entities::Question) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<domain::entities::Question>>;
-    async fn update(&self, question: &domain::entities::Question) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: QuestionListParams) -> DomainResult<PaginatedResult<domain::entities::Question>>;
-    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
-    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
-    async fn get_by_type(&self, question_type: domain::enums::QuestionType) -> DomainResult<Vec<domain::entities::Question>>;
-    async fn get_by_difficulty(&self, difficulty: domain::enums::QuestionDifficulty) -> DomainResult<Vec<domain::entities::Question>>;
-}
-
 /// Question Bank Repository Port - collections of questions
 #[async_trait]
 pub trait QuestionLibraryRepository: Send + Sync {
-    async fn create(&self, bank: &domain::entities::QuestionBank) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<domain::entities::QuestionBank>>;
-    async fn update(&self, bank: &domain::entities::QuestionBank) -> DomainResult<()>;
+    async fn create(&self, bank: &QuestionBank) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<QuestionBank>>;
+    async fn update(&self, bank: &QuestionBank) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: QuestionBankListParams) -> DomainResult<PaginatedResult<domain::entities::QuestionBank>>;
-    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
-    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
+    async fn list(&self, params: QuestionBankListParams) -> DomainResult<PaginatedResult<QuestionBank>>;
+    async fn get_by_instructor(&self, instructor_id: EntityId) -> DomainResult<Vec<QuestionBank>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<QuestionBank>>;
 }
 
 /// Question Bank Question Repository Port - links questions to banks
 #[async_trait]
 pub trait QuestionBankQuestionRepository: Send + Sync {
-    async fn create(&self, link: &domain::entities::QuestionBankQuestion) -> DomainResult<()>;
+    async fn create(&self, link: &QuestionBankQuestion) -> DomainResult<()>;
     async fn delete(&self, bank_id: EntityId, question_id: EntityId) -> DomainResult<()>;
-    async fn list_by_bank(&self, bank_id: EntityId) -> DomainResult<Vec<domain::entities::Question>>;
-    async fn list_by_question(&self, question_id: EntityId) -> DomainResult<Vec<domain::entities::QuestionBank>>;
+    async fn list_by_bank(&self, bank_id: EntityId) -> DomainResult<Vec<BankQuestion>>;
+    async fn list_by_question(&self, question_id: EntityId) -> DomainResult<Vec<QuestionBank>>;
 }
 
 /// Question List Params
@@ -1032,687 +932,54 @@ pub trait NotificationRepository: Send + Sync {
     async fn mark_all_as_read(&self, user_id: EntityId) -> DomainResult<u32>;
 }
 
-/// Fee Structure Repository Port
+/// Blog Repository Port
 #[async_trait]
-pub trait FeeStructureRepository: Send + Sync {
-    async fn create(&self, fee: &FeeStructure) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<FeeStructure>>;
-    async fn update(&self, fee: &FeeStructure) -> DomainResult<()>;
+pub trait BlogRepository: Send + Sync {
+    async fn create(&self, post: &BlogPost) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<BlogPost>>;
+    async fn update(&self, post: &BlogPost) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: FeeStructureListParams,
-    ) -> DomainResult<PaginatedResult<FeeStructure>>;
-    async fn get_by_program_and_year(
-        &self,
-        program_id: EntityId,
-        academic_year_id: EntityId,
-    ) -> DomainResult<Vec<FeeStructure>>;
+    async fn list(&self, params: BlogListParams) -> DomainResult<PaginatedResult<BlogPost>>;
+    async fn get_by_author(&self, author_id: EntityId) -> DomainResult<Vec<BlogPost>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<BlogPost>>;
 }
 
-/// Student Account Repository Port
+/// Certificate Repository Port
 #[async_trait]
-pub trait StudentAccountRepository: Send + Sync {
-    async fn create(&self, account: &StudentAccount) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<StudentAccount>>;
-    async fn get_by_student_id(&self, student_id: EntityId)
-        -> DomainResult<Option<StudentAccount>>;
-    async fn update(&self, account: &StudentAccount) -> DomainResult<()>;
+pub trait CertificateRepository: Send + Sync {
+    async fn create(&self, certificate: &Certificate) -> DomainResult<()>;
+    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Certificate>>;
+    async fn update(&self, certificate: &Certificate) -> DomainResult<()>;
     async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: AccountListParams,
-    ) -> DomainResult<PaginatedResult<StudentAccount>>;
-}
-
-/// Invoice Repository Port
-#[async_trait]
-pub trait InvoiceRepository: Send + Sync {
-    async fn create(&self, invoice: &Invoice) -> DomainResult<()>;
-    async fn bulk_create(&self, invoices: Vec<Invoice>) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Invoice>>;
-    async fn update(&self, invoice: &Invoice) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: InvoiceListParams) -> DomainResult<PaginatedResult<Invoice>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Invoice>>;
-    async fn get_outstanding(&self, student_id: EntityId) -> DomainResult<Vec<Invoice>>;
-    async fn get_overdue(&self) -> DomainResult<Vec<Invoice>>;
-}
-
-/// Payment Repository Port
-#[async_trait]
-pub trait PaymentRepository: Send + Sync {
-    async fn create(&self, payment: &Payment) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Payment>>;
-    async fn update(&self, payment: &Payment) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: PaymentListParams) -> DomainResult<PaginatedResult<Payment>>;
-    async fn get_by_invoice(&self, invoice_id: EntityId) -> DomainResult<Vec<Payment>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Payment>>;
-    async fn get_by_status(&self, status: PaymentStatus) -> DomainResult<Vec<Payment>>;
-}
-
-/// Receipt Repository Port
-#[async_trait]
-pub trait ReceiptRepository: Send + Sync {
-    async fn create(&self, receipt: &Receipt) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Receipt>>;
-    async fn get_by_payment(&self, payment_id: EntityId) -> DomainResult<Option<Receipt>>;
-    async fn list(&self, params: ReceiptListParams) -> DomainResult<PaginatedResult<Receipt>>;
-}
-
-/// FinancialCategory Repository Port
-#[async_trait]
-pub trait FinancialCategoryRepository: Send + Sync {
-    async fn create(&self, category: &FinancialCategory) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<FinancialCategory>>;
-    async fn update(&self, category: &FinancialCategory) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: FinancialCategoryListParams,
-    ) -> DomainResult<PaginatedResult<FinancialCategory>>;
-    async fn get_by_type(&self, category_type: &str) -> DomainResult<Vec<FinancialCategory>>;
-}
-
-/// FinancialItem Repository Port
-#[async_trait]
-pub trait FinancialItemRepository: Send + Sync {
-    async fn create(&self, item: &FinancialItem) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<FinancialItem>>;
-    async fn update(&self, item: &FinancialItem) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: FinancialItemListParams,
-    ) -> DomainResult<PaginatedResult<FinancialItem>>;
-    async fn get_by_category(&self, category_id: EntityId) -> DomainResult<Vec<FinancialItem>>;
-}
-
-/// IncomeSource Repository Port
-#[async_trait]
-pub trait IncomeSourceRepository: Send + Sync {
-    async fn create(&self, source: &IncomeSource) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<IncomeSource>>;
-    async fn update(&self, source: &IncomeSource) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: IncomeSourceListParams,
-    ) -> DomainResult<PaginatedResult<IncomeSource>>;
-}
-
-/// ChartOfAccounts Repository Port
-#[async_trait]
-pub trait ChartOfAccountsRepository: Send + Sync {
-    async fn create(&self, account: &ChartOfAccounts) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<ChartOfAccounts>>;
-    async fn update(&self, account: &ChartOfAccounts) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: ChartOfAccountsListParams,
-    ) -> DomainResult<PaginatedResult<ChartOfAccounts>>;
-    async fn get_by_type(&self, account_type: &str) -> DomainResult<Vec<ChartOfAccounts>>;
-}
-
-/// JournalEntry Repository Port
-#[async_trait]
-pub trait JournalEntryRepository: Send + Sync {
-    async fn create(&self, entry: &JournalEntry) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<JournalEntry>>;
-    async fn update(&self, entry: &JournalEntry) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: JournalEntryListParams,
-    ) -> DomainResult<PaginatedResult<JournalEntry>>;
-    async fn get_by_account(&self, account_id: EntityId) -> DomainResult<Vec<JournalEntry>>;
-    async fn get_by_status(&self, status: &str) -> DomainResult<Vec<JournalEntry>>;
-}
-
-/// Budget Repository Port
-#[async_trait]
-pub trait BudgetRepository: Send + Sync {
-    async fn create(&self, budget: &Budget) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Budget>>;
-    async fn update(&self, budget: &Budget) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: BudgetListParams) -> DomainResult<PaginatedResult<Budget>>;
-    async fn get_by_year(&self, year: i32) -> DomainResult<Vec<Budget>>;
-}
-
-/// BudgetAllocation Repository Port
-#[async_trait]
-pub trait BudgetAllocationRepository: Send + Sync {
-    async fn create(&self, allocation: &BudgetAllocation) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<BudgetAllocation>>;
-    async fn update(&self, allocation: &BudgetAllocation) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn get_by_budget(&self, budget_id: EntityId) -> DomainResult<Vec<BudgetAllocation>>;
-}
-
-/// Scholarship Repository Port
-#[async_trait]
-pub trait ScholarshipRepository: Send + Sync {
-    async fn create(&self, scholarship: &Scholarship) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Scholarship>>;
-    async fn update(&self, scholarship: &Scholarship) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: ScholarshipListParams,
-    ) -> DomainResult<PaginatedResult<Scholarship>>;
-    async fn get_by_status(&self, status: &str) -> DomainResult<Vec<Scholarship>>;
-}
-
-/// Sponsor Repository Port
-#[async_trait]
-pub trait SponsorRepository: Send + Sync {
-    async fn create(&self, sponsor: &Sponsor) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Sponsor>>;
-    async fn update(&self, sponsor: &Sponsor) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: SponsorListParams) -> DomainResult<PaginatedResult<Sponsor>>;
-}
-
-/// SponsorshipAllocation Repository Port
-#[async_trait]
-pub trait SponsorshipAllocationRepository: Send + Sync {
-    async fn create(&self, allocation: &SponsorshipAllocation) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<SponsorshipAllocation>>;
-    async fn update(&self, allocation: &SponsorshipAllocation) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn get_by_sponsor(&self, sponsor_id: EntityId) -> DomainResult<Vec<SponsorshipAllocation>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<SponsorshipAllocation>>;
-}
-
-/// PayrollRecord Repository Port
-#[async_trait]
-pub trait PayrollRecordRepository: Send + Sync {
-    async fn create(&self, payroll: &PayrollRecord) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<PayrollRecord>>;
-    async fn update(&self, payroll: &PayrollRecord) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: PayrollRecordListParams,
-    ) -> DomainResult<PaginatedResult<PayrollRecord>>;
-    async fn get_by_staff(&self, staff_id: EntityId) -> DomainResult<Vec<PayrollRecord>>;
-    async fn get_by_status(&self, status: &str) -> DomainResult<Vec<PayrollRecord>>;
-}
-
-/// Supplier Repository Port
-#[async_trait]
-pub trait SupplierRepository: Send + Sync {
-    async fn create(&self, supplier: &Supplier) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<Supplier>>;
-    async fn update(&self, supplier: &Supplier) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(&self, params: SupplierListParams) -> DomainResult<PaginatedResult<Supplier>>;
-}
-
-/// PurchaseOrder Repository Port
-#[async_trait]
-pub trait PurchaseOrderRepository: Send + Sync {
-    async fn create(&self, order: &PurchaseOrder) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<PurchaseOrder>>;
-    async fn update(&self, order: &PurchaseOrder) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: PurchaseOrderListParams,
-    ) -> DomainResult<PaginatedResult<PurchaseOrder>>;
-    async fn get_by_supplier(&self, supplier_id: EntityId) -> DomainResult<Vec<PurchaseOrder>>;
-    async fn get_by_status(&self, status: &str) -> DomainResult<Vec<PurchaseOrder>>;
-}
-
-/// Audit Log Repository Port
-#[async_trait]
-pub trait AuditLogRepository: Send + Sync {
-    async fn create(&self, log: &AuditLog) -> DomainResult<()>;
-    async fn list(&self, params: AuditLogListParams) -> DomainResult<PaginatedResult<AuditLog>>;
-    async fn get_by_entity(
-        &self,
-        entity_type: &str,
-        entity_id: EntityId,
-    ) -> DomainResult<Vec<AuditLog>>;
-    async fn get_by_user(&self, user_id: EntityId) -> DomainResult<Vec<AuditLog>>;
-}
-
-/// External Service Ports
-
-/// Email Service Port
-#[async_trait]
-pub trait EmailService: Send + Sync {
-    async fn send(
-        &self,
-        to: &[String],
-        subject: &str,
-        body: &str,
-        is_html: bool,
-    ) -> DomainResult<()>;
-    async fn send_with_attachments(
-        &self,
-        to: &[String],
-        subject: &str,
-        body: &str,
-        is_html: bool,
-        attachments: Vec<EmailAttachment>,
-    ) -> DomainResult<()>;
-    async fn send_template(
-        &self,
-        template: &str,
-        to: &[String],
-        variables: HashMap<String, String>,
-    ) -> DomainResult<()>;
-}
-
-/// SMS Service Port
-#[async_trait]
-pub trait SmsService: Send + Sync {
-    async fn send(&self, to: &str, message: &str) -> DomainResult<()>;
-    async fn send_bulk(&self, recipients: &[(String, String)], message: &str) -> DomainResult<()>;
-    async fn send_whatsapp(&self, to: &str, message: &str) -> DomainResult<()>;
-    async fn send_bulk_whatsapp(&self, recipients: &[(String, String)], message: &str) -> DomainResult<()>;
-}
-
-/// File Storage Port
-#[async_trait]
-pub trait FileStorage: Send + Sync {
-    async fn upload(&self, path: &str, content: &[u8], content_type: &str) -> DomainResult<String>;
-    async fn download(&self, path: &str) -> DomainResult<Vec<u8>>;
-    async fn delete(&self, path: &str) -> DomainResult<()>;
-    async fn get_download_url(&self, path: &str, expires_in: u64) -> DomainResult<String>;
-    async fn get_upload_url(
-        &self,
-        path: &str,
-        content_type: &str,
-        expires_in: u64,
-    ) -> DomainResult<String>;
-    async fn exists(&self, path: &str) -> DomainResult<bool>;
-    async fn copy(&self, from: &str, to: &str) -> DomainResult<()>;
-    async fn move_file(&self, from: &str, to: &str) -> DomainResult<()>;
-    async fn list(&self, prefix: &str) -> DomainResult<Vec<String>>;
-}
-
-/// Cache Port
-#[async_trait]
-pub trait Cache: Send + Sync {
-    async fn get(&self, key: &str) -> DomainResult<Option<String>>;
-    async fn set(&self, key: &str, value: &str, ttl: Option<u64>) -> DomainResult<()>;
-    async fn delete(&self, key: &str) -> DomainResult<()>;
-    async fn exists(&self, key: &str) -> DomainResult<bool>;
-    async fn increment(&self, key: &str, delta: i64) -> DomainResult<i64>;
-    async fn get_set(
-        &self,
-        key: &str,
-        value: &str,
-        ttl: Option<u64>,
-    ) -> DomainResult<Option<String>>;
-}
-
-/// Message Queue Port
-#[async_trait]
-pub trait MessageQueue: Send + Sync {
-    async fn publish(&self, subject: &str, payload: &[u8]) -> DomainResult<()>;
-    async fn subscribe(
-        &self,
-        subject: &str,
-        handler: Box<dyn Fn(&[u8]) -> DomainResult<()> + Send + Sync>,
-    ) -> DomainResult<()>;
-    async fn request(
-        &self,
-        subject: &str,
-        payload: &[u8],
-        timeout: std::time::Duration,
-    ) -> DomainResult<Vec<u8>>;
-}
-
-/// Event Publisher Port
-#[async_trait]
-pub trait EventPublisher: Send + Sync {
-    async fn publish(&self, event: domain::events::DomainEvent) -> DomainResult<()>;
-    async fn publish_batch(&self, events: Vec<domain::events::DomainEvent>) -> DomainResult<()>;
-}
-
-/// Password Hashing Port
-#[async_trait]
-pub trait PasswordHasher: Send + Sync {
-    async fn hash(&self, password: &str) -> DomainResult<String>;
-    async fn verify(&self, password: &str, hash: &str) -> DomainResult<bool>;
-}
-
-/// Token Store Port
-#[async_trait]
-pub trait TokenStore: Send + Sync {
-    async fn store_refresh_token(
-        &self,
-        user_id: EntityId,
-        token: String,
-        expires_at: DateTime<Utc>,
-    ) -> DomainResult<()>;
-    async fn validate_refresh_token(&self, token: &str) -> DomainResult<EntityId>;
-    async fn revoke_refresh_token(&self, token: &str) -> DomainResult<()>;
-    async fn revoke_all_user_tokens(&self, user_id: EntityId) -> DomainResult<()>;
-}
-
-/// Password Reset Store Port
-#[async_trait]
-pub trait PasswordResetStore: Send + Sync {
-    async fn store_token(
-        &self,
-        user_id: EntityId,
-        token: String,
-        expires_at: DateTime<Utc>,
-    ) -> DomainResult<()>;
-    async fn validate_token(&self, token: &str) -> DomainResult<EntityId>;
-    async fn consume_token(&self, token: &str) -> DomainResult<()>;
-}
-
-/// Email Verification Store Port
-#[async_trait]
-pub trait EmailVerificationStore: Send + Sync {
-    async fn store_token(
-        &self,
-        user_id: EntityId,
-        token: String,
-        expires_at: DateTime<Utc>,
-    ) -> DomainResult<()>;
-    async fn validate_token(&self, token: &str) -> DomainResult<EntityId>;
-    async fn consume_token(&self, token: &str) -> DomainResult<()>;
-}
-
-/// Rate Limiter Port
-#[async_trait]
-pub trait RateLimiter: Send + Sync {
-    async fn check_rate_limit(
-        &self,
-        key: &str,
-        limit: u32,
-        window_seconds: u64,
-    ) -> DomainResult<bool>;
-    async fn increment(&self, key: &str, window_seconds: u64) -> DomainResult<u32>;
-    async fn reset(&self, key: &str) -> DomainResult<()>;
-}
-
-/// Search Port
-#[async_trait]
-pub trait SearchService: Send + Sync {
-    async fn index_document(
-        &self,
-        index: &str,
-        id: &str,
-        document: serde_json::Value,
-    ) -> DomainResult<()>;
-    async fn delete_document(&self, index: &str, id: &str) -> DomainResult<()>;
-    async fn search(
-        &self,
-        index: &str,
-        query: &str,
-        filters: HashMap<String, String>,
-        pagination: Pagination,
-    ) -> DomainResult<SearchResults>;
-    async fn suggest(&self, index: &str, prefix: &str) -> DomainResult<Vec<String>>;
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SearchResults {
-    pub total: u64,
-    pub items: Vec<SearchHit>,
-    pub page: u32,
-    pub per_page: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SearchHit {
-    pub id: String,
-    pub score: f32,
-    pub document: serde_json::Value,
-}
-
-/// Composite types for repositories
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FacultyWithDepartments {
-    pub faculty: Faculty,
-    pub departments: Vec<Department>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DepartmentWithHead {
-    pub department: Department,
-    pub head: Option<Lecturer>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ProgramWithDetails {
-    pub program: Program,
-    pub department: Department,
-    pub courses: Vec<Course>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CourseDetails {
-    pub course: Course,
-    pub modules: Vec<CourseModule>,
-    pub prerequisites: Vec<CoursePrerequisite>,
-    pub lecturers: Vec<LecturerCourseAssignment>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct LessonWithContent {
-    pub lesson: Lesson,
-    pub materials: Vec<LearningMaterial>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AssignmentDetails {
-    pub assignment: Assignment,
-    pub attachments: Vec<AssignmentAttachment>,
-    pub questions: Vec<AssignmentQuestion>,
-    pub submission_count: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ExaminationDetails {
-    pub examination: Examination,
-    pub questions: Vec<ExaminationQuestion>,
-    pub attempt_count: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuizDetails {
-    pub quiz: Quiz,
-    pub questions: Vec<QuizQuestion>,
-    pub attempt_count: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AttendanceSummary {
-    pub student_id: EntityId,
-    pub total_sessions: u32,
-    pub attended: u32,
-    pub absent: u32,
-    pub late: u32,
-    pub excused: u32,
-    pub percentage: f32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CourseAttendanceSummary {
-    pub course_id: EntityId,
-    pub total_students: u32,
-    pub average_percentage: f32,
-    pub sessions_held: u32,
-    pub below_threshold: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct EmailAttachment {
-    pub filename: String,
-    pub content: Vec<u8>,
-    pub mime_type: String,
-}
-
-/// Discussion Thread with details
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DiscussionThreadWithDetails {
-    pub thread: DiscussionThread,
-    pub author_name: Option<String>,
-    pub course_name: Option<String>,
-    pub post_count: u32,
-    pub is_subscribed: bool,
-    pub user_reaction: Option<ReactionType>,
-}
-
-/// Discussion Post with details
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DiscussionPostWithDetails {
-    pub post: DiscussionPost,
-    pub author_name: Option<String>,
-    pub author_role: Option<UserRole>,
-    pub reaction_counts: std::collections::HashMap<ReactionType, u32>,
-    pub user_reaction: Option<ReactionType>,
-    pub replies: Vec<DiscussionPostWithDetails>,
-    pub is_solution: bool,
+    async fn list(&self, params: CertificateListParams) -> DomainResult<PaginatedResult<Certificate>>;
+    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<Certificate>>;
+    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<Certificate>>;
 }
 
 /// Discussion Repository Port
 #[async_trait]
 pub trait DiscussionRepository: Send + Sync {
     async fn create_thread(&self, thread: &DiscussionThread) -> DomainResult<()>;
-    async fn get_thread(&self, id: EntityId) -> DomainResult<Option<DiscussionThread>>;
+    async fn get_thread_by_id(&self, id: EntityId) -> DomainResult<Option<DiscussionThread>>;
     async fn update_thread(&self, thread: &DiscussionThread) -> DomainResult<()>;
     async fn delete_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_threads(
-        &self,
-        params: ThreadListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>>;
-    async fn get_course_threads(
-        &self,
-        course_id: EntityId,
-        params: ThreadListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>>;
-    async fn get_student_threads(
-        &self,
-        student_id: EntityId,
-        params: ThreadListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>>;
-    async fn pin_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn unpin_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn lock_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn unlock_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn resolve_thread(&self, id: EntityId) -> DomainResult<()>;
-    async fn get_thread_with_details(
-        &self,
-        id: EntityId,
-        user_id: Option<EntityId>,
-    ) -> DomainResult<Option<DiscussionThreadWithDetails>>;
-
+    async fn list_threads(&self, params: ThreadListParams) -> DomainResult<PaginatedResult<DiscussionThread>>;
     async fn create_post(&self, post: &DiscussionPost) -> DomainResult<()>;
-    async fn get_post(&self, id: EntityId) -> DomainResult<Option<DiscussionPost>>;
-    async fn update_post(&self, post: &DiscussionPost) -> DomainResult<()>;
-    async fn delete_post(&self, id: EntityId) -> DomainResult<()>;
-    async fn list_thread_posts(
-        &self,
-        thread_id: EntityId,
-        params: PostListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionPost>>;
-    async fn mark_as_solution(&self, post_id: EntityId) -> DomainResult<()>;
-    async fn get_thread_posts_with_details(
-        &self,
-        thread_id: EntityId,
-        user_id: Option<EntityId>,
-        params: PostListParams,
-    ) -> DomainResult<PaginatedResult<DiscussionPostWithDetails>>;
-
-    async fn add_reaction(&self, reaction: &DiscussionReaction) -> DomainResult<()>;
-    async fn remove_reaction(&self, post_id: EntityId, user_id: EntityId) -> DomainResult<()>;
-    async fn get_post_reactions(&self, post_id: EntityId) -> DomainResult<Vec<DiscussionReaction>>;
-
-    async fn subscribe_to_thread(&self, thread_id: EntityId, user_id: EntityId)
-        -> DomainResult<()>;
-    async fn unsubscribe_from_thread(
-        &self,
-        thread_id: EntityId,
-        user_id: EntityId,
-    ) -> DomainResult<()>;
-    async fn get_thread_subscribers(&self, thread_id: EntityId) -> DomainResult<Vec<EntityId>>;
-    async fn is_subscribed(&self, thread_id: EntityId, user_id: EntityId) -> DomainResult<bool>;
-
-    async fn search_threads(
-        &self,
-        params: ThreadSearchParams,
-    ) -> DomainResult<PaginatedResult<DiscussionThread>>;
-    async fn search_posts(
-        &self,
-        params: PostSearchParams,
-    ) -> DomainResult<PaginatedResult<DiscussionPost>>;
+    async fn get_post_by_id(&self, id: EntityId) -> DomainResult<Option<DiscussionPost>>;
+    async fn list_posts(&self, params: PostListParams) -> DomainResult<PaginatedResult<DiscussionPost>>;
+    async fn create_reaction(&self, reaction: &DiscussionReaction) -> DomainResult<()>;
+    async fn get_reactions(&self, post_id: EntityId) -> DomainResult<Vec<DiscussionReaction>>;
 }
 
-/// CourseApplication Repository Port
+/// Email Service Port
 #[async_trait]
-pub trait CourseApplicationRepository: Send + Sync {
-    async fn create(&self, application: &CourseApplication) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<CourseApplication>>;
-    async fn update(&self, application: &CourseApplication) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: ApplicationListParams,
-    ) -> DomainResult<PaginatedResult<CourseApplication>>;
-    async fn get_by_student(&self, student_id: EntityId) -> DomainResult<Vec<CourseApplication>>;
-    async fn get_by_course(&self, course_id: EntityId) -> DomainResult<Vec<CourseApplication>>;
-    async fn get_by_status(&self, status: &str) -> DomainResult<Vec<CourseApplication>>;
+pub trait EmailService: Send + Sync {
+    async fn send_email(&self, to: &[String], subject: &str, body: &str, is_html: bool) -> DomainResult<()>;
 }
 
-/// ApplicationDocument Repository Port
+/// SMS Service Port
 #[async_trait]
-pub trait ApplicationDocumentRepository: Send + Sync {
-    async fn create(&self, document: &ApplicationDocument) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<ApplicationDocument>>;
-    async fn update(&self, document: &ApplicationDocument) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: ApplicationListParams,
-    ) -> DomainResult<PaginatedResult<ApplicationDocument>>;
-    async fn get_by_application(
-        &self,
-        application_id: EntityId,
-    ) -> DomainResult<Vec<ApplicationDocument>>;
-}
-
-/// EligibilityRule Repository Port
-#[async_trait]
-pub trait EligibilityRuleRepository: Send + Sync {
-    async fn create(&self, rule: &EligibilityRule) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<EligibilityRule>>;
-    async fn update(&self, rule: &EligibilityRule) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: EligibilityRuleListParams,
-    ) -> DomainResult<PaginatedResult<EligibilityRule>>;
-    async fn get_by_course(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<EligibilityRule>>;
-}
-
-/// CourseRequirement Repository Port
-#[async_trait]
-pub trait CourseRequirementRepository: Send + Sync {
-    async fn create(&self, requirement: &CourseRequirement) -> DomainResult<()>;
-    async fn get_by_id(&self, id: EntityId) -> DomainResult<Option<CourseRequirement>>;
-    async fn update(&self, requirement: &CourseRequirement) -> DomainResult<()>;
-    async fn delete(&self, id: EntityId) -> DomainResult<()>;
-    async fn list(
-        &self,
-        params: CourseRequirementListParams,
-    ) -> DomainResult<PaginatedResult<CourseRequirement>>;
-    async fn get_by_course(
-        &self,
-        course_id: EntityId,
-    ) -> DomainResult<Vec<CourseRequirement>>;
+pub trait SmsService: Send + Sync {
+    async fn send_sms(&self, to: &str, message: &str) -> DomainResult<()>;
+    async fn send_whatsapp(&self, to: &str, message: &str) -> DomainResult<()>;
 }

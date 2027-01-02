@@ -6,10 +6,10 @@ use crate::common::{
     WorkerStats,
 };
 use crate::services::worker::*;
+use crate::ports::WorkerRepository;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
-use application::ports::WorkerRepository;
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -142,7 +142,7 @@ impl WorkerService for WorkerServiceImpl {
         };
 
         let tasks = self.worker_repo.get_worker_tasks(worker_id, params.status).await?;
-        
+
         let start = ((pagination.page - 1) * pagination.per_page) as usize;
         let end = (start + pagination.per_page as usize).min(tasks.len());
         let paginated = tasks[start..end].to_vec();

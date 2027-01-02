@@ -11,13 +11,11 @@ use crate::common::{
     EligibilityRuleResponse, CourseRequirementResponse,
 };
 use crate::services::enrollment::*;
+use crate::ports::{CourseRequirementRepository, EligibilityRuleRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
-use application::ports::{CourseRequirementRepository, EligibilityRuleRepository};
-use infrastructure::repositories::{CourseRequirementRepositoryImpl, EligibilityRuleRepositoryImpl};
-use crate::common::{CourseRequirement, EligibilityRule};
 use std::sync::Arc;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -32,13 +30,17 @@ pub struct EnrollmentServiceImpl {
 }
 
 impl EnrollmentServiceImpl {
-    pub fn new(pool: PgPool) -> Self {
+    pub fn new(
+        pool: PgPool,
+        course_requirement_repo: Arc<dyn CourseRequirementRepository>,
+        eligibility_rule_repo: Arc<dyn EligibilityRuleRepository>,
+    ) -> Self {
         Self {
             pool,
             email_service: None,
             sms_service: None,
-            course_requirement_repo: Arc::new(CourseRequirementRepositoryImpl::new(pool.clone())),
-            eligibility_rule_repo: Arc::new(EligibilityRuleRepositoryImpl::new(pool.clone())),
+            course_requirement_repo,
+            eligibility_rule_repo,
         }
     }
 
@@ -46,13 +48,15 @@ impl EnrollmentServiceImpl {
         pool: PgPool,
         email_service: Arc<dyn crate::ports::EmailService>,
         sms_service: Arc<dyn crate::ports::SmsService>,
+        course_requirement_repo: Arc<dyn CourseRequirementRepository>,
+        eligibility_rule_repo: Arc<dyn EligibilityRuleRepository>,
     ) -> Self {
         Self {
             pool,
             email_service: Some(email_service),
             sms_service: Some(sms_service),
-            course_requirement_repo: Arc::new(CourseRequirementRepositoryImpl::new(pool.clone())),
-            eligibility_rule_repo: Arc::new(EligibilityRuleRepositoryImpl::new(pool.clone())),
+            course_requirement_repo,
+            eligibility_rule_repo,
         }
     }
 
@@ -75,11 +79,12 @@ pub struct CourseEnrollmentInfo {
     pub price: Option<i64>,
 }
 
+impl EnrollmentServiceImpl {
     /// Generate username and temporary password for a student
     fn generate_credentials(&self, first_name: &str, last_name: &str, student_id: &str) -> (String, String) {
         let base = format!("{}{}", first_name.to_lowercase(), last_name.to_lowercase());
         let username = format!("{}{}", base, &student_id[..6]);
-        let password = format!("{}{}{}", 
+        let password = format!("{}{}{}",
             first_name.chars().next().unwrap_or('A').to_uppercase(),
             last_name.chars().next().unwrap_or('B').to_uppercase(),
             &student_id[..4]
@@ -131,6 +136,7 @@ pub struct CourseEnrollmentInfo {
 
         Ok(enrollment)
     }
+}
 
 #[async_trait]
 impl EnrollmentService for EnrollmentServiceImpl {
@@ -204,15 +210,15 @@ impl EnrollmentService for EnrollmentServiceImpl {
         cmd: SubmitApplicationCommand,
     ) -> DomainResult<CourseApplicationResponse> {
         let now = Utc::now();
-        
+
         // Check eligibility first
         let is_eligible = self.check_eligibility(cmd.student_id, cmd.course_id).await?;
-        
+
         // Get course to determine enrollment type and price
         let course = self.get_course_for_enrollment(cmd.course_id).await?;
         let enrollment_type = course.enrollment_type.unwrap_or("Free".to_string());
         let course_price = course.price.unwrap_or(0);
-        
+
         let (status, reviewed_at, payment_reference) = if is_eligible {
             if enrollment_type == "Free" {
                 (ApplicationStatus::Approved.to_string(), Some(now), None)
@@ -222,7 +228,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         } else {
             (ApplicationStatus::Rejected.to_string(), Some(now), None)
         };
-        
+
         let application = CourseApplicationResponse {
             id: EntityId::new(),
             student_id: cmd.student_id,
@@ -237,14 +243,14 @@ impl EnrollmentService for EnrollmentServiceImpl {
             reviewed_by: if is_eligible { Some(EntityId::new()) } else { None }, // System user
             rejection_reason: if !is_eligible { Some("Does not meet course requirements".to_string()) } else { None },
             payment_reference: None,
-            payment_deadline: if enrollment_type == "Paid" && is_eligible { 
-                Some(now + chrono::Duration::days(7)) 
+            payment_deadline: if enrollment_type == "Paid" && is_eligible {
+                Some(now + chrono::Duration::days(7))
             } else { None },
             created_at: now,
         };
-        
+
         // TODO: Insert into database
-        
+
         // If eligible and Paid, auto-request payment
         if is_eligible && enrollment_type == "Paid" {
             let _ = self.request_payment(RequestPaymentCommand {
@@ -254,14 +260,14 @@ impl EnrollmentService for EnrollmentServiceImpl {
                 payment_deadline: Some((now + chrono::Duration::days(7)).to_rfc3339()),
             }).await;
         }
-        
+
         // If eligible and Free, auto-enroll
         if is_eligible && enrollment_type == "Free" {
             if let Some(semester_id) = cmd.semester_id {
                 let _ = self.auto_enroll_student(cmd.student_id, cmd.course_id, Some(semester_id)).await;
             }
         }
-        
+
         Ok(application)
     }
 
@@ -307,7 +313,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         cmd: ReviewApplicationCommand,
     ) -> DomainResult<CourseApplicationResponse> {
         let application = self.get_application(cmd.application_id).await?;
-        
+
         let new_status = match cmd.status {
             ApplicationStatus::Approved => ApplicationStatus::Approved,
             ApplicationStatus::Rejected => ApplicationStatus::Rejected,
@@ -329,11 +335,11 @@ impl EnrollmentService for EnrollmentServiceImpl {
             // For now, assume we can get it from course
             // If Free -> auto-enroll
             // If Paid -> set to PaymentPending
-            
+
             // This is where we'd check the course's enrollment_type
             // For now, we'll simulate with a placeholder
             let enrollment_type = "Free"; // Would come from course config
-            
+
             if enrollment_type == "Free" {
                 // Auto-enroll the student
                 if let Some(semester_id) = updated.semester_id {
@@ -353,7 +359,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         cmd: RequestPaymentCommand,
     ) -> DomainResult<CourseApplicationResponse> {
         let application = self.get_application(cmd.application_id).await?;
-        
+
         // TODO: Update application with payment info
         let updated = CourseApplicationResponse {
             payment_reference: Some(Uuid::new_v4().to_string()),
@@ -370,31 +376,31 @@ impl EnrollmentService for EnrollmentServiceImpl {
         cmd: VerifyPaymentCommand,
     ) -> DomainResult<CourseApplicationResponse> {
         let application = self.get_application(cmd.application_id).await?;
-        
+
         // Check if payment is verified
         let payment_verified = matches!(cmd.payment_status.as_str(), "verified" | "paid" | "completed");
-        
+
         let updated = if payment_verified {
             // AUTO-ENROLLMENT LOGIC for PAID courses after payment verification
             // Auto-enroll the student
             if let Some(semester_id) = application.semester_id {
                 let enrollment = self.auto_enroll_student(application.student_id, application.course_id, Some(semester_id)).await?;
-                
+
                 // Generate credentials for student
                 let student = self.get_student_for_credentials(application.student_id).await?;
                 let course_name = self.get_course_name(application.course_id).await?;
                 let (username, password) = self.generate_credentials(&student.first_name, &student.last_name, &application.student_id.to_string());
-                
+
                 // Store credentials (password should be hashed in real implementation)
                 self.store_student_credentials(application.student_id, &username, &password).await?;
-                
+
                 // Send credentials to student
                 let _ = self.send_credentials_email(&student.email, &username, &password, &course_name).await;
                 if let Some(phone) = student.phone {
                     let _ = self.send_credentials_whatsapp(&phone, &username, &password, &course_name).await;
                 }
             }
-            
+
             CourseApplicationResponse {
                 status: ApplicationStatus::Approved.to_string(),
                 reviewed_at: Some(Utc::now()),
@@ -518,7 +524,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
             .get_by_id(id)
             .await?
             .ok_or(DomainError::NotFound("Course requirement not found".into()))?;
-        
+
         Ok(CourseRequirementResponse {
             id: requirement.id,
             course_id: requirement.course_id,
@@ -580,7 +586,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         requirement.version += 1;
 
         let updated = self.course_requirement_repo.update(&requirement).await?;
-        
+
         Ok(CourseRequirementResponse {
             id: updated.id,
             course_id: updated.course_id,
@@ -601,7 +607,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         course_id: EntityId,
     ) -> DomainResult<Vec<CourseRequirementResponse>> {
         let requirements = self.course_requirement_repo.get_course_requirements(course_id).await?;
-        
+
         Ok(requirements.into_iter().map(|r| CourseRequirementResponse {
             id: r.id,
             course_id: r.course_id,
@@ -651,7 +657,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
             .get_by_id(id)
             .await?
             .ok_or(DomainError::NotFound("Eligibility rule not found".into()))?;
-        
+
         Ok(EligibilityRuleResponse {
             id: rule.id,
             course_id: rule.course_id,
@@ -713,7 +719,7 @@ impl EnrollmentService for EnrollmentServiceImpl {
         rule.version += 1;
 
         let updated = self.eligibility_rule_repo.update(&rule).await?;
-        
+
         Ok(EligibilityRuleResponse {
             id: updated.id,
             course_id: updated.course_id,
@@ -723,14 +729,14 @@ impl EnrollmentService for EnrollmentServiceImpl {
             description: updated.description,
             created_at: updated.created_at,
         })
-        }
+    }
 
     async fn get_eligibility_rules_by_course(
         &self,
         course_id: EntityId,
     ) -> DomainResult<Vec<EligibilityRuleResponse>> {
         let rules = self.eligibility_rule_repo.get_course_rules(course_id).await?;
-        
+
         Ok(rules.into_iter().map(|r| EligibilityRuleResponse {
             id: r.id,
             course_id: r.course_id,
@@ -749,12 +755,12 @@ impl EnrollmentService for EnrollmentServiceImpl {
     ) -> DomainResult<bool> {
         // Check all eligibility rules for the course
         let rules = self.eligibility_rule_repo.get_course_rules(course_id).await?;
-        
+
         for rule in rules {
             if !rule.is_required {
                 continue;
             }
-            
+
             // Evaluate rule based on type
             let meets_rule = match rule.rule_type.as_str() {
                 "prerequisite_course" => {
@@ -787,12 +793,12 @@ impl EnrollmentService for EnrollmentServiceImpl {
                 }
                 _ => true, // Unknown rule type - allow
             };
-            
+
             if !meets_rule {
                 return Ok(false);
             }
         }
-        
+
         Ok(true)
     }
 }
@@ -836,7 +842,7 @@ impl EnrollmentServiceImpl {
         let student_last_name = "Doe"; // placeholder
         let student_email = "student@example.com"; // placeholder
         let student_phone = "+1234567890"; // placeholder
-        
+
         // Get course info
         let course_name = "Course Name"; // placeholder
 

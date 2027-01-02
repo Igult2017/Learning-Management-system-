@@ -8,16 +8,16 @@ use crate::common::{
     PaginatedResult, Pagination, Percentage, Sort,
     SubmissionFilters, SubmissionListParams,
     UpdateAssignmentQuestionCommand, UpdateAssignmentCommand,
-    AssignmentDetails, AssignmentQuestion, AssignmentSubmission,
+    AssignmentDetails, AssignmentSubmission,
     EnrollmentStatus, CourseEnrollmentInfo,
     StudentAssignment, StudentAssignmentListParams,
 };
 use crate::services::assignment::*;
+use crate::ports::{AssignmentQuestionRepository, AssignmentRepository, AssignmentAttachmentRepository, AssignmentSubmissionRepository, CourseRepository, EnrollmentRepository, StudentRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::enums::EnrollmentType;
-use application::ports::{AssignmentQuestionRepository, AssignmentRepository, AssignmentAttachmentRepository, AssignmentSubmissionRepository, CourseRepository, EnrollmentRepository, StudentRepository};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -108,7 +108,7 @@ impl AssignmentServiceImpl {
 
     async fn check_and_auto_close(&self, assignment: &Assignment) -> DomainResult<()> {
         let now = Utc::now();
-        
+
         // Check if assignment should be auto-closed
         if assignment.is_scheduled && assignment.auto_close_date.is_some() {
             let auto_close = assignment.auto_close_date.unwrap();
@@ -119,12 +119,12 @@ impl AssignmentServiceImpl {
                 updated.updated_at = Utc::now();
                 updated.version += 1;
                 self.assignment_repo.update(&updated).await?;
-                
+
                 // Prevent further submissions by updating status
                 // This will be enforced in submit_assignment
             }
         }
-        
+
         Ok(())
     }
 }
@@ -133,7 +133,7 @@ impl AssignmentServiceImpl {
 impl AssignmentService for AssignmentServiceImpl {
     async fn create_assignment(&self, cmd: CreateAssignmentCommand) -> DomainResult<Assignment> {
         let now = Utc::now();
-        
+
         // Determine status based on scheduling
         let status = if cmd.is_scheduled && cmd.auto_open_date.is_some() {
             let auto_open = cmd.auto_open_date.unwrap();
@@ -212,18 +212,18 @@ impl AssignmentService for AssignmentServiceImpl {
 
     async fn get_assignment_with_details(&self, id: EntityId) -> DomainResult<AssignmentDetails> {
         let assignment = self.get_assignment(id).await?;
-        
+
         // Check and auto-close if needed
         self.check_and_auto_close(&assignment).await?;
-        
+
         let questions = self.assignment_question_repo.list_by_assignment(id).await?;
         let attachments = self.assignment_attachment_repo.list_by_assignment(id).await?;
-        
+
         // Get submission count
         let submissions = self.assignment_submission_repo
             .get_assignment_submissions(id)
             .await?;
-        
+
         Ok(AssignmentDetails {
             assignment,
             attachments,
@@ -238,7 +238,7 @@ impl AssignmentService for AssignmentServiceImpl {
         cmd: UpdateAssignmentCommand,
     ) -> DomainResult<Assignment> {
         let mut assignment = self.get_assignment(id).await?;
-        
+
         if let Some(title) = cmd.title { assignment.title = title; }
         if let Some(description) = cmd.description { assignment.description = Some(description); }
         if let Some(instructions) = cmd.instructions { assignment.instructions = Some(instructions); }
@@ -257,15 +257,15 @@ impl AssignmentService for AssignmentServiceImpl {
         if let Some(plagiarism_check) = cmd.plagiarism_check { assignment.plagiarism_check = plagiarism_check; }
         if let Some(grade_publish_date) = cmd.grade_publish_date { assignment.grade_publish_date = Some(grade_publish_date); }
         if let Some(status) = cmd.status { assignment.status = status; }
-        
+
         // Scheduling updates
         if let Some(auto_open_date) = cmd.auto_open_date { assignment.auto_open_date = Some(auto_open_date); }
         if let Some(auto_close_date) = cmd.auto_close_date { assignment.auto_close_date = Some(auto_close_date); }
         if let Some(is_scheduled) = cmd.is_scheduled { assignment.is_scheduled = is_scheduled; }
-        
+
         assignment.updated_at = Utc::now();
         assignment.version += 1;
-        
+
         self.assignment_repo.update(&assignment).await
     }
 
@@ -275,13 +275,13 @@ impl AssignmentService for AssignmentServiceImpl {
         for q in questions {
             self.assignment_question_repo.delete(q.id).await?;
         }
-        
+
         // Delete attachments
         let attachments = self.assignment_attachment_repo.list_by_assignment(id).await?;
         for a in attachments {
             self.assignment_attachment_repo.delete(a.id).await?;
         }
-        
+
         self.assignment_repo.delete(id).await
     }
 
@@ -293,24 +293,24 @@ impl AssignmentService for AssignmentServiceImpl {
             page: params.pagination.page,
             per_page: params.pagination.per_page,
         };
-        
-        let rows = sqlx::query!(
-            "SELECT * FROM assignments ORDER BY created_at DESC LIMIT $1 OFFSET $2",
-            pagination.per_page as i64,
-            ((pagination.page - 1) * pagination.per_page) as i64
+
+        let rows = sqlx::query(
+            "SELECT * FROM assignments ORDER BY created_at DESC LIMIT $1 OFFSET $2"
         )
+        .bind(pagination.per_page as i64)
+        .bind(((pagination.page - 1) * pagination.per_page) as i64)
         .fetch_all(&self.pool)
         .await
         .map_err(|e| DomainError::Database(e.to_string()))?;
-        
-        let total = sqlx::query_scalar!("SELECT COUNT(*) FROM assignments")
+
+        let total = sqlx::query_scalar("SELECT COUNT(*) FROM assignments")
             .fetch_one(&self.pool)
             .await
             .map_err(|e| DomainError::Database(e.to_string()))?
             .unwrap_or(0) as u64;
-        
+
         let assignments: Vec<Assignment> = rows.into_iter().map(|r| self.map_assignment(r)).collect();
-        
+
         Ok(PaginatedResult::new(assignments, total, pagination))
     }
 
@@ -345,13 +345,13 @@ impl AssignmentService for AssignmentServiceImpl {
     ) -> DomainResult<AssignmentSubmission> {
         // Check if assignment is open for submissions
         let assignment = self.get_assignment(cmd.assignment_id).await?;
-        
+
         // Check if assignment is open for submissions
         let now = Utc::now();
         if assignment.status == "closed" {
             return Err(DomainError::Validation("Assignment is closed for submissions".into()));
         }
-        
+
         // Check if past due date (and not in grace period)
         if let Some(due_date) = assignment.due_date {
             if now > due_date {
@@ -361,7 +361,7 @@ impl AssignmentService for AssignmentServiceImpl {
                 }
             }
         }
-        
+
         // Check auto-close
         if assignment.is_scheduled {
             if let Some(auto_close) = assignment.auto_close_date {
@@ -370,12 +370,12 @@ impl AssignmentService for AssignmentServiceImpl {
                 }
             }
         }
-        
+
         // Check submission attempts
         let existing = self.assignment_submission_repo
             .get_latest_submission(cmd.student_id, cmd.assignment_id)
             .await?;
-        
+
         let attempt_number = match existing {
             Some(_) => {
                 if !assignment.allow_resubmission {
@@ -392,7 +392,7 @@ impl AssignmentService for AssignmentServiceImpl {
             }
             None => 1,
         };
-        
+
         let submission = AssignmentSubmission {
             id: EntityId::new(),
             assignment_id: cmd.assignment_id,
@@ -406,10 +406,10 @@ impl AssignmentService for AssignmentServiceImpl {
             updated_at: Utc::now(),
             version: 1,
         };
-        
+
         // Save submission
         // self.assignment_submission_repo.create(&submission).await?;
-        
+
         Ok(submission)
     }
 
@@ -459,14 +459,14 @@ impl AssignmentService for AssignmentServiceImpl {
     // Question management
     async fn add_question(&self, cmd: CreateAssignmentQuestionCommand) -> DomainResult<AssignmentQuestion> {
         let now = Utc::now();
-        
+
         // Verify assignment exists
         self.get_assignment(cmd.assignment_id).await?;
-        
+
         // Get the next order index
         let questions = self.assignment_question_repo.list_by_assignment(cmd.assignment_id).await?;
         let order_index = questions.len() as i32;
-        
+
         let question = AssignmentQuestion {
             id: EntityId::new(),
             assignment_id: cmd.assignment_id,
@@ -480,7 +480,7 @@ impl AssignmentService for AssignmentServiceImpl {
             updated_at: Utc::now(),
             version: 1,
         };
-        
+
         self.assignment_question_repo.create(&question).await?;
         Ok(question)
     }
@@ -494,17 +494,17 @@ impl AssignmentService for AssignmentServiceImpl {
             .get_by_id(question_id)
             .await?
             .ok_or(DomainError::NotFound("Question not found".into()))?;
-        
+
         if let Some(text) = cmd.question_text { question.question_text = text; }
         if let Some(qtype) = cmd.question_type { question.question_type = qtype; }
         if let Some(options) = cmd.options { question.options = Some(options); }
         if let Some(answer) = cmd.correct_answer { question.correct_answer = Some(answer); }
         if let Some(points) = cmd.points { question.points = points; }
         if let Some(order) = cmd.order_index { question.order_index = order; }
-        
+
         question.updated_at = Utc::now();
         question.version += 1;
-        
+
         self.assignment_question_repo.update(&question).await
     }
 
@@ -524,39 +524,39 @@ impl AssignmentService for AssignmentServiceImpl {
         auto_close: Option<DateTime<Utc>>,
     ) -> DomainResult<Assignment> {
         let mut assignment = self.get_assignment(assignment_id).await?;
-        
+
         assignment.auto_open_date = auto_open;
         assignment.auto_close_date = auto_close;
         assignment.is_scheduled = auto_open.is_some() || auto_close.is_some();
-        
+
         // Update status based on scheduling
         if let Some(open) = auto_open {
             if open > Utc::now() {
                 assignment.status = "scheduled".to_string();
             }
         }
-        
+
         assignment.updated_at = Utc::now();
         assignment.version += 1;
-        
+
         self.assignment_repo.update(&assignment).await
     }
 
     async fn check_and_update_scheduled_assignments(&self) -> DomainResult<()> {
         let now = Utc::now();
-        
+
         // Get all scheduled assignments
-        let assignments = sqlx::query!(
+        let assignments = sqlx::query(
             "SELECT * FROM assignments WHERE is_scheduled = true AND status IN ('scheduled', 'published')"
         )
         .fetch_all(&self.pool)
         .await
         .map_err(|e| DomainError::Database(e.to_string()))?;
-        
+
         for row in assignments {
             let mut assignment = self.map_assignment(row);
             let mut updated = false;
-            
+
             // Check if should auto-open
             if assignment.status == "scheduled" {
                 if let Some(auto_open) = assignment.auto_open_date {
@@ -566,7 +566,7 @@ impl AssignmentService for AssignmentServiceImpl {
                     }
                 }
             }
-            
+
             // Check if should auto-close
             if assignment.status == "published" {
                 if let Some(auto_close) = assignment.auto_close_date {
@@ -576,14 +576,14 @@ impl AssignmentService for AssignmentServiceImpl {
                     }
                 }
             }
-            
+
             if updated {
                 assignment.updated_at = Utc::now();
                 assignment.version += 1;
                 self.assignment_repo.update(&assignment).await?;
             }
         }
-        
+
         Ok(())
     }
 
@@ -593,7 +593,7 @@ impl AssignmentService for AssignmentServiceImpl {
         params: StudentAssignmentListParams,
     ) -> DomainResult<PaginatedResult<StudentAssignment>> {
         let pagination = params.pagination;
-        
+
         // For now return empty - would need proper query building with dynamic parameters
         Ok(PaginatedResult::new(vec![], 0, pagination))
     }

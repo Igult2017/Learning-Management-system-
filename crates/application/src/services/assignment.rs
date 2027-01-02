@@ -4,12 +4,16 @@ use crate::common::{
     AssignmentFilters, AssignmentListParams, DeadlineExtension, EntityId, PaginatedResult,
     Pagination, Percentage, Sort, SubmissionFilters, SubmissionListParams,
     StudentAssignment, StudentAssignmentListParams,
+    CreateAssignmentQuestionCommand, UpdateAssignmentQuestionCommand,
+    CreateAssignmentCommand, UpdateAssignmentCommand,
+    AssignmentQuestion, AssignmentAttachment, AssignmentSubmission,
+    AssignmentDetails,
 };
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
 use domain::{
-    Assignment, AssignmentAttachment, AssignmentQuestion, AssignmentQuestionType, AssignmentStatus, AssignmentSubmission, AssignmentType,
+    Assignment, AssignmentQuestionType, AssignmentStatus, AssignmentType,
     SubmissionFile, SubmissionStatus,
 };
 
@@ -88,94 +92,6 @@ pub trait AssignmentAttachmentService: Send + Sync {
 
 /// Commands
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct CreateAssignmentCommand {
-    pub course_id: EntityId,
-    pub lecturer_id: EntityId,
-    pub title: String,
-    pub description: String,
-    pub instructions: Option<String>,
-    pub max_score: u16,
-    pub weight: Percentage,
-    pub release_date: DateTime<Utc>,
-    pub due_date: DateTime<Utc>,
-    pub late_deadline: Option<DateTime<Utc>>,
-    pub grace_period_minutes: u32,
-    pub late_penalty_per_day: Percentage,
-    pub allowed_file_types: Vec<String>,
-    pub max_file_size_mb: u32,
-    pub max_submission_attempts: u8,
-    pub allow_resubmission: bool,
-    pub resubmission_deadline: Option<DateTime<Utc>>,
-    pub plagiarism_check: bool,
-    pub grade_publish_date: Option<DateTime<Utc>>,
-    pub is_group_assignment: bool,
-    pub max_group_size: u8,
-    // Scheduling
-    pub auto_open_date: Option<DateTime<Utc>>,
-    pub auto_close_date: Option<DateTime<Utc>>,
-    pub is_scheduled: bool,
-    // Questions
-    pub questions: Option<Vec<CreateAssignmentQuestionCommand>>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct CreateAssignmentQuestionCommand {
-    pub question_text: String,
-    pub question_type: String, // essay, short_answer, multiple_choice, true_false, file_upload, fill_in_blank
-    pub options: Option<serde_json::Value>,
-    pub correct_answer: Option<String>,
-    pub points: u32,
-    pub order_index: i32,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct UpdateAssignmentQuestionCommand {
-    pub question_text: Option<String>,
-    pub question_type: Option<String>,
-    pub options: Option<serde_json::Value>,
-    pub correct_answer: Option<String>,
-    pub points: Option<u32>,
-    pub order_index: Option<i32>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct AssignmentQuestion {
-    pub id: EntityId,
-    pub assignment_id: EntityId,
-    pub question_text: String,
-    pub question_type: String,
-    pub options: Option<serde_json::Value>,
-    pub correct_answer: Option<String>,
-    pub points: u32,
-    pub order_index: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub version: i64,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct UpdateAssignmentCommand {
-    pub title: Option<String>,
-    pub description: Option<String>,
-    pub instructions: Option<String>,
-    pub max_score: Option<u16>,
-    pub weight: Option<Percentage>,
-    pub release_date: Option<DateTime<Utc>>,
-    pub due_date: Option<DateTime<Utc>>,
-    pub late_deadline: Option<DateTime<Utc>>,
-    pub grace_period_minutes: Option<u32>,
-    pub late_penalty_per_day: Option<Percentage>,
-    pub allowed_file_types: Option<Vec<String>>,
-    pub max_file_size_mb: Option<u32>,
-    pub max_submission_attempts: Option<u8>,
-    pub allow_resubmission: Option<bool>,
-    pub resubmission_deadline: Option<DateTime<Utc>>,
-    pub plagiarism_check: Option<bool>,
-    pub grade_publish_date: Option<DateTime<Utc>>,
-    pub status: Option<AssignmentStatus>,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AddAttachmentCommand {
     pub assignment_id: EntityId,
     pub file_name: String,
@@ -232,16 +148,6 @@ pub struct UploadAttachmentCommand {
 }
 
 /// Response types
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct AssignmentDetails {
-    pub assignment: Assignment,
-    pub attachments: Vec<AssignmentAttachment>,
-    pub submission_count: u32,
-    pub graded_count: u32,
-    pub average_score: Option<f32>,
-}
-
-/// Paginated result
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AssignmentStatusInfo {
     pub assignment_id: EntityId,

@@ -85,13 +85,6 @@ pub struct InstructorBlogUpdate {
     pub status: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct InstructorBlogListParams {
-    pub page: Option<u32>,
-    pub per_page: Option<u32>,
-    pub status: Option<String>,
-}
-
 impl InstructorBlogServiceImpl {
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
@@ -110,24 +103,31 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
             per_page: params.per_page.unwrap_or(20),
         };
 
-        let rows = sqlx::query!(
-            "SELECT * FROM instructor_blog_posts WHERE author_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3",
-            Uuid::from_bytes(instructor_id.into_bytes()),
-            pagination.per_page as i64,
-            ((pagination.page - 1) * pagination.per_page) as i64
+        let author_id = Uuid::from_bytes(instructor_id.into_bytes());
+        
+        // Build query dynamically to avoid sqlx::query! macro requiring DATABASE_URL at compile time
+        let query = sqlx::query(
+            "SELECT * FROM instructor_blog_posts WHERE author_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3"
         )
-        .fetch_all(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind(author_id)
+        .bind(pagination.per_page as i64)
+        .bind(((pagination.page - 1) * pagination.per_page) as i64);
 
-        let total = sqlx::query_scalar!(
-            "SELECT COUNT(*) FROM instructor_blog_posts WHERE author_id = $1",
-            Uuid::from_bytes(instructor_id.into_bytes())
+        let rows = query
+            .fetch_all(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
+
+        let count_query = sqlx::query(
+            "SELECT COUNT(*) FROM instructor_blog_posts WHERE author_id = $1"
         )
-        .fetch_one(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?
-        .unwrap_or(0) as u64;
+        .bind(author_id);
+
+        let total = count_query
+            .fetch_one(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?
+            .get::<i64, _>(0) as u64;
 
         let mapped: Vec<InstructorBlogPost> = rows.into_iter().map(|r| self.map_blog_post(r)).collect();
 
@@ -143,27 +143,30 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         let now = chrono::Utc::now();
         let status = cmd.status.unwrap_or_else(|| "Draft".to_string());
         let published_at = if status == "Published" { Some(now) } else { None };
+        let author_id = Uuid::from_bytes(instructor_id.into_bytes());
 
-        sqlx::query!(
+        let query = sqlx::query(
             r#"
             INSERT INTO instructor_blog_posts (id, author_id, title, slug, content, excerpt, featured_image, status, published_at, created_at, updated_at)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-            "#,
-            id,
-            Uuid::from_bytes(instructor_id.into_bytes()),
-            cmd.title,
-            cmd.slug,
-            cmd.content,
-            cmd.excerpt,
-            cmd.featured_image,
-            status,
-            published_at,
-            now,
-            now
+            "#
         )
-        .execute(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind(id)
+        .bind(author_id)
+        .bind(&cmd.title)
+        .bind(&cmd.slug)
+        .bind(&cmd.content)
+        .bind(&cmd.excerpt)
+        .bind(&cmd.featured_image)
+        .bind(&status)
+        .bind(published_at)
+        .bind(now)
+        .bind(now);
+
+        query
+            .execute(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
 
         Ok(InstructorBlogPost {
             id: EntityId::from(Uuid::from_bytes(id.into_bytes())),
@@ -211,76 +214,83 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         }
         updated.updated_at = Utc::now().to_rfc3339();
 
-        let now = chrono::Utc::now();
-        sqlx::query!(
-            "UPDATE instructor_blog_posts SET title = $1, slug = $2, content = $3, excerpt = $4, featured_image = $5, status = $6, published_at = $7, updated_at = $8 WHERE id = $9",
-            updated.title,
-            updated.slug,
-            updated.content,
-            updated.excerpt,
-            updated.featured_image,
-            updated.status,
-            updated.published_at,
-            now,
-            Uuid::from_bytes(blog_id.into_bytes())
+        let query = sqlx::query(
+            "UPDATE instructor_blog_posts SET title = $1, slug = $2, content = $3, excerpt = $4, featured_image = $5, status = $6, published_at = $7, updated_at = $8 WHERE id = $9"
         )
-        .execute(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind(&updated.title)
+        .bind(&updated.slug)
+        .bind(&updated.content)
+        .bind(&updated.excerpt)
+        .bind(&updated.featured_image)
+        .bind(&updated.status)
+        .bind(&updated.published_at)
+        .bind(&updated.updated_at)
+        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+
+        query
+            .execute(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
 
         Ok(updated)
     }
 
     async fn delete_blog(&self, blog_id: EntityId) -> DomainResult<()> {
-        sqlx::query!(
-            "DELETE FROM instructor_blog_posts WHERE id = $1",
-            Uuid::from_bytes(blog_id.into_bytes())
+        let query = sqlx::query(
+            "DELETE FROM instructor_blog_posts WHERE id = $1"
         )
-        .execute(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+
+        query
+            .execute(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
         Ok(())
     }
 
     async fn publish_blog(&self, blog_id: EntityId) -> DomainResult<InstructorBlogPost> {
         let blog = self.get_blog(blog_id).await?;
-        
+
         if blog.status == "Published" {
             return Ok(blog);
         }
 
         let now = chrono::Utc::now();
-        sqlx::query!(
-            "UPDATE instructor_blog_posts SET status = $1, published_at = $2, updated_at = $3 WHERE id = $4",
-            "Published",
-            now,
-            now,
-            Uuid::from_bytes(blog_id.into_bytes())
+        let query = sqlx::query(
+            "UPDATE instructor_blog_posts SET status = $1, published_at = $2, updated_at = $3 WHERE id = $4"
         )
-        .execute(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind("Published")
+        .bind(now)
+        .bind(now)
+        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+
+        query
+            .execute(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
 
         self.get_blog(blog_id).await
     }
 
     async fn archive_blog(&self, blog_id: EntityId) -> DomainResult<InstructorBlogPost> {
         let blog = self.get_blog(blog_id).await?;
-        
+
         if blog.status == "Archived" {
             return Ok(blog);
         }
 
         let now = chrono::Utc::now();
-        sqlx::query!(
-            "UPDATE instructor_blog_posts SET status = $1, updated_at = $2 WHERE id = $3",
-            "Archived",
-            now,
-            Uuid::from_bytes(blog_id.into_bytes())
+        let query = sqlx::query(
+            "UPDATE instructor_blog_posts SET status = $1, updated_at = $2 WHERE id = $3"
         )
-        .execute(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?;
+        .bind("Archived")
+        .bind(now)
+        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+
+        query
+            .execute(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?;
 
         self.get_blog(blog_id).await
     }
@@ -288,14 +298,16 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
 
 impl InstructorBlogServiceImpl {
     async fn get_blog(&self, blog_id: EntityId) -> DomainResult<InstructorBlogPost> {
-        let row = sqlx::query!(
-            "SELECT * FROM instructor_blog_posts WHERE id = $1",
-            Uuid::from_bytes(blog_id.into_bytes())
+        let query = sqlx::query(
+            "SELECT * FROM instructor_blog_posts WHERE id = $1"
         )
-        .fetch_optional(&self.pool)
-        .await
-        .map_err(|e| DomainError::Database(e.to_string()))?
-        .ok_or(DomainError::NotFound("Blog post not found".into()))?;
+        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+
+        let row = query
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|e| DomainError::Database(e.to_string()))?
+            .ok_or(DomainError::NotFound("Blog post not found".into()))?;
 
         Ok(self.map_blog_post(row))
     }
