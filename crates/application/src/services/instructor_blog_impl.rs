@@ -23,8 +23,8 @@ impl InstructorBlogServiceImpl {
 
     fn map_blog_post(&self, row: sqlx::postgres::PgRow) -> InstructorBlogPost {
         InstructorBlogPost {
-            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            author_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("author_id").into_bytes())),
+            id: EntityId::from(row.get::<Uuid, _>("id")),
+            author_id: EntityId::from(row.get::<Uuid, _>("author_id")),
             title: row.get("title"),
             slug: row.get("slug"),
             content: row.get("content"),
@@ -103,7 +103,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
             per_page: params.per_page.unwrap_or(20),
         };
 
-        let author_id = Uuid::from_bytes(instructor_id.into_bytes());
+        let author_id: Uuid = instructor_id.into();
         
         // Build query dynamically to avoid sqlx::query! macro requiring DATABASE_URL at compile time
         let query = sqlx::query(
@@ -127,7 +127,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
             .fetch_one(&self.pool)
             .await
             .map_err(|e| DomainError::Database(e.to_string()))?
-            .get::<i64, _>(0) as u64;
+            .get(0) as u64;
 
         let mapped: Vec<InstructorBlogPost> = rows.into_iter().map(|r| self.map_blog_post(r)).collect();
 
@@ -143,7 +143,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         let now = chrono::Utc::now();
         let status = cmd.status.unwrap_or_else(|| "Draft".to_string());
         let published_at = if status == "Published" { Some(now) } else { None };
-        let author_id = Uuid::from_bytes(instructor_id.into_bytes());
+        let author_id: Uuid = instructor_id.into();
 
         let query = sqlx::query(
             r#"
@@ -169,7 +169,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
             .map_err(|e| DomainError::Database(e.to_string()))?;
 
         Ok(InstructorBlogPost {
-            id: EntityId::from(Uuid::from_bytes(id.into_bytes())),
+            id: EntityId::from(id),
             author_id: instructor_id,
             title: cmd.title,
             slug: cmd.slug,
@@ -225,7 +225,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         .bind(&updated.status)
         .bind(&updated.published_at)
         .bind(&updated.updated_at)
-        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+        .bind(Uuid::from(&blog_id));
 
         query
             .execute(&self.pool)
@@ -239,7 +239,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         let query = sqlx::query(
             "DELETE FROM instructor_blog_posts WHERE id = $1"
         )
-        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+        .bind(Uuid::from(&blog_id));
 
         query
             .execute(&self.pool)
@@ -262,7 +262,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         .bind("Published")
         .bind(now)
         .bind(now)
-        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+        .bind(Uuid::from(&blog_id));
 
         query
             .execute(&self.pool)
@@ -285,7 +285,7 @@ impl InstructorBlogService for InstructorBlogServiceImpl {
         )
         .bind("Archived")
         .bind(now)
-        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+        .bind(Uuid::from(&blog_id));
 
         query
             .execute(&self.pool)
@@ -301,7 +301,7 @@ impl InstructorBlogServiceImpl {
         let query = sqlx::query(
             "SELECT * FROM instructor_blog_posts WHERE id = $1"
         )
-        .bind(Uuid::from_bytes(blog_id.into_bytes()));
+        .bind(Uuid::from(&blog_id));
 
         let row = query
             .fetch_optional(&self.pool)

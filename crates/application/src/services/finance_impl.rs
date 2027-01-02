@@ -2,14 +2,14 @@
 
 use crate::common::{
     FeeStructure, FeeStructureCreateData, FeeStructureFilters, FeeStructureListParams,
-    Invoice, InvoiceCreateData, InvoiceFilters, InvoiceListParams,
+    InvoiceCreateData, InvoiceFilters, InvoiceListParams,
     Payment, PaymentCreateData, PaymentFilters, PaymentListParams,
     Receipt, ReceiptFilters, ReceiptListParams,
-    FinancialReport, FinancialReportParams, FinancialExportParams,
     StudentAccount, StudentAccountFilters, StudentAccountListParams,
     PaginatedResult, Pagination, EntityId, Money,
-    CreateInvoiceCommand,
 };
+use crate::services::finance::{CreateInvoiceCommand, GenerateInvoicesCommand, ApplyFeeWaiverCommand, FinancialReportParams, FinancialExportParams, FinancialReport};
+use domain::Invoice;
 use crate::services::finance::*;
 use crate::ports::{FeeStructureRepository, InvoiceRepository, PaymentRepository, ReceiptRepository, StudentAccountRepository};
 use async_trait::async_trait;

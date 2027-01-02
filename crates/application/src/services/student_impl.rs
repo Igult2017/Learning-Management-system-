@@ -3,14 +3,16 @@
 use crate::common::{
     CourseEnrollment, EmergencyContact, EnrollmentStatus, EntityId, Gender, Grade, GradeLetter,
     PaginatedResult, Pagination, Percentage, RegistrationNumber, Sort, Student, StudentStatus,
-    TimeRange, Transcript, StudentProgress, StudentFilters, StudentListParams,
+    TimeRange, Transcript, StudentFilters,
     Grade as CommonGrade, Assignment as CommonAssignment,
 };
+use crate::services::student::{StudentListParams, StudentProgress};
 use crate::services::student::*;
 use crate::ports::{AssignmentRepository, EnrollmentRepository, GradeRepository, StudentRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use domain::errors::{DomainError, DomainResult};
+use domain::enums::AcademicStanding;
 use domain::entities::Student as DomainStudent;
 use domain::value_objects::EntityId as DomainEntityId;
 use sqlx::PgPool;
@@ -39,14 +41,14 @@ impl StudentServiceImpl {
 
     fn map_student(&self, student: DomainStudent) -> Student {
         Student {
-            id: EntityId::from(Uuid::from_bytes(student.id.into_bytes())),
-            user_id: EntityId::from(Uuid::from_bytes(student.user_id.into_bytes())),
+            id: student.id,
+            user_id: student.user_id,
             registration_number: student.registration_number,
             academic_standing: student.academic_standing,
-            program_id: student.program_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
-            semester_id: student.semester_id.map(|id| EntityId::from(Uuid::from_bytes(id.into_bytes()))),
+            program_id: student.program_id,
+            semester_id: student.semester_id,
             created_at: student.created_at,
-            updated_at: student.update_at,
+            updated_at: student.updated_at,
             version: student.version,
         }
     }
@@ -314,7 +316,13 @@ impl StudentService for StudentServiceImpl {
             .await?
             .ok_or(DomainError::NotFound("Student not found".into()))?;
 
-        student.academic_standing = status.into();
+        student.academic_standing = match status.status.as_str() {
+            "good_standing" => AcademicStanding::GoodStanding,
+            "probation" => AcademicStanding::Probation,
+            "suspended" => AcademicStanding::Suspended,
+            "dismissed" => AcademicStanding::Dismissed,
+            _ => AcademicStanding::GoodStanding,
+        };
         student.updated_at = Utc::now();
         student.version += 1;
 

@@ -10,7 +10,7 @@ use crate::common::{
     FeeStructureFilters, FeeStructureListParams, FeeType, FinancialCategoryFilters,
     FinancialCategoryListParams, FinancialItemFilters, FinancialItemListParams,
     IncomeSourceFilters, IncomeSourceListParams,
-    Invoice, InvoiceFilters,
+    InvoiceFilters,
     InvoiceListParams, Money, PaginatedResult, Pagination, Payment, PaymentFilters,
     PaymentListParams, PaymentMethod, PaymentStatus, Percentage, Receipt, ReceiptFilters,
     ReceiptListParams, Sort, StudentAccount,

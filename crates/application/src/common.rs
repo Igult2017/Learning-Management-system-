@@ -85,7 +85,6 @@ pub struct StudentAssignment {
     pub submitted_at: Option<String>,
     pub graded_at: Option<String>,
     pub score: Option<i32>,
-    pub max_score: i32,
     pub feedback: Option<String>,
     pub submission_file_url: Option<String>,
     pub created_at: String,
@@ -1613,7 +1612,7 @@ pub struct InstructorBlogPost {
     pub updated_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InstructorBlogListParams {
     pub page: Option<u32>,
     pub per_page: Option<u32>,

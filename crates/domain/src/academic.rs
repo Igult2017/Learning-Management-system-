@@ -301,6 +301,7 @@ pub struct CourseEnrollment {
     pub id: EntityId,
     pub student_id: EntityId,
     pub course_id: EntityId,
+    pub semester_id: EntityId,
     pub status: EnrollmentStatus,
     pub enrolled_at: DateTime<Utc>,
     pub created_at: DateTime<Utc>,

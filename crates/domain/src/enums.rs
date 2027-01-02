@@ -182,6 +182,7 @@ pub enum EnrollmentStatus {
     Dropped,
     Graduated,
     Withdrawn,
+    Completed,
 }
 
 /// Application status - tracks a student's course application through the enrollment workflow

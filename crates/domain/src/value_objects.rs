@@ -50,6 +50,49 @@ impl From<Ulid> for EntityId {
     }
 }
 
+impl From<uuid::Uuid> for EntityId {
+    fn from(uuid: uuid::Uuid) -> Self {
+        Self(Ulid::from_bytes(uuid.into_bytes()))
+    }
+}
+
+impl From<EntityId> for uuid::Uuid {
+    fn from(id: EntityId) -> Self {
+        uuid::Uuid::from_bytes(id.0.to_bytes())
+    }
+}
+
+impl From<&EntityId> for uuid::Uuid {
+    fn from(id: &EntityId) -> Self {
+        uuid::Uuid::from_bytes(id.0.to_bytes())
+    }
+}
+
+impl sqlx::Type<sqlx::Postgres> for EntityId {
+    fn type_info() -> sqlx::postgres::PgTypeInfo {
+        <uuid::Uuid as sqlx::Type<sqlx::Postgres>>::type_info()
+    }
+}
+
+impl<'r> sqlx::Decode<'r, sqlx::Postgres> for EntityId {
+    fn decode(
+        value: sqlx::postgres::PgValueRef<'r>,
+    ) -> Result<Self, Box<dyn std::error::Error + 'static + Send + Sync>> {
+        let uuid: uuid::Uuid = sqlx::Decode::decode(value)?;
+        Ok(Self::from(uuid))
+    }
+}
+
+impl sqlx::Encode<'_, sqlx::Postgres> for EntityId {
+    fn encode_by_ref(
+        &self,
+        buf: &mut sqlx::postgres::PgArgumentBuffer,
+    ) -> Result<sqlx::encode::IsNull, Box<dyn std::error::Error + 'static + Send + Sync>> {
+        let uuid: uuid::Uuid = self.into();
+        sqlx::Encode::encode_by_ref(&uuid, buf)
+    }
+}
+
 /// Email value object with validation
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
@@ -209,7 +252,7 @@ impl fmt::Display for CreditHours {
 }
 
 /// Percentage value object (0-100)
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 pub struct Percentage(u8);
 
 impl Percentage {
@@ -229,6 +272,12 @@ impl Percentage {
     }
 }
 
+impl From<Percentage> for f64 {
+    fn from(p: Percentage) -> Self {
+        p.as_f64()
+    }
+}
+
 impl fmt::Display for Percentage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}%", self.0)
@@ -236,52 +285,65 @@ impl fmt::Display for Percentage {
 }
 
 /// Money value object (stored in smallest currency unit, e.g., cents)
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-pub struct Money(i64);
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct Money {
+    pub amount: i64,
+    pub currency: String,
+}
 
 impl Money {
-    pub fn new(amount: i64) -> Result<Self, DomainError> {
+    pub fn new(amount: i64, currency: String) -> Result<Self, DomainError> {
         if amount < 0 {
             return Err(DomainError::InvalidAmount);
         }
-        Ok(Self(amount))
+        Ok(Self { amount, currency })
     }
 
-    pub fn zero() -> Self {
-        Self(0)
+    pub fn zero(currency: String) -> Self {
+        Self { amount: 0, currency }
     }
 
-    pub fn value(&self) -> i64 {
-        self.0
+    pub fn amount(&self) -> i64 {
+        self.amount
+    }
+
+    pub fn currency(&self) -> &str {
+        &self.currency
     }
 
     pub fn to_major(&self) -> f64 {
-        self.0 as f64 / 100.0
+        self.amount as f64 / 100.0
     }
 
-    pub fn from_major(major: f64) -> Result<Self, DomainError> {
+    pub fn from_major(major: f64, currency: String) -> Result<Self, DomainError> {
         let amount = (major * 100.0).round() as i64;
-        Self::new(amount)
+        Self::new(amount, currency)
     }
 }
 
 impl fmt::Display for Money {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:.2}", self.to_major())
+        write!(f, "{:.2} {}", self.to_major(), self.currency)
     }
 }
 
 impl std::ops::Add for Money {
     type Output = Self;
     fn add(self, other: Self) -> Self {
-        Self(self.0 + other.0)
+        if self.currency != other.currency {
+            panic!("Cannot add Money with different currencies");
+        }
+        Self { amount: self.amount + other.amount, currency: self.currency }
     }
 }
 
 impl std::ops::Sub for Money {
     type Output = Self;
     fn sub(self, other: Self) -> Self {
-        Self(self.0 - other.0)
+        if self.currency != other.currency {
+            panic!("Cannot subtract Money with different currencies");
+        }
+        Self { amount: self.amount - other.amount, currency: self.currency }
     }
 }
 
@@ -312,6 +374,7 @@ pub enum GradeLetter {
     CMinus,
     DPlus,
     D,
+    DMinus,
     F,
 }
 
@@ -333,7 +396,8 @@ impl Grade {
             73..=76 => Grade::new(GradeLetter::C, 2),
             70..=72 => Grade::new(GradeLetter::CMinus, 2),
             67..=69 => Grade::new(GradeLetter::DPlus, 1),
-            60..=66 => Grade::new(GradeLetter::D, 1),
+            63..=66 => Grade::new(GradeLetter::D, 1),
+            60..=62 => Grade::new(GradeLetter::DMinus, 1),
             _ => Grade::new(GradeLetter::F, 0),
         }
     }

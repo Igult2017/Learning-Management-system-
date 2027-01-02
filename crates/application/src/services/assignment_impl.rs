@@ -59,8 +59,8 @@ impl AssignmentServiceImpl {
 
     fn map_assignment(&self, row: sqlx::postgres::PgRow) -> Assignment {
         Assignment {
-            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            course_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("course_id").into_bytes())),
+            id: EntityId::from(row.get::<Uuid, _>("id")),
+            course_id: EntityId::from(row.get::<Uuid, _>("course_id")),
             title: row.get("title"),
             description: row.get("description"),
             instructions: row.get("instructions"),
@@ -92,8 +92,8 @@ impl AssignmentServiceImpl {
 
     fn map_question(&self, row: sqlx::postgres::PgRow) -> AssignmentQuestion {
         AssignmentQuestion {
-            id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("id").into_bytes())),
-            assignment_id: EntityId::from(Uuid::from_bytes(row.get::<Uuid, _>("assignment_id").into_bytes())),
+            id: EntityId::from(row.get::<Uuid, _>("id")),
+            assignment_id: EntityId::from(row.get::<Uuid, _>("assignment_id")),
             question_text: row.get("question_text"),
             question_type: row.get("question_type"),
             options: row.get("options"),
